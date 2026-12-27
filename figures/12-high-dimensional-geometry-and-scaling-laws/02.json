@@ -1,0 +1,59 @@
+{
+  "type": "math_dist",
+  "badge": "MATH-12",
+  "title": "维度越高随机向量越趋正交，余弦标准差按 1/√d 收缩",
+  "subtitle": "独立随机单位向量内积 cosθ = u^T v 的密度在 d = 10 / 100 / 1000 下的急剧收窄",
+  "x_range": [-0.8, 0.8],
+  "y_range": [0, 14.0],
+  "x_label": "随机单位向量余弦相似度 cosθ",
+  "y_label": "概率密度 p(cosθ)",
+  "distributions": [
+    {
+      "label": "d = 10（理论标准差 0.3162）",
+      "kind": "normal",
+      "mu": 0.0,
+      "sigma": 0.3162,
+      "tone": "amber"
+    },
+    {
+      "label": "d = 100（理论标准差 0.1000）",
+      "kind": "normal",
+      "mu": 0.0,
+      "sigma": 0.1,
+      "tone": "blue"
+    },
+    {
+      "label": "d = 1000（理论标准差 0.0316，99.88% 落入 ±0.1）",
+      "kind": "normal",
+      "mu": 0.0,
+      "sigma": 0.0316,
+      "tone": "red"
+    }
+  ],
+  "annotations": [
+    {
+      "x": 0.0,
+      "y": 12.62,
+      "dx": 115,
+      "dy": 18,
+      "text": "d=1000 峰高达 12.6，几乎垂直",
+      "tone": "red"
+    },
+    {
+      "x": 0.25,
+      "y": 0.92,
+      "dx": 80,
+      "dy": -45,
+      "text": "d=10 夹角仍分散",
+      "tone": "amber"
+    }
+  ],
+  "note": {
+    "title": "为什么支撑特征叠加",
+    "lines": [
+      "允许小夹角干扰 ε=0.20 时，1000 维空间至少可塞进 exp(dε²/4) ≈ 2.2×10⁴ 个近正交方向，远超维度本身。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Johnson-Lindenstrauss (1984)、Elhage et al. (2022) 与 calc/12.py 实测"
+}

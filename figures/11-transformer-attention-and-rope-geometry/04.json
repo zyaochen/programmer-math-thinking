@@ -1,0 +1,78 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-11",
+  "mode": "blocks",
+  "width": 1020,
+  "title": "MLA 压缩联合潜向量并吸收升维矩阵，推理仅缓存 576 维",
+  "subtitle": "32 层 d = 4096 模型推理期权重吸收恒等式：(W_Q h_t)ᵀ (W_UK c_s) = ((W_UK)ᵀ W_Q h_t)ᵀ c_s",
+  "blocks": [
+    {
+      "label": "W̃_Q",
+      "sub": "(W_UK)ᵀ W_Q",
+      "dim": "512 × 4096",
+      "top_note": "离线吸收 W_UK",
+      "w": 152,
+      "h": 92,
+      "tone": "blue",
+      "hatch": true
+    },
+    {
+      "op": "×"
+    },
+    {
+      "label": "h_t",
+      "sub": "当前隐态",
+      "dim": "4096 × 1",
+      "top_note": "单步输入",
+      "w": 66,
+      "h": 146,
+      "tone": "slate"
+    },
+    {
+      "op": "·"
+    },
+    {
+      "label": "c_s",
+      "sub": "KV 联合潜向量",
+      "dim": "512 × 1",
+      "top_note": "缓存主体",
+      "w": 84,
+      "h": 100,
+      "tone": "green",
+      "hatch": true
+    },
+    {
+      "op": "+"
+    },
+    {
+      "label": "k_s^R",
+      "sub": "解耦 RoPE",
+      "dim": "64 × 1",
+      "top_note": "跨头共享",
+      "w": 64,
+      "h": 54,
+      "tone": "amber",
+      "hatch": true
+    },
+    {
+      "op": "⇒"
+    },
+    {
+      "label": "576 维",
+      "sub": "对比 MHA 8192",
+      "dim": "36 KiB/tok",
+      "top_note": "14.22× 压缩",
+      "w": 124,
+      "h": 112,
+      "tone": "purple"
+    }
+  ],
+  "note": {
+    "title": "为何必须解耦 RoPE",
+    "lines": [
+      "若把位置旋转 R(s−t) 直接乘在 k_s^C 上，它夹在 W_Q 与 W_UK 之间且矩阵乘法不可交换，导致无法吸收；解耦出 64 维共享键后，数值误差实测 < 1.2×10⁻¹⁵。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：DeepSeek-AI DeepSeek-V2 (2024) 与本文 MATH-11 矩阵恒等式验算"
+}

@@ -1,0 +1,104 @@
+{
+  "type": "decision_tree",
+  "badge": "算子选型",
+  "title": "矩阵问题先判任务形态，再选投影、谱迭代或 SVD",
+  "subtitle": "按「求解拟合 vs 稳态演化 vs 低秩压缩」逐层分叉，绕开显式求逆与错用特征分解",
+  "width": 1160,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "核心目标是求解 Ax ≈ b，还是分析演化与压缩？"
+    },
+    {
+      "id": "q_fit",
+      "kind": "question",
+      "label": "方程数 m > 未知数 n（超定）？"
+    },
+    {
+      "id": "o_proj",
+      "kind": "recommend",
+      "label": "正交投影与最小二乘",
+      "detail": "解 AᵀAx̂ = Aᵀb 令残差正交列空间；病态时用 QR/SVD 避开平方条件数",
+      "tone": "blue"
+    },
+    {
+      "id": "o_solve",
+      "kind": "recommend",
+      "label": "方阵消元或迭代求解",
+      "detail": "满秩方阵用 LU/Cholesky，大型稀疏正定阵转共轭梯度（详 MATH-04）",
+      "tone": "teal"
+    },
+    {
+      "id": "q_spec",
+      "kind": "question",
+      "label": "是否求方阵幂 Aᵏ 稳态分布？"
+    },
+    {
+      "id": "o_pow",
+      "kind": "recommend",
+      "label": "谱分解与幂迭代",
+      "detail": "只需主特征向量（如 PageRank）时用稀疏矩阵-向量乘，收敛率 |λ₂/λ₁|ᵏ",
+      "tone": "purple"
+    },
+    {
+      "id": "o_svd",
+      "kind": "recommend",
+      "label": "截断 SVD / PCA / LoRA",
+      "detail": "非方阵压缩、降维去噪与微调的统一方案，误差达最优下界",
+      "tone": "green"
+    },
+    {
+      "id": "warn",
+      "kind": "antipattern",
+      "label": "反模式：直接算 (AᵀA)⁻¹ 或强求非对称阵正交特征基",
+      "detail": "显式求逆把条件数平方且放大浮点误差；非对称阵未必有实正交特征基，应改用 SVD",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "q_fit",
+      "label": "求解 / 拟合",
+      "tone": "blue"
+    },
+    {
+      "from": "q1",
+      "to": "q_spec",
+      "label": "演化 / 压缩",
+      "tone": "green"
+    },
+    {
+      "from": "q_fit",
+      "to": "o_proj",
+      "label": "是（m > n）",
+      "tone": "blue"
+    },
+    {
+      "from": "q_fit",
+      "to": "o_solve",
+      "label": "否（m = n）",
+      "tone": "teal"
+    },
+    {
+      "from": "q_spec",
+      "to": "o_pow",
+      "label": "是（方阵 Aᵏ）",
+      "tone": "purple"
+    },
+    {
+      "from": "q_spec",
+      "to": "o_svd",
+      "label": "否（任意 m×n）",
+      "tone": "green"
+    },
+    {
+      "from": "o_proj",
+      "to": "warn",
+      "label": "数值警示",
+      "tone": "red"
+    }
+  ],
+  "note": "工程口诀：能不求逆就不求逆，非对称莫强求正交特征基，遇到低秩与病态先看奇异值谱。"
+}

@@ -1,0 +1,70 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-18",
+  "title": "去掉转移模型后，从蒙特卡洛走到时序差分与双表解耦",
+  "subtitle": "无模型强化学习的因果演化主线（承接 MATH-10 随机逼近与 MATH-17 贝尔曼方程）",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "步骤 1 · DP",
+      "title": "有模型动态规划",
+      "problem": "必须提前知道完整转移概率 p(s'|s,a) 与奖励分布",
+      "breakthrough": "直接迭代 Bellman 方程与最优算子求精确解",
+      "new_pain": "真实系统无法列出转移矩阵，只能通过交互采样",
+      "tone": "slate"
+    },
+    {
+      "era": "步骤 2 · MC",
+      "title": "蒙特卡洛与 ε-软策略",
+      "problem": "无模型时如何估计动作值 q_π(s,a)",
+      "breakthrough": "用大数定律以完整轨迹样本回报均值替代期望，ε-greedy 保探索",
+      "new_pain": "必须等回合结束才能更新，且整条轨迹噪声累积方差大",
+      "tone": "amber"
+    },
+    {
+      "era": "步骤 3 · TD(0)",
+      "title": "时序差分与自举",
+      "problem": "如何在单步在线更新且压低估计方差",
+      "breakthrough": "套用 Robbins-Monro 求解 Bellman 方程，以 r+γV(s') 自举",
+      "new_pain": "控制阶段需同时改进策略，探索与最优评估产生耦合",
+      "tone": "blue"
+    },
+    {
+      "era": "步骤 4 · On-Policy",
+      "title": "Sarsa / Expected Sarsa",
+      "problem": "如何把 TD 预测推广到动作值控制",
+      "breakthrough": "按实际执行的下步动作（或其策略期望）更新，兼顾探索安全",
+      "new_pain": "行为策略与目标策略绑定，无法直接复用离线历史轨迹",
+      "tone": "teal"
+    },
+    {
+      "era": "步骤 5 · Off-Policy",
+      "title": "Q-learning 异策略控制",
+      "problem": "如何用探索轨迹直接学出确定性最优策略 π*",
+      "breakthrough": "用 max_a' Q(s',a') 直接以 RM 求解 Bellman 最优方程",
+      "new_pain": "对含噪估计取 max 触发 Jensen 正向过估计偏差",
+      "tone": "purple"
+    },
+    {
+      "era": "步骤 6 · Double Q",
+      "title": "双表解耦 Double Q",
+      "problem": "同一套噪声表既选动作又估值导致系统性高估",
+      "breakthrough": "维护独立 Q_A/Q_B：一表 argmax 选动作，另一表估值",
+      "new_pain": "查表法仍受限于有限状态数，大规模连续态交给 MATH-19",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "统一数学本质",
+      "text": "MC 用大数定律；TD(0) / Sarsa / Q-learning 本质都是 Robbins-Monro 解贝尔曼根。",
+      "tone": "amber"
+    },
+    {
+      "title": "核心权衡",
+      "text": "n-step TD 在 TD(0)（低方差有初偏）与 MC（无偏高方差）间拉出连续谱。",
+      "tone": "blue"
+    }
+  ],
+  "note": "来源：Shiyu Zhao (Springer 2025) Ch.5–7 与 Sutton & Barto (2018) Ch.5–7 脉络整理"
+}

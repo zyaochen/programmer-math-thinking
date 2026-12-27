@@ -1,0 +1,40 @@
+{
+  "type": "spacetime",
+  "badge": "MATH-01",
+  "title": "Lamport 标量时钟会错判并发，向量时钟保序同构",
+  "subtitle": "三节点分布式执行中 10 个事件的 Lamport 标量 L 与向量时钟 V 对比（共 14 对并发事件）",
+  "width": 1140,
+  "lane_height": 110,
+  "nodes": [
+    {"id": "p0", "label": "节点 P0", "role": "独立分支 a3", "tone": "blue", "icon": "server"},
+    {"id": "p1", "label": "节点 P1", "role": "消息中继", "tone": "teal", "icon": "server"},
+    {"id": "p2", "label": "节点 P2", "role": "下游汇合", "tone": "purple", "icon": "server"}
+  ],
+  "events": [
+    {"node": "p0", "t": 1.0, "kind": "dot", "label": "a1 L=1 (1,0,0)", "pos": "above", "tone": "blue"},
+    {"node": "p0", "t": 2.4, "kind": "dot", "label": "a2 L=2 (2,0,0)", "pos": "above", "tone": "blue"},
+    {"node": "p0", "t": 6.2, "kind": "commit", "label": "a3 L=3 (3,0,0)", "pos": "below", "tone": "amber"},
+    {"node": "p1", "t": 1.0, "kind": "dot", "label": "b1 L=1 (0,1,0)", "pos": "above", "tone": "teal"},
+    {"node": "p1", "t": 3.8, "kind": "dot", "label": "b2 L=3 (2,2,0)", "pos": "above", "tone": "teal"},
+    {"node": "p1", "t": 5.3, "kind": "commit", "label": "b3 L=4 (2,3,0)", "pos": "above", "tone": "amber"},
+    {"node": "p1", "t": 9.4, "kind": "dot", "label": "b4 L=7 (2,4,3)", "pos": "above", "tone": "teal"},
+    {"node": "p2", "t": 1.0, "kind": "dot", "label": "c1 L=1 (0,0,1)", "pos": "below", "tone": "purple"},
+    {"node": "p2", "t": 6.8, "kind": "dot", "label": "c2 L=5 (2,3,2)", "pos": "below", "tone": "purple"},
+    {"node": "p2", "t": 8.0, "kind": "dot", "label": "c3 L=6 (2,3,3)", "pos": "below", "tone": "purple"}
+  ],
+  "messages": [
+    {"from": "p0", "to": "p1", "t1": 2.4, "t2": 3.8, "label": "m1 (2,0,0)", "mono": true, "tone": "blue"},
+    {"from": "p1", "to": "p2", "t1": 5.3, "t2": 6.8, "label": "m2 (2,3,0)", "mono": true, "tone": "teal"},
+    {"from": "p2", "to": "p1", "t1": 8.0, "t2": 9.4, "label": "m3 (2,3,3)", "mono": true, "tone": "purple"}
+  ],
+  "callouts": [
+    {
+      "node": "p0",
+      "t": 6.2,
+      "text": "a3 与 b3 并发：L(a3)=3 < L(b3)=4 看似先后，但 V(a3)=(3,0,0) 与 V(b3)=(2,3,0) 不可比",
+      "side": "top",
+      "tone": "red"
+    }
+  ],
+  "note": "本执行共有 31 对因果有序对与 14 对并发对；其中 10 对并发事件被 Lamport 标量赋了严格大小，而向量时钟在全部 90 个有序对上与因果偏序严格同构。"
+}

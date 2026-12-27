@@ -1,0 +1,80 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-02",
+  "width": 980,
+  "title": "命题即类型、证明即程序，逻辑联结词一一对应类型构造",
+  "subtitle": "Curry-Howard 同构词典：直觉主义逻辑、类型系统与有限集合基数算术的三重对应",
+  "name_col_title": "逻辑命题",
+  "name_col_width": 155,
+  "columns": [
+    "类型构造",
+    "证明项（程序）",
+    "有限基数算术",
+    "工程直觉与示例"
+  ],
+  "col_weights": [1.05, 1.15, 0.95, 1.25],
+  "rows": [
+    {
+      "name": "蕴含 A → B",
+      "subtitle": "由 A 推 B",
+      "badge": "Fun",
+      "tone": "blue",
+      "cells": [
+        "函数类型 A -> B",
+        "lambda x: A => body: B",
+        "|B| ^ |A|",
+        "把证据 A 变换成证据 B 的纯函数"
+      ]
+    },
+    {
+      "name": "合取 A ∧ B",
+      "subtitle": "A 且 B",
+      "badge": "Prod",
+      "tone": "teal",
+      "cells": [
+        "积类型 A × B（元组/结构体）",
+        "配对 (a, b) 与投影 fst/snd",
+        "|A| × |B|",
+        "同时持有两条证据；字段越多乘积越大"
+      ]
+    },
+    {
+      "name": "析取 A ∨ B",
+      "subtitle": "A 或 B",
+      "badge": "Sum",
+      "tone": "green",
+      "cells": [
+        "和类型 A + B（标记枚举）",
+        "Inl(a) / Inr(b) 与穷尽 match",
+        "|A| + |B|",
+        "二选一互斥分支；Rust Result<T, E>"
+      ]
+    },
+    {
+      "name": "真 ⊤ / 假 ⊥",
+      "subtitle": "永真 / 矛盾",
+      "badge": "1 / 0",
+      "tone": "amber",
+      "cells": [
+        "单位类型 Unit / 空类型 Never",
+        "唯一值 () / 无任何值可构造",
+        "1 与 0",
+        "不可达分支返回 Never，无需占位值"
+      ]
+    },
+    {
+      "name": "量词 ∀x / ∃x",
+      "subtitle": "依赖命题",
+      "badge": "Π / Σ",
+      "tone": "purple",
+      "cells": [
+        "依赖函数 Π(x:A) B(x) / 依赖对 Σ",
+        "按值索引的泛型函数 / (x, pf)",
+        "∏|B(x)| 与 ∑|B(x)|",
+        "Lean 4 中 Vec α (n+m) 长度不变量"
+      ]
+    }
+  ],
+  "note": "同构的核心收益：把“论证这段逻辑有没有漏情况”机械化为“编译器能不能通过类型检查与穷尽模式匹配”。",
+  "source": "来源：Howard (1980)、Pierce (2002) 与 Wadler (2015)"
+}

@@ -1,0 +1,89 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-06",
+  "title": "按任务目标与词表边界选择信息论损失函数与评测指标",
+  "subtitle": "在分布拟合、策略约束与跨词表语言模型对比中避免用错标尺",
+  "width": 1160,
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "当前任务属于训练损失选型，还是语言模型评测？",
+      "tone": "ink"
+    },
+    {
+      "id": "q_overlap",
+      "kind": "question",
+      "label": "模型与真分布支撑是否可能分离？",
+      "detail": "如高维连续流形上的隐式生成",
+      "tone": "blue"
+    },
+    {
+      "id": "q_tok",
+      "kind": "question",
+      "label": "待对比模型是否共用同一 Tokenizer？",
+      "detail": "词表与切分规则必须逐字节一致",
+      "tone": "purple"
+    },
+    {
+      "id": "rec_w1",
+      "kind": "recommend",
+      "label": "选用 Wasserstein / 扩散 / 流匹配",
+      "detail": "避开 KL=+∞ 与 JS 饱和零梯度",
+      "tone": "green"
+    },
+    {
+      "id": "q_mode",
+      "kind": "question",
+      "label": "宁可覆盖多峰，还是绝不给空区赋概率？",
+      "tone": "amber"
+    },
+    {
+      "id": "rec_fwd",
+      "kind": "recommend",
+      "label": "最小化 Forward KL / 交叉熵",
+      "detail": "等价 MLE，适合预训练与高召回",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_rev",
+      "kind": "recommend",
+      "label": "最小化 Reverse KL 惩罚",
+      "detail": "Mode-seeking，适合变分推断与 RLHF",
+      "tone": "teal"
+    },
+    {
+      "id": "rec_ppl",
+      "kind": "recommend",
+      "label": "Token 交叉熵与 PPL 可直接比",
+      "detail": "切分相同，PPL=exp(loss) 单调保序",
+      "tone": "green"
+    },
+    {
+      "id": "rec_bpb",
+      "kind": "recommend",
+      "label": "统一换算 Bits-Per-Byte (BPB)",
+      "detail": "BPB = (L_T / L_B) * loss / ln 2",
+      "tone": "green"
+    },
+    {
+      "id": "anti_ppl",
+      "kind": "antipattern",
+      "label": "反模式：跨词表直接拿 PPL 排优劣",
+      "detail": "粗切分词表每 token 信息多，PPL 虚高",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "root", "to": "q_overlap", "label": "训练损失选型", "tone": "blue"},
+    {"from": "root", "to": "q_tok", "label": "模型评测对比", "tone": "purple"},
+    {"from": "q_overlap", "to": "rec_w1", "label": "支撑可能无重叠", "tone": "green"},
+    {"from": "q_overlap", "to": "q_mode", "label": "共享支撑 / 显式密度", "tone": "amber"},
+    {"from": "q_mode", "to": "rec_fwd", "label": "覆盖全模态", "tone": "blue"},
+    {"from": "q_mode", "to": "rec_rev", "label": "锁峰防胡说", "tone": "teal"},
+    {"from": "q_tok", "to": "rec_ppl", "label": "同词表同切分", "tone": "green"},
+    {"from": "q_tok", "to": "rec_bpb", "label": "不同词表 / 跨家族", "tone": "green"},
+    {"from": "q_tok", "to": "anti_ppl", "label": "误把 PPL 当跨表标尺", "tone": "red"}
+  ],
+  "note": "实践口诀：训练问方向（覆盖还是锁峰）与支撑（重叠还是分离）；评测先核词表，不同词表一律看 BPB。"
+}

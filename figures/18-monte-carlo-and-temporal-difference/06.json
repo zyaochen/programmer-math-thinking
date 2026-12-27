@@ -1,0 +1,135 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-18",
+  "title": "按模型可得性、在线风险与噪声选型无模型查表算法",
+  "subtitle": "有限状态查表强化学习的工程选型判定树（大规模连续状态请转 MATH-19 函数逼近）",
+  "nodes": [
+    {
+      "id": "q_model",
+      "kind": "question",
+      "label": "转移概率与奖励模型精确已知？",
+      "detail": "能否列出 p(s'|s,a) 与 r(s,a)",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_dp",
+      "kind": "recommend",
+      "label": "直接用动态规划（MATH-17）",
+      "detail": "值迭代 / 策略迭代，零采样方差",
+      "tone": "slate"
+    },
+    {
+      "id": "q_ep",
+      "kind": "question",
+      "label": "任务短回合且无马尔可夫性？",
+      "detail": "状态含隐藏历史或极易跑完回合",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_mc",
+      "kind": "recommend",
+      "label": "蒙特卡洛 MC ε-greedy",
+      "detail": "无偏回报均值，不依赖马尔可夫自举",
+      "tone": "amber"
+    },
+    {
+      "id": "q_risk",
+      "kind": "question",
+      "label": "训练期在线探索犯错代价高？",
+      "detail": "如实体控制、悬崖惩罚、线上路由",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_esarsa",
+      "kind": "recommend",
+      "label": "Expected Sarsa / Sarsa",
+      "detail": "同策略计入探索风险，期望更新稳",
+      "tone": "green"
+    },
+    {
+      "id": "q_noise",
+      "kind": "question",
+      "label": "多动作且奖励噪声显著？",
+      "detail": "max 算子易把噪声当真高回报",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_dq",
+      "kind": "recommend",
+      "label": "Double Q-learning",
+      "detail": "双表分离选动作与估值，消正过估",
+      "tone": "teal"
+    },
+    {
+      "id": "rec_q",
+      "kind": "recommend",
+      "label": "标准 Q-learning（或 n-step TD）",
+      "detail": "异策略直解 BOE，可复用离线日志",
+      "tone": "purple"
+    },
+    {
+      "id": "anti_greedy",
+      "kind": "antipattern",
+      "label": "反模式：ε=0 贪心 + 固定大步长",
+      "detail": "漏访动作困死次优，且常数 α 永不收敛",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "q_model",
+      "to": "rec_dp",
+      "label": "是",
+      "tone": "slate"
+    },
+    {
+      "from": "q_model",
+      "to": "q_ep",
+      "label": "否（无模型）",
+      "tone": "blue"
+    },
+    {
+      "from": "q_ep",
+      "to": "rec_mc",
+      "label": "是",
+      "tone": "amber"
+    },
+    {
+      "from": "q_ep",
+      "to": "q_risk",
+      "label": "否（长/持续/马尔可夫）",
+      "tone": "blue"
+    },
+    {
+      "from": "q_risk",
+      "to": "rec_esarsa",
+      "label": "是（护在线安全）",
+      "tone": "green"
+    },
+    {
+      "from": "q_risk",
+      "to": "q_noise",
+      "label": "否（可仿真/离线）",
+      "tone": "blue"
+    },
+    {
+      "from": "q_noise",
+      "to": "rec_dq",
+      "label": "是（防过估计）",
+      "tone": "teal"
+    },
+    {
+      "from": "q_noise",
+      "to": "rec_q",
+      "label": "否（低噪确定）",
+      "tone": "purple"
+    },
+    {
+      "from": "q_noise",
+      "to": "anti_greedy",
+      "label": "踩坑警报",
+      "tone": "red"
+    }
+  ],
+  "note": "提示：状态数超过查表容量后进入函数逼近，须留意致命三要素（见 MATH-19）。"
+}

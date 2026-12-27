@@ -1,0 +1,70 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-20",
+  "title": "四大对齐与搜索范式五维对照：显存、离策略与失效边界",
+  "subtitle": "从在线 Actor-Critic 到闭式偏好学习、无 Critic 组优化与推理时计算缩放",
+  "name_col_title": "范式",
+  "name_col_width": 165,
+  "columns": [
+    "驻留模型与显存",
+    "奖励与基线来源",
+    "采样与数据特性",
+    "核心失效边界",
+    "典型适用场景"
+  ],
+  "rows": [
+    {
+      "name": "PPO (RLHF)",
+      "subtitle": "在线信任域策略梯度",
+      "badge": "4 副本",
+      "tone": "blue",
+      "cells": [
+        "Policy + Ref + RM + Critic 四套参数，显存最重",
+        "神经 RM 末端打分 + Critic GAE(λ) 估逐词优势",
+        "在线 rollout + 多轮 minibatch 截断复用",
+        "RM 遭 Goodhart 刷分；Critic 难训导致高方差",
+        "开放对话通用对齐、复杂多目标偏好"
+      ]
+    },
+    {
+      "name": "DPO",
+      "subtitle": "闭式反解监督损失",
+      "badge": "2 副本",
+      "tone": "purple",
+      "cells": [
+        "仅 Policy + 冻结 Ref 两套参数，显存省半",
+        "隐式奖励 β log(π/π_ref)，差分消去 Z(x)",
+        "完全离线静态偏好对 (x, y_w, y_l)",
+        "分布外漂移、偏好对噪声放大、正负似然同降",
+        "中小算力快速偏好对齐、高质量静态偏好集"
+      ]
+    },
+    {
+      "name": "GRPO (RLVR)",
+      "subtitle": "组内相对优势无 Critic",
+      "badge": "2 副本+验证",
+      "tone": "green",
+      "cells": [
+        "Policy + Ref，彻底砍掉同规模 Critic 网络",
+        "同题 G 条样本组内均值/标准差 + k3 KL 罚项",
+        "在线组采样，天然契合代码/数学规则验证",
+        "极难/极易题全错全对触发零方差（p^G+(1-p)^G）",
+        "数学证明、代码竞赛与可验证长思维链推理"
+      ]
+    },
+    {
+      "name": "Best-of-N + PRM",
+      "subtitle": "推理时搜索与重排",
+      "badge": "免改权重",
+      "tone": "teal",
+      "cells": [
+        "推理期冻结策略 + 轻量过程奖励模型 PRM",
+        "步骤级 PRM 打分 + MCTS/PUCT 探索红利",
+        "零权重更新，按题难度动态分配推理预算 N",
+        "收益按 √(ln N) 放缓；PRM 步级误差累积",
+        "高难度数学/代码推理、按延迟预算弹性提分"
+      ]
+    }
+  ],
+  "note": "工程上常组合使用：SFT 冷启 → GRPO/PPO 提升基础推理分布 → 推理期再用 PRM/Best-of-N 按难题动态加预算。"
+}

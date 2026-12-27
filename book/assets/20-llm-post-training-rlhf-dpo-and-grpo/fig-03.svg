@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="674" viewBox="0 0 960 674" role="img" aria-label="PPO 截断在越界侧拉平斜率，非对称锁死单步信任域" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="158.0" width="838.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="960" height="674" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="654" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="84.7" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.7 24.4 Q 76.4 23.3, 112.3 23.8 Q 119.0 24.2, 118.3 30.1 Q 119.3 35.1, 118.9 41.8 Q 118.4 47.4, 112.5 47.4 Q 76.5 47.4, 40.3 48.5 Q 33.4 48.5, 34.1 41.6 Q 34.1 37.0, 34.1 30.4 Q 34.0 24.3, 40.2 23.7" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 40.2 23.9 Q 76.1 23.1, 112.0 24.4 Q 119.0 24.7, 118.5 29.5 Q 118.5 35.3, 118.9 42.7 Q 119.4 47.3, 112.8 48.0 Q 77.8 47.9, 39.4 47.5 Q 34.0 48.0, 33.6 42.3 Q 34.3 36.0, 33.8 29.6 Q 34.1 24.7, 40.7 23.3" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="76.4" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-20</text>
+<path d="M 128.7 37.5 Q 430.2 38.0, 727.7 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="132.7" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">PPO 截断在越界侧拉平斜率，非对称锁死单步信任域</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">截断系数 ε = 0.2 下 L_CLIP 随概率比 r_t(θ) 的分段线性形状与零梯度平台</text>
+<path d="M 77.6 98.7 C 85.3 98.9, 92.7 98.6, 99.9 99.4" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">A = +1：r &gt; 1.2 截平（斜率归 0，防单步冒进）</text>
+<path d="M 417.5 99.0 C 424.8 99.4, 432.3 98.4, 439.9 98.8" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="445.5" y="103.0" font-size="12" fill="#2B2D42">A = -1：r &lt; 0.8 截平（斜率归 0，防过度压扁）</text>
+<path d="M 77.8 120.8 C 85.3 121.3, 92.7 121.4, 99.7 121.0" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="106.0" y="125.0" font-size="12" fill="#2B2D42">未截断对照 r·A（A = +1，无界线性外推）</text>
+<rect x="78.0" y="158.0" width="838.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="158.0" x2="78.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0.45</text>
+<line x1="287.5" y1="158.0" x2="287.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="287.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0.73</text>
+<line x1="497.0" y1="158.0" x2="497.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="497.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1</text>
+<line x1="706.5" y1="158.0" x2="706.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="706.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.28</text>
+<line x1="916.0" y1="158.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="916.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.55</text>
+<line x1="78.0" y1="508.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="512.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">-1.6</text>
+<line x1="78.0" y1="420.5" x2="916.0" y2="420.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="424.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">-0.8</text>
+<line x1="78.0" y1="333.0" x2="916.0" y2="333.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="337.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="78.0" y1="245.5" x2="916.0" y2="245.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="249.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0.8</text>
+<line x1="78.0" y1="158.0" x2="916.0" y2="158.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="162.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.6</text>
+<path d="M 77.7 508.2 C 357.8 507.1, 646.2 508.2, 926.0 507.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.8 507.6 C 357.8 506.9, 646.2 506.4, 925.7 508.2" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 926.3 508.2 C 923.0 509.4, 920.0 510.8, 917.1 511.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 926.3 508.4 C 923.0 506.5, 919.8 505.1, 917.2 503.6" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 78.1 507.7 C 77.3 389.2, 78.3 266.8, 78.4 147.6" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.5 507.6 C 78.1 389.2, 77.2 266.8, 77.8 148.1" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 77.7 148.1 C 79.4 151.0, 80.8 154.2, 82.3 156.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.1 147.7 C 76.6 151.0, 75.0 154.0, 73.9 156.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="497.0" y="546.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">重要性采样概率比 r_t(θ) = π_θ / π_old</text>
+<text x="84.0" y="144.0" font-size="12.5" font-weight="600" fill="#2B2D42">代理目标值 L_CLIP(r_t, A_t)</text>
+<path d="M 344.5 158.2 C 344.8 273.5, 343.9 392.5, 344.8 508.3" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="350.6" y="176.0" font-size="11.5" font-weight="600" fill="#1E3A8A">1 - ε = 0.8</text>
+<path d="M 649.7 157.9 C 648.6 273.5, 648.2 392.5, 649.6 508.3" fill="none" stroke="#15803D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="655.4" y="176.0" font-size="11.5" font-weight="600" fill="#14532D">1 + ε = 1.2</text>
+<path d="M 77.6 332.8 C 354.5 332.3, 639.5 332.8, 916.4 333.0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="879.3" y="327.0" font-size="11.5" font-weight="600" fill="#334155">零轴</text>
+<g clip-path="url(#mc1)">
+<path d="M 116.6 278.3 Q 268.8 256.9, 306.8 251.3 Q 344.8 245.7, 420.8 234.4 Q 496.9 223.1, 573.3 212.6 Q 649.6 202.1, 687.5 202.2 Q 725.4 202.3, 801.8 201.9 L 878.1 201.6" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 115.4 278.9 Q 269.0 256.3, 306.8 250.6 Q 344.6 244.9, 420.5 234.0 Q 496.3 223.0, 572.8 212.1 Q 649.3 201.2, 687.5 201.3 Q 725.7 201.4, 802.1 202.0 L 878.4 202.5" fill="none" stroke="#15803D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="116.1" cy="278.3" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="268.5" cy="256.4" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="344.6" cy="245.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="497.0" cy="223.6" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="649.4" cy="201.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="725.5" cy="201.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="877.9" cy="201.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<path d="M 116.0 420.9 Q 268.5 420.9, 306.4 420.7 Q 344.4 420.4, 420.7 431.7 Q 496.9 443.0, 572.9 453.3 Q 649.0 463.7, 687.0 469.4 Q 725.0 475.2, 801.2 486.2 L 877.5 497.2" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 115.4 420.8 Q 268.8 420.4, 306.3 420.5 Q 343.8 420.6, 420.3 431.5 Q 496.9 442.5, 573.6 453.1 Q 650.3 463.6, 687.7 469.7 Q 725.2 475.7, 801.5 486.2 L 877.8 496.8" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="116.1" cy="420.5" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="268.5" cy="420.5" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="344.6" cy="420.5" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="497.0" cy="442.4" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="649.4" cy="464.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="725.5" cy="475.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="877.9" cy="497.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<path d="M 115.6 277.7 Q 497.4 223.8, 573.6 212.5 Q 649.9 201.2, 764.0 185.3 L 878.1 169.5" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+</g>
+<circle cx="786.5" cy="201.8" r="4.5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<path d="M 781.6 230.6 C 782.6 223.2, 783.6 215.7, 783.8 208.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 784.4 208.7 C 784.8 210.8, 785.9 213.1, 786.7 215.6" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 784.0 208.7 C 782.7 210.4, 781.7 212.6, 780.6 214.8" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="706.2" y="229.8" width="132.7" height="24.0" rx="6.0" fill="#DCFCE7" fill-opacity="0.9"/><path d="M 712.0 229.4 Q 772.3 229.6, 832.3 229.4 Q 838.9 230.0, 839.3 236.1 Q 838.7 242.8, 838.7 248.0 Q 839.4 253.2, 832.7 253.9 Q 773.2 252.8, 712.2 253.3 Q 705.9 253.8, 706.7 247.5 Q 706.3 242.0, 706.5 235.2 Q 705.7 229.5, 712.3 229.7" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 712.2 229.8 Q 773.8 230.9, 833.2 229.8 Q 839.1 230.4, 839.4 235.3 Q 839.1 242.9, 839.5 248.4 Q 838.7 253.7, 832.6 253.7 Q 773.7 252.5, 712.2 254.3 Q 705.9 254.0, 706.8 247.2 Q 705.6 243.1, 706.7 235.1 Q 706.7 229.9, 712.3 229.6" fill="none" stroke="#15803D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="772.5" y="245.8" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14532D">正优势零梯度平台</text>
+<circle cx="207.5" cy="420.5" r="4.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<path d="M 216.3 451.9 C 215.0 443.7, 212.2 435.0, 211.0 427.1" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 211.1 426.7 C 212.1 428.6, 213.9 430.7, 215.6 432.9" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 210.5 426.9 C 210.2 429.2, 209.9 431.6, 209.4 434.1" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="163.2" y="450.5" width="132.7" height="24.0" rx="6.0" fill="#DBEAFE" fill-opacity="0.9"/><path d="M 169.5 450.5 Q 228.8 449.6, 290.2 450.5 Q 296.4 450.1, 295.6 456.8 Q 295.7 462.1, 295.5 468.2 Q 296.0 474.9, 290.3 474.1 Q 228.5 475.4, 168.8 474.0 Q 163.6 474.4, 163.6 468.1 Q 163.8 462.9, 163.2 456.4 Q 163.3 451.1, 168.8 450.0" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 168.8 451.0 Q 230.4 450.9, 289.2 450.3 Q 295.9 449.7, 296.2 456.1 Q 295.3 463.5, 295.8 468.5 Q 295.5 474.1, 289.5 474.5 Q 228.5 475.2, 169.1 475.1 Q 162.8 473.9, 163.7 467.9 Q 162.3 463.0, 162.8 456.2 Q 163.8 450.4, 169.8 450.5" fill="none" stroke="#2563EB" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="229.5" y="466.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A8A">负优势零梯度平台</text>
+<g transform="rotate(0.3 480.0 589.2)"><rect x="37.0" y="563.0" width="892.0" height="58.5" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="560.0" width="892.0" height="58.5" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.4 559.6 Q 481.1 560.9, 921.2 560.2 Q 925.8 559.8, 926.5 565.2 Q 925.3 589.3, 925.6 612.9 Q 925.7 618.2, 921.3 618.0 Q 479.0 618.6, 39.1 618.7 Q 34.5 619.1, 34.6 613.4 Q 34.7 588.8, 34.4 565.6 Q 33.9 560.5, 39.4 560.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 38.8 559.9 Q 478.9 559.6, 920.6 559.5 Q 925.4 560.3, 925.8 565.6 Q 926.6 590.3, 926.4 613.6 Q 925.2 618.0, 921.8 618.3 Q 481.1 618.3, 39.4 618.2 Q 33.7 618.1, 34.6 613.6 Q 34.8 589.0, 34.4 564.3 Q 33.8 559.8, 39.4 560.1" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="448.0" y="554.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="581.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">为什么 min 只切掉一侧</text><text x="48.0" y="600.0" font-size="12.5" fill="#78350F">当 A &gt; 0 且 r &lt; 0.8（好动作概率偏低）或 A &lt; 0 且 r &gt; 1.2（坏动作概率偏高）时，min 故意保留梯度让策略纠偏。</text></g>
+<text x="930.0" y="646.5" text-anchor="end" font-size="11" fill="#5C6378">来源：Schulman et al. (2017) PPO 与本文 calc/20.py Exp 2A 验算</text>
+</svg>

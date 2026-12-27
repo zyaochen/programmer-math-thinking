@@ -1,0 +1,68 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-10",
+  "title": "优化器七十年演进，本质是给梯度换更适配的几何范数",
+  "subtitle": "从 1951 年含噪求根出发，每一代破局都针对上一代的收敛瓶颈与几何失配",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "1951–1956",
+      "title": "Robbins-Monro 与 SGD",
+      "problem": "只能观测含噪梯度，无法精确求解析极值",
+      "breakthrough": "步长满足 ∑a_k=∞ 与 ∑a_k²<∞ 保证几乎必然收敛",
+      "new_pain": "高条件数峡谷中步长被最陡方向锁死，剧烈之字震荡",
+      "tone": "slate"
+    },
+    {
+      "era": "1964–2013",
+      "title": "Polyak 动量与 Nesterov",
+      "problem": "纯欧氏一阶步在陡峭方向反复往返，平缓方向挪不动",
+      "breakthrough": "引入一阶指数惯性抵消正负交替梯度，速率提升至 √κ",
+      "new_pain": "所有参数共享同一标量步长，稀疏与异构层极难调参",
+      "tone": "blue"
+    },
+    {
+      "era": "2011–2015",
+      "title": "AdaGrad / RMSProp / Adam",
+      "problem": "不同层与特征的梯度幅值跨越数个数量级",
+      "breakthrough": "按逐坐标二阶矩预条件，近似 ℓ∞ 范数最速下降",
+      "new_pain": "L2 正则被 √v_t 扭曲失效；二阶矩缓存翻倍且有非收敛反例",
+      "tone": "amber"
+    },
+    {
+      "era": "2019",
+      "title": "AdamW 解耦权重衰减",
+      "problem": "大梯度参数所受 L2 惩罚被自适应分母大幅削弱",
+      "breakthrough": "把权重衰减从梯度中解耦，独立按 (1-ηλ)w 均匀收缩",
+      "new_pain": "仍只看逐元素对角缩放，忽略 2D 权重矩阵的耦合奇异谱",
+      "tone": "teal"
+    },
+    {
+      "era": "2024–2025",
+      "title": "Muon 谱范数正交化",
+      "problem": "2D 线性层更新由少数主导奇异方向垄断，秩利用率低",
+      "breakthrough": "5 步五次 Newton-Schulz 逼近极分解 UV^T，谱范数下最大化下降",
+      "new_pain": "仅适配 2D 隐藏矩阵；Embedding 与输出头仍须交还 AdamW",
+      "tone": "green"
+    }
+  ],
+  "branches": [
+    {
+      "title": "步长与噪声轴（随机逼近）",
+      "detail": "RM / Dvoretzky 定理管收敛边界、方差衰减与常数步长稳态噪声球",
+      "tone": "blue"
+    },
+    {
+      "title": "曲率与几何轴（模块化对偶）",
+      "detail": "ℓ2 → ℓ∞ 对角预条件 → 矩阵谱范数极分解，决定每步方向质量",
+      "tone": "purple"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "核心统一律",
+      "text": "无论 SGD、AdamW 还是 Muon，本质都是在线随机逼近加上对偶空间到原空间的范数映射。",
+      "tone": "amber"
+    }
+  ]
+}

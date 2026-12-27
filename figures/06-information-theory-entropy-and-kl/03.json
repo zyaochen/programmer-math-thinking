@@ -1,0 +1,77 @@
+{
+  "type": "math_dist",
+  "badge": "MATH-06",
+  "title": "Forward KL 铺平覆盖双峰，Reverse KL 锁死单峰",
+  "subtitle": "用单峰高斯 q 逼近双峰混合 p = 0.5 N(-2, 0.7^2) + 0.5 N(2, 0.7^2) 的数值最优解",
+  "x_range": [
+    -5,
+    5
+  ],
+  "y_range": [
+    0,
+    0.62
+  ],
+  "x_label": "样本空间 x",
+  "y_label": "概率密度 p(x)",
+  "distributions": [
+    {
+      "label": "真实双峰分布 p(x)",
+      "kind": "gmm",
+      "components": [
+        {
+          "w": 0.5,
+          "mu": -2.0,
+          "sigma": 0.7
+        },
+        {
+          "w": 0.5,
+          "mu": 2.0,
+          "sigma": 0.7
+        }
+      ],
+      "tone": "ink"
+    },
+    {
+      "label": "Forward KL 最优：N(0, 2.119^2) 铺平覆盖",
+      "kind": "normal",
+      "mu": 0.0,
+      "sigma": 2.119,
+      "tone": "blue"
+    },
+    {
+      "label": "Reverse KL 最优：N(1.982, 0.726^2) 锁死右峰",
+      "kind": "normal",
+      "mu": 1.9818,
+      "sigma": 0.7258,
+      "tone": "red",
+      "dashed": true,
+      "fill": false
+    }
+  ],
+  "annotations": [
+    {
+      "x": 0.0,
+      "y": 0.1883,
+      "dx": -12,
+      "dy": -52,
+      "text": "谷底给 0.1883 (真值 0.0096)",
+      "tone": "blue"
+    },
+    {
+      "x": 1.9818,
+      "y": 0.5497,
+      "dx": 122,
+      "dy": 22,
+      "text": "右峰精准，左峰仅 1.6e-7",
+      "tone": "red"
+    }
+  ],
+  "note": {
+    "title": "方向决定几何行为",
+    "lines": [
+      "Forward KL (0.4205 nats) 宁可覆盖低密谷底也不漏峰；Reverse KL (0.6859 nats) 宁可丢峰也不给空区赋概率。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：本文双峰高斯混合数值积分优化"
+}

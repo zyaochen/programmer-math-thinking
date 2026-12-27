@@ -1,0 +1,77 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-14",
+  "title": "按训练或推理与离群特征选型，才能守住低精度数值底线",
+  "subtitle": "从硬件格式支持、动态范围溢出风险与激活离群值出发的低精度工程决策树",
+  "width": 1160,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "核心目标是低精度训练（需反向梯度更新）还是推理量化？"
+    },
+    {
+      "id": "q_train",
+      "kind": "question",
+      "label": "训练硬件是否支持 BF16 / FP8 混合精度张量核心？"
+    },
+    {
+      "id": "bf16_fp8",
+      "kind": "recommend",
+      "label": "BF16 / FP8 混合精度 + FP32 主权重",
+      "detail": "BF16 免调 Loss Scale；FP8 用前向 E4M3 + 反向 E5M2；Softmax/Norm/归约保持 FP32",
+      "tone": "green"
+    },
+    {
+      "id": "fp16_ls",
+      "kind": "recommend",
+      "label": "FP16 混合精度 + 动态 Loss Scaling",
+      "detail": "放大损失将微小梯度抬入 FP16 合法区间，FP32 Master Weights 防小步长更新被吞噬",
+      "tone": "blue"
+    },
+    {
+      "id": "warn_train",
+      "kind": "antipattern",
+      "label": "反模式：纯 FP16 直接做权重累加与朴素 Softmax",
+      "detail": "logit > 11.09 触发 exp 溢出变 NaN；步长 < 0.5·ulp(w) 导致参数更新静默冻结",
+      "tone": "red"
+    },
+    {
+      "id": "q_infer",
+      "kind": "question",
+      "label": "推理瓶颈是显存带宽（W4A16）还是算力受限（W8A8）？"
+    },
+    {
+      "id": "gptq",
+      "kind": "recommend",
+      "label": "仅权重量化（W4A16 / W3A16）：GPTQ",
+      "detail": "利用海森逆 H⁻¹ 逐列把当前权重舍入误差补偿给未量化列，单卡可跑超大模型解码",
+      "tone": "purple"
+    },
+    {
+      "id": "sq_int8",
+      "kind": "recommend",
+      "label": "权激双量化（W8A8）：SmoothQuant / LLM.int8()",
+      "detail": "存在百倍离群通道时先以 α≈0.5 离线等价缩放，或将 <0.1% 离群维拆至 FP16",
+      "tone": "teal"
+    },
+    {
+      "id": "warn_quant",
+      "kind": "antipattern",
+      "label": "反模式：对含百倍离群值的激活直接全局 INT8",
+      "detail": "极少数离群通道撑大全局 Δ，其余 99% 通道有效位宽坍缩，输出 MSE 放大数十倍",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "q1", "to": "q_train", "label": "模型训练", "tone": "blue"},
+    {"from": "q1", "to": "q_infer", "label": "推理部署", "tone": "teal"},
+    {"from": "q_train", "to": "bf16_fp8", "label": "支持 BF16/FP8", "tone": "green"},
+    {"from": "q_train", "to": "fp16_ls", "label": "仅支持 FP16", "tone": "blue"},
+    {"from": "fp16_ls", "to": "warn_train", "label": "省略保护", "tone": "red"},
+    {"from": "q_infer", "to": "gptq", "label": "解码显存受限", "tone": "purple"},
+    {"from": "q_infer", "to": "sq_int8", "label": "Prefill 算力受限", "tone": "teal"},
+    {"from": "sq_int8", "to": "warn_quant", "label": "忽视离群通道", "tone": "red"}
+  ],
+  "note": "手账底线：任何低精度加速都必须守住三条防线——指数防溢出（平移/宽指数）、归约防吞噬（高精度累加/主权重）、量化防离群（缩放迁移/二阶补偿）。"
+}

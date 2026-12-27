@@ -1,0 +1,21 @@
+{
+  "title": "程序员的数学思维",
+  "repo": "programmer-math-thinking",
+  "github_user": "zyaochen",
+  "author": "陈子瑶",
+  "description": "从程序不变量到前沿大模型对齐：写给程序员的直觉化、可验算、手绘风数学原理全书。",
+  "prefix": "MATH",
+  "stages": [
+    "工程数学底座",
+    "优化与随机逼近",
+    "现代AI架构与生成",
+    "决策与强化学习对齐"
+  ],
+  "min_chars": 15000,
+  "max_chars": 40000,
+  "min_figs": 6,
+  "min_refs": 12,
+  "min_runbook_items": 0,
+  "max_inline_bold": 4,
+  "max_contrast": 2
+}

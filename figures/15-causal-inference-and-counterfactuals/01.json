@@ -1,0 +1,52 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-15",
+  "title": "关联看观测、干预砍入边、反事实跨平行宇宙",
+  "subtitle": "Pearl 因果三层阶梯：纯拟合数据永远停在第一层，向上跨越必须引入结构因果假设",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "第 1 层 · 关联",
+      "title": "观测 P(Y | X)",
+      "problem": "仅从历史日志学习联合分布与条件概率",
+      "breakthrough": "回答「看到 X 后，Y 往往是什么」",
+      "new_pain": "无法区分因果与混杂，策略一改分布即漂移",
+      "tone": "slate"
+    },
+    {
+      "era": "第 2 层 · 干预",
+      "title": "do-演算 P(Y | do(X))",
+      "problem": "主动改写策略或做随机分流，打破既有生成机制",
+      "breakthrough": "在因果图上砍断指向 X 的全部入边再前推",
+      "new_pain": "只能回答群体平均效应 ATE，看不清个体事后归因",
+      "tone": "blue"
+    },
+    {
+      "era": "第 3 层 · 反事实",
+      "title": "反事实 P(Y_x | X', Y')",
+      "problem": "已知某用户发生 X' 与 Y'，追问若当初改做 x 会怎样",
+      "breakthrough": "溯因反推外生噪声 U → 干预改方程 → 预测平行结果",
+      "new_pain": "要求完整结构方程 SCM，无法仅靠 A/B 实验唯一识别",
+      "tone": "purple"
+    }
+  ],
+  "branches": [
+    {
+      "title": "预测模型边界（ML / LLM）",
+      "detail": "监督学习与自回归拟合停在第 1 层；评估新排序或新提示词必须跳上第 2 层",
+      "tone": "amber"
+    },
+    {
+      "title": "工程落地桥接",
+      "detail": "线上用 A/B 实验直接实现 do(X)；无法随机时用后门调整与 IPW 近似第 2 层",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "阶梯跨越定理",
+      "text": "第 k 层问题无法仅由第 k-1 层信息唯一求解：再多观测日志也算不出未建图时的 do(X)。",
+      "tone": "amber"
+    }
+  ]
+}

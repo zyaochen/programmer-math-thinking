@@ -1,0 +1,104 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-13",
+  "title": "按模态、延迟预算与似然约束选定生成模型与采样器",
+  "subtitle": "从离散符号到高维连续流形，按可微性、步数预算与概率密度需求逐层收口",
+  "width": 1140,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "目标数据是离散符号序列还是高维连续信号？"
+    },
+    {
+      "id": "o_ar",
+      "kind": "recommend",
+      "label": "自回归 Transformer（MLE）",
+      "detail": "文本、代码与离散 Token，精确链式似然配合 KV Cache",
+      "tone": "slate"
+    },
+    {
+      "id": "q2",
+      "kind": "question",
+      "label": "任务是潜空间压缩编解码，还是高保真内容生成？"
+    },
+    {
+      "id": "o_vae",
+      "kind": "recommend",
+      "label": "VAE 编解码器（ELBO + 重参数化）",
+      "detail": "1 步压缩高维像素到紧凑潜空间，作扩散/流模型底座",
+      "tone": "blue"
+    },
+    {
+      "id": "q3",
+      "kind": "question",
+      "label": "新架构从零训练且追求极少步（1–28 步）推理？"
+    },
+    {
+      "id": "o_flow",
+      "kind": "recommend",
+      "label": "Flow Matching / Rectified Flow + Reflow",
+      "detail": "线性插值速度场 + Logit-Normal 采样（SD3 / Flux 范式）",
+      "tone": "green"
+    },
+    {
+      "id": "o_sde",
+      "kind": "recommend",
+      "label": "Score SDE 概率流 ODE + 高阶求解器",
+      "detail": "兼容存量扩散权重，用 DDIM / EDM Heun 压低 NFE",
+      "tone": "teal"
+    },
+    {
+      "id": "warn",
+      "kind": "antipattern",
+      "label": "反模式：无退火单尺度 Langevin 直采多峰分布",
+      "detail": "低密度谷底势垒截断跨峰迁移，样本锁死单一局部模式",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "o_ar",
+      "label": "离散符号",
+      "tone": "slate"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "label": "连续信号",
+      "tone": "blue"
+    },
+    {
+      "from": "q2",
+      "to": "o_vae",
+      "label": "潜空间压缩",
+      "tone": "blue"
+    },
+    {
+      "from": "q2",
+      "to": "q3",
+      "label": "高保真生成",
+      "tone": "green"
+    },
+    {
+      "from": "q3",
+      "to": "o_flow",
+      "label": "是（极少步）",
+      "tone": "green"
+    },
+    {
+      "from": "q3",
+      "to": "o_sde",
+      "label": "复用扩散权重",
+      "tone": "teal"
+    },
+    {
+      "from": "o_sde",
+      "to": "warn",
+      "label": "采样误区",
+      "tone": "red"
+    }
+  ],
+  "note": "实践组合：现代高分辨率文生图与视频模型常以 VAE 压缩潜空间 + Flow Matching / Rectified Flow 在潜空间生成。"
+}

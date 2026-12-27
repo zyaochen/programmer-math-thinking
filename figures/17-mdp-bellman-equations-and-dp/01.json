@@ -1,0 +1,48 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-17",
+  "cols": 2,
+  "title": "从单步老虎机到动态规划，贝尔曼算子串起序贯决策四级跳",
+  "subtitle": "围绕统一 5×5 Grid World 贯穿马尔可夫建模、矩阵评估、最优不动点与广义策略迭代",
+  "steps": [
+    {
+      "era": "Step 1 · 动机与建模",
+      "title": "引入状态转移与折现回报",
+      "problem": "多臂老虎机无状态转移，单步贪心看不见延迟后果",
+      "breakthrough": "五元组 MDP + 折现回报 G_t = Σ γ^k R_{t+k+1}",
+      "new_pain": "无限步期望回报无法直接暴力穷举轨迹",
+      "tone": "blue"
+    },
+    {
+      "era": "Step 2 · 策略评估",
+      "title": "Bellman 方程矩阵线性化",
+      "problem": "递归定义 v_π = r_π + γ P_π v_π 两边含未知量",
+      "breakthrough": "谱半径 ρ(γP_π) ≤ γ < 1 保证 (I - γP_π) 必可逆",
+      "new_pain": "仅评估给定策略，求逆 O(|S|³) 难以扩展大规模",
+      "tone": "teal"
+    },
+    {
+      "era": "Step 3 · 最优定理",
+      "title": "BOE 与 Banach 压缩映射",
+      "problem": "最优方程含非线性 max，无法线性矩阵求逆",
+      "breakthrough": "T* 在 ℓ_∞ 下 γ-压缩，唯一锁定 v* 与贪心 π*",
+      "new_pain": "纯值迭代受 γ^k 几何拖尾约束，大 γ 极慢",
+      "tone": "purple"
+    },
+    {
+      "era": "Step 4 · 算法谱系",
+      "title": "广义策略迭代 GPI 统一框架",
+      "problem": "VI 轮数多，PI 每轮解 O(|S|³) 线性系统开销大",
+      "breakthrough": "截断策略迭代 TPI(j) 统一 VI(j=1) 与 PI(j=∞)",
+      "new_pain": "需已知转移矩阵 P；无模型采样留待 MATH-18",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "核心纽带",
+      "text": "MATH-03 矩阵求逆 + MATH-09 Banach 压缩 = MATH-17 完整动态规划理论地基。",
+      "tone": "amber"
+    }
+  ]
+}

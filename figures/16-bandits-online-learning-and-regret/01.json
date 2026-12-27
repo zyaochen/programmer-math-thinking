@@ -1,0 +1,55 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-16",
+  "title": "从静态 A/B 到在线决策，每步跃迁都在放宽环境假设",
+  "subtitle": "探索-利用算法谱系：流量分配从固定切分走向自适应、个性化与抗对抗",
+  "cols": 4,
+  "steps": [
+    {
+      "era": "基线",
+      "title": "静态 A/B 实验",
+      "problem": "全周期固定 50/50 分流，劣策略消耗一半流量机会成本",
+      "breakthrough": "因果无偏估计 ATE（承接 MATH-15），严格控假阳性",
+      "new_pain": "测试期累积后悔呈线性 O(T)",
+      "tone": "slate"
+    },
+    {
+      "era": "随机平稳",
+      "title": "随机多臂老虎机",
+      "problem": "需边测边把流量倾泻给高收益臂，同时不早早漏掉真优臂",
+      "breakthrough": "UCB1 与 Thompson 采样达到 O(ln T) 对数后悔",
+      "new_pain": "忽略用户/内容差异，所有人共选同一全局最优臂",
+      "tone": "blue"
+    },
+    {
+      "era": "个性化特征",
+      "title": "上下文老虎机 LinUCB",
+      "problem": "不同人群偏好迥异，边际最优臂对细分人群皆次优",
+      "breakthrough": "脊回归置信椭球按上下文 x_t 路由，收益逼近个性化上限",
+      "new_pain": "仍假设固定参数与平稳随机回报，遇分布突变会锁死",
+      "tone": "green"
+    },
+    {
+      "era": "最坏情况",
+      "title": "对抗在线学习 EXP3",
+      "problem": "竞品操纵、热点切换或恶意刷量打破独立同分布假设",
+      "breakthrough": "乘法权重 + 重要性采样守住 O(√(TK ln K)) 极小极大界",
+      "new_pain": "无状态单步决策，动作不影响未来环境状态",
+      "tone": "purple"
+    }
+  ],
+  "branches": [
+    {
+      "title": "向下一章跃迁：MATH-17 完整 MDP",
+      "detail": "当动作改变下一刻状态且回报延迟到达，单步老虎机升级为贝尔曼方程与动态规划",
+      "tone": "amber"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "信息论纽带",
+      "text": "Lai-Robbins 下界把最优决策速度钉死在 KL 散度 D_KL(μ_a || μ*) 上，直接闭合 MATH-06。",
+      "tone": "amber"
+    }
+  ]
+}

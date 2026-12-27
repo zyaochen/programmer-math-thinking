@@ -1,0 +1,80 @@
+{
+  "type": "decision_tree",
+  "title": "先判尾部厚薄与方差是否有限，再选估计与采样器",
+  "subtitle": "把分布尾部、二阶矩存在性与事件稀有度拆成三问，避免拿高斯假设套重尾系统",
+  "badge": "MATH-05",
+  "width": 1120,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "数据尾部是否指数衰减且方差有限？"
+    },
+    {
+      "id": "o_heavy",
+      "kind": "recommend",
+      "label": "重尾 / 幂律分布（帕累托 α ≤ 2）",
+      "detail": "方差无穷导致 CLT 失效与均值跳变，改用 P95/P99 分位数、截尾统计量与对冲副本",
+      "tone": "amber"
+    },
+    {
+      "id": "q2",
+      "kind": "question",
+      "label": "目标事件的命中概率是否极低（p < 1e-3）？"
+    },
+    {
+      "id": "o_mc",
+      "kind": "recommend",
+      "label": "标准蒙特卡洛 + 均值/置信区间",
+      "detail": "误差稳定按 σ/√n 收敛，适合常规期望积分、A/B 均值估计与高命中模拟",
+      "tone": "blue"
+    },
+    {
+      "id": "o_is",
+      "kind": "recommend",
+      "label": "重要性采样（平移提案 + 似然比纠偏）",
+      "detail": "用覆盖目标尾部的提案 q(x) 抬高命中率，再乘 p(x)/q(x) 保持无偏并降方差",
+      "tone": "green"
+    },
+    {
+      "id": "warn",
+      "kind": "antipattern",
+      "label": "反模式：拿样本均值和 3σ 阈值监控重尾延迟",
+      "detail": "单个极端慢请求可占总和过半，均值和标准差剧烈失真且完全掩盖扇出 P99 放大",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "q1",
+      "to": "o_heavy",
+      "label": "否（幂律重尾）",
+      "tone": "amber"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "label": "是（轻尾有限方差）",
+      "tone": "blue"
+    },
+    {
+      "from": "q2",
+      "to": "o_mc",
+      "label": "常规概率",
+      "tone": "blue"
+    },
+    {
+      "from": "q2",
+      "to": "o_is",
+      "label": "稀有尾事件",
+      "tone": "green"
+    },
+    {
+      "from": "o_heavy",
+      "to": "warn",
+      "label": "工程误用",
+      "tone": "red"
+    }
+  ],
+  "note": "先确认二阶矩是否有限，再决定能不能依赖均值与 CLT；对极稀有事件则用重要性采样换取数千倍方差缩减。"
+}

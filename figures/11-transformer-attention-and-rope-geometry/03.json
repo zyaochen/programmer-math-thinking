@@ -1,0 +1,114 @@
+{
+  "type": "math_vectors",
+  "badge": "MATH-11",
+  "title": "RoPE 同步旋转查询与键，夹角和内积仅由相对位置差决定",
+  "subtitle": "2D 旋转群 SO(2) 几何演示（步进角 θ = 15°）：绝对位置平移 +2，夹角 66.5° 与内积 1.273 严格不变",
+  "transform_label": "位置整体 +2",
+  "panel_height": 360,
+  "panels": [
+    {
+      "title": "绝对位置 (m = 0, n = 3) · 相对差 Δ = 3",
+      "x_range": [-1.2, 2.3],
+      "y_range": [-0.5, 2.3],
+      "x_ticks": [-1, 0, 1, 2],
+      "y_ticks": [0, 1, 2],
+      "ellipses": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "rx": 1.825,
+          "ry": 1.825,
+          "tone": "slate",
+          "dashed": true
+        }
+      ],
+      "arcs": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "radius_px": 48,
+          "start_deg": 9.5,
+          "end_deg": 76.0,
+          "label": "66.5°",
+          "tone": "amber"
+        }
+      ],
+      "vectors": [
+        {
+          "to": [1.8, 0.3],
+          "label": "R₀q (9.5°)",
+          "tone": "blue",
+          "label_dx": -62,
+          "label_dy": 18
+        },
+        {
+          "to": [1.5, 0.9],
+          "label": "未旋 k",
+          "tone": "slate",
+          "dashed": true,
+          "label_dx": 6,
+          "label_dy": -4
+        },
+        {
+          "to": [0.424, 1.697],
+          "label": "R₃k (76.0°)",
+          "tone": "red",
+          "label_dx": 8,
+          "label_dy": -6
+        }
+      ]
+    },
+    {
+      "title": "绝对位置 (m = 2, n = 5) · 相对差 Δ = 3",
+      "x_range": [-1.2, 2.3],
+      "y_range": [-0.5, 2.3],
+      "x_ticks": [-1, 0, 1, 2],
+      "y_ticks": [0, 1, 2],
+      "ellipses": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "rx": 1.825,
+          "ry": 1.825,
+          "tone": "slate",
+          "dashed": true
+        }
+      ],
+      "arcs": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "radius_px": 48,
+          "start_deg": 39.5,
+          "end_deg": 106.0,
+          "label": "66.5°",
+          "tone": "amber"
+        }
+      ],
+      "vectors": [
+        {
+          "to": [1.409, 1.160],
+          "label": "R₂q (39.5°)",
+          "tone": "blue",
+          "label_dx": 8,
+          "label_dy": 4
+        },
+        {
+          "to": [-0.481, 1.682],
+          "label": "R₅k (106.0°)",
+          "tone": "red",
+          "label_dx": 8,
+          "label_dy": -8
+        }
+      ]
+    }
+  ],
+  "note": {
+    "title": "正交群保内积恒等式",
+    "lines": [
+      "因 R_mᵀ R_n = R(n−m)，左图 (R₀q)ᵀ(R₃k) = 1.2728 与右图 (R₂q)ᵀ(R₅k) = 1.2728 严格一致；d = 8 多平面实测最大误差 8.88×10⁻¹⁶。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Su et al. RoFormer (2021) 与本文 MATH-11 几何验算"
+}

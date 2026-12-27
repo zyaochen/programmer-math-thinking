@@ -1,0 +1,100 @@
+{
+  "type": "state_machine",
+  "badge": "MATH-02",
+  "width": 980,
+  "row_height": 135,
+  "title": "无锁交错六步击穿余额不变量，双锁反序两步陷入死锁",
+  "subtitle": "双线程并发扣款（初值 bal=100、各扣 60）的 BFS 反例路径与互斥锁修复对照",
+  "states": [
+    {
+      "id": "init",
+      "label": "初态 bal=100",
+      "sub": "pc=(0,0) ok=0",
+      "row": 0,
+      "col": 0,
+      "tone": "blue"
+    },
+    {
+      "id": "both_read",
+      "label": "双读同值 100",
+      "sub": "无锁第3步 r=(100,100)",
+      "row": 0,
+      "col": 1,
+      "tone": "amber"
+    },
+    {
+      "id": "overdraft",
+      "label": "透支 bal=-20",
+      "sub": "第6步 Safety 失效",
+      "row": 0,
+      "col": 2,
+      "tone": "red",
+      "icon": "crash"
+    },
+    {
+      "id": "mutex_run",
+      "label": "单锁串行临界区",
+      "sub": "T0 扣后 bal=40",
+      "row": 1,
+      "col": 1,
+      "tone": "teal"
+    },
+    {
+      "id": "safe_done",
+      "label": "安全终态 bal=40",
+      "sub": "ok=1 无死锁（17态）",
+      "row": 1,
+      "col": 2,
+      "tone": "green"
+    },
+    {
+      "id": "deadlock",
+      "label": "AB-BA 互锁僵局",
+      "sub": "第2步 Liveness 失效",
+      "row": 1,
+      "col": 0,
+      "tone": "purple",
+      "icon": "zzz"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "init",
+      "to": "both_read",
+      "label": "T0读→检→T1读",
+      "tone": "amber"
+    },
+    {
+      "from": "both_read",
+      "to": "overdraft",
+      "label": "T0扣60→T1检→扣60",
+      "tone": "red"
+    },
+    {
+      "from": "init",
+      "to": "mutex_run",
+      "label": "原子加锁 acquire",
+      "tone": "teal"
+    },
+    {
+      "from": "mutex_run",
+      "to": "safe_done",
+      "label": "释放锁→T1读40放弃",
+      "tone": "green"
+    },
+    {
+      "from": "init",
+      "to": "deadlock",
+      "label": "T0锁A→T1锁B",
+      "tone": "purple",
+      "dashed": true
+    }
+  ],
+  "guards_title": "Safety vs Liveness 形式化守卫（BFS 全空间穷举结果）",
+  "guards": [
+    "Safety（坏事永不发生）：bal >= 0 且 bal + 60·ok == 100；无锁模型在 20 个可达态中经 6 步最短路径违约。",
+    "单互斥锁模型：17 个可达态、16 条转移，0 次 Safety 违约、0 死锁，全部 2 个终态均收敛至 bal = 40。",
+    "Liveness（好事终会发生）：AB-BA 双锁模型在全部 13 态上满足余额守恒（0 Safety 违约），却在第 2 步陷入永久死锁。"
+  ],
+  "source": "来源：Alpern & Schneider (1985) 与本文 calc/02.py BFS 模型检测器"
+}

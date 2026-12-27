@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="652" viewBox="0 0 960 652" role="img" aria-label="β 过小触发代理刷分，真实奖励随 KL 升高先升后降" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="136.0" width="838.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="960" height="652" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="632" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="84.7" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.5 24.1 Q 77.4 23.9, 112.7 24.1 Q 118.7 24.4, 119.0 30.5 Q 117.9 37.1, 118.3 42.0 Q 118.4 47.6, 112.4 48.3 Q 76.7 47.8, 39.8 47.4 Q 34.5 47.8, 33.5 42.5 Q 33.3 35.8, 33.6 29.9 Q 33.7 23.8, 40.1 23.9" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 40.4 24.2 Q 76.3 24.5, 113.1 24.2 Q 119.5 24.6, 119.4 29.9 Q 119.2 36.9, 119.1 41.5 Q 118.1 48.7, 112.0 47.4 Q 77.1 48.8, 40.7 48.4 Q 34.1 48.1, 33.5 42.1 Q 33.9 35.3, 34.2 30.7 Q 34.6 24.5, 39.6 23.7" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="76.4" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-20</text>
+<path d="M 128.7 37.5 Q 428.3 38.4, 723.9 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="132.7" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">β 过小触发代理刷分，真实奖励随 KL 升高先升后降</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">20 候选回答池上闭式玻尔兹曼策略 π*_β 扫描 β ∈ [0.02, 2.0] 的 Goodhart 临界曲线</text>
+<path d="M 78.2 98.6 C 85.3 98.9, 92.7 99.1, 100.0 99.1" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">代理奖励 E[r_proxy]（随 β 减小单调爬升）</text>
+<path d="M 402.6 99.3 C 410.3 99.5, 417.8 98.8, 425.1 98.8" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="431.0" y="103.0" font-size="12" fill="#2B2D42">真实奖励 E[r_true]（KL &gt; 0.53 后坍缩转负）</text>
+<rect x="78.0" y="136.0" width="838.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="136.0" x2="78.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="287.5" y1="136.0" x2="287.5" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="287.5" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.45</text>
+<line x1="497.0" y1="136.0" x2="497.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="497.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">2.9</text>
+<line x1="706.5" y1="136.0" x2="706.5" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="706.5" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">4.35</text>
+<line x1="916.0" y1="136.0" x2="916.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="916.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">5.8</text>
+<line x1="78.0" y1="486.0" x2="916.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="490.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">-1.4</text>
+<line x1="78.0" y1="398.5" x2="916.0" y2="398.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="402.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">-0.1</text>
+<line x1="78.0" y1="311.0" x2="916.0" y2="311.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="315.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.2</text>
+<line x1="78.0" y1="223.5" x2="916.0" y2="223.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="227.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">2.5</text>
+<line x1="78.0" y1="136.0" x2="916.0" y2="136.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="140.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">3.8</text>
+<path d="M 77.6 486.3 C 357.8 486.6, 646.2 487.0, 926.3 486.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.8 485.9 C 357.8 484.6, 646.2 487.2, 925.6 485.8" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 925.7 486.3 C 923.0 487.4, 919.9 488.9, 917.0 489.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 925.8 485.8 C 923.0 484.5, 920.0 483.3, 917.0 481.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 78.3 485.8 C 78.9 367.2, 77.4 244.8, 77.9 126.4" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.4 486.3 C 78.5 367.2, 78.6 244.8, 78.4 126.3" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 77.9 126.2 C 79.2 128.9, 80.7 132.1, 81.8 134.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.4 126.2 C 76.8 129.0, 75.3 132.1, 74.0 134.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="497.0" y="524.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">KL 偏移 D_KL(π*_β || π_ref)（nats）</text>
+<text x="84.0" y="122.0" font-size="12.5" font-weight="600" fill="#2B2D42">期望奖励 E[r]</text>
+<path d="M 154.3 136.4 C 154.1 251.5, 155.2 370.5, 153.7 486.1" fill="none" stroke="#15803D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="159.9" y="154.0" font-size="11.5" font-weight="600" fill="#14532D">最优拐点 β* = 0.773</text>
+<path d="M 78.1 391.9 C 354.5 391.4, 639.5 391.3, 916.0 392.1" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="822.0" y="385.8" font-size="11.5" font-weight="600" fill="#334155">真实收益零线</text>
+<g clip-path="url(#mc1)">
+<path d="M 77.9 321.4 Q 89.5 301.5, 99.7 294.1 Q 109.8 286.7, 129.2 277.9 Q 148.5 269.0, 151.2 267.9 Q 153.9 266.8, 202.8 252.9 Q 251.6 239.0, 332.1 223.6 Q 412.5 208.2, 523.0 192.8 Q 633.5 177.4, 694.9 171.1 Q 756.2 164.8, 796.7 161.5 Q 837.3 158.2, 856.5 157.0 L 875.6 155.9" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+<circle cx="78.0" cy="321.4" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="89.2" cy="300.9" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="109.8" cy="286.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="149.1" cy="269.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="153.9" cy="267.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="251.4" cy="239.5" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="412.3" cy="208.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="634.1" cy="178.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="756.2" cy="165.1" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="837.3" cy="158.4" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="875.7" cy="156.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<path d="M 78.4 324.9 Q 89.1 309.5, 99.4 305.5 Q 109.7 301.5, 129.7 299.1 Q 149.6 296.8, 151.9 296.5 Q 154.2 296.2, 202.5 302.8 Q 250.8 309.4, 331.8 332.4 Q 412.8 355.4, 523.4 388.9 Q 634.1 422.5, 695.0 437.5 Q 755.9 452.6, 796.4 460.8 Q 836.8 469.0, 856.2 471.0 L 875.6 472.9" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 77.9 325.9 Q 89.0 308.6, 99.5 304.7 Q 110.1 300.8, 129.8 298.2 Q 149.5 295.7, 151.7 296.3 Q 153.9 296.9, 202.5 303.2 Q 251.0 309.5, 331.6 332.7 Q 412.1 355.8, 522.9 389.2 Q 633.7 422.7, 695.4 437.9 Q 757.0 453.2, 796.9 461.2 Q 836.9 469.2, 856.0 471.1 L 875.0 472.9" fill="none" stroke="#15803D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="325.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="89.2" cy="309.4" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="109.8" cy="301.3" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="149.1" cy="296.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="153.9" cy="296.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="251.4" cy="309.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="412.3" cy="355.4" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="634.1" cy="421.9" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="756.2" cy="452.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="837.3" cy="468.6" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="875.7" cy="472.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+</g>
+<circle cx="153.9" cy="296.5" r="4.5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<path d="M 220.4 262.7 C 200.5 273.1, 180.0 283.1, 160.3 293.9" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 160.7 294.0 C 161.9 292.0, 163.5 289.9, 165.4 287.6" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 160.0 294.0 C 162.9 293.7, 165.4 293.4, 168.1 293.2" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="152.0" y="246.5" width="187.8" height="24.0" rx="6.0" fill="#DCFCE7" fill-opacity="0.9"/><path d="M 157.9 246.2 Q 245.0 247.4, 334.2 246.2 Q 340.2 246.5, 340.4 252.6 Q 340.1 258.2, 340.1 264.9 Q 339.9 270.7, 334.4 270.2 Q 245.0 271.2, 158.4 270.4 Q 152.0 270.1, 151.8 264.2 Q 151.1 259.5, 152.3 252.4 Q 152.3 246.9, 158.2 246.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 158.6 246.4 Q 245.8 245.6, 334.5 245.8 Q 340.0 246.4, 340.4 253.3 Q 340.0 258.3, 340.1 264.9 Q 340.5 271.0, 334.1 270.8 Q 245.4 269.3, 158.3 270.5 Q 152.2 270.3, 152.5 264.4 Q 151.6 257.3, 152.8 252.6 Q 152.7 245.8, 157.8 247.0" fill="none" stroke="#15803D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="245.9" y="262.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14532D">真值峰值 1.4157 (KL=0.53)</text>
+<circle cx="634.1" cy="421.9" r="4.5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<path d="M 572.2 390.4 C 590.6 400.4, 609.1 409.1, 627.4 418.9" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 627.6 419.2 C 625.1 419.1, 622.6 419.1, 619.8 418.9" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 627.6 419.5 C 626.2 417.2, 624.5 415.2, 622.8 413.0" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="460.3" y="373.9" width="171.5" height="24.0" rx="6.0" fill="#FEE2E2" fill-opacity="0.9"/><path d="M 466.1 373.7 Q 545.6 374.8, 625.9 373.5 Q 632.4 373.3, 631.3 379.3 Q 632.7 385.0, 632.2 392.2 Q 632.3 398.4, 625.3 397.4 Q 545.3 397.6, 466.8 397.6 Q 459.7 397.9, 460.4 391.4 Q 460.4 385.7, 460.3 379.5 Q 459.7 374.3, 465.8 373.8" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 466.5 373.9 Q 546.7 373.6, 626.2 373.3 Q 631.7 373.3, 632.0 379.9 Q 631.5 387.1, 632.2 391.9 Q 632.3 398.2, 626.4 398.3 Q 546.7 397.7, 465.8 398.2 Q 460.7 398.3, 460.9 392.5 Q 460.8 387.1, 460.6 379.6 Q 460.8 374.5, 466.8 373.8" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="546.1" y="389.9" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">β=0.25 漏洞占比 79.8%</text>
+<g transform="rotate(0.7 480.0 567.2)"><rect x="37.0" y="541.0" width="892.0" height="58.5" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="538.0" width="892.0" height="58.5" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 38.8 538.4 Q 479.2 537.2, 921.3 538.0 Q 925.9 537.5, 925.8 543.0 Q 925.2 567.5, 925.6 590.9 Q 925.7 596.7, 921.5 597.0 Q 480.7 596.6, 39.4 596.3 Q 33.4 596.8, 34.3 592.0 Q 34.3 568.0, 33.7 542.6 Q 34.3 537.8, 38.5 537.7" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 38.5 538.7 Q 478.7 537.9, 921.1 537.8 Q 926.4 538.1, 926.3 542.8 Q 925.7 567.7, 925.8 591.5 Q 925.2 596.9, 920.9 596.5 Q 479.5 597.2, 39.2 596.1 Q 33.5 596.7, 33.6 590.9 Q 33.8 566.2, 34.7 543.1 Q 33.9 538.5, 38.9 537.7" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="448.0" y="532.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="559.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">Goodhart 过优化直觉</text><text x="48.0" y="578.0" font-size="12.5" fill="#78350F">β 太大把策略锁死在 π_ref 附近；β 过小则指数放大代理误差，把 1% 稀缺漏洞样本吹到接近 100% 概率质量。</text></g>
+<text x="930.0" y="624.5" text-anchor="end" font-size="11" fill="#5C6378">来源：Gao et al. (2023) Goodhart 机制与本文 calc/20.py Exp 1 验算</text>
+</svg>

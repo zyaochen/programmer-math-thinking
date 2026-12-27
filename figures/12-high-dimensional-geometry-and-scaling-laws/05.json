@@ -1,0 +1,61 @@
+{
+  "type": "matrix_diff",
+  "title": "归一化与缩放律两大关键对照：稳定训练与配比决策",
+  "subtitle": "横向对比主流归一化架构的梯度行为与三类算力配比范式的数学边界",
+  "badge": "双维对照",
+  "width": 1180,
+  "name_col_width": 185,
+  "name_col_title": "方案 / 范式",
+  "columns": ["核心数学形式", "尺度 / 比例规律", "优势与收益", "主要代价与失效边界"],
+  "rows": [
+    {
+      "name": "Post-LN",
+      "subtitle": "原版 Transformer",
+      "badge": "需 Warmup",
+      "tone": "amber",
+      "cells": [
+        "x_{l+1} = LN(x_l + f_l(x_l))",
+        "顶层权重梯度 O(1)，不随深度 L 衰减",
+        "深层表达能力强，收敛后精度略优",
+        "顶层梯度大（50 层达 5.80），缺 Warmup 易发散"
+      ]
+    },
+    {
+      "name": "Pre-RMSNorm + 缩放",
+      "subtitle": "现代 LLM 主流",
+      "badge": "稳训首选",
+      "tone": "green",
+      "cells": [
+        "x_{l+1} = x_l + f_l(RMSNorm(x_l))/√(2L)",
+        "前向方差 1→2，权重梯度稳在 0.80–1.13",
+        "免 Warmup 稳训，RMSNorm 提速 7%~64%",
+        "残差流末端须配最终 RMSNorm 再接输出头"
+      ]
+    },
+    {
+      "name": "Kaplan 缩放律",
+      "subtitle": "OpenAI 2020",
+      "badge": "重参数",
+      "tone": "blue",
+      "cells": [
+        "N* ∝ C^0.73，D* ∝ C^0.27",
+        "算力增 10 倍，参数增 5.4 倍、数据增 1.9 倍",
+        "首次在 7 个量级上确立损失幂律预测",
+        "固定衰减日程未适配各规模，导致严重欠训"
+      ]
+    },
+    {
+      "name": "Chinchilla 缩放律",
+      "subtitle": "DeepMind 2022",
+      "badge": "训练最优",
+      "tone": "teal",
+      "cells": [
+        "L = E + A N^-α + B D^-β，C ≈ 6ND",
+        "方法 1/2 等比缩放（~20 tok/param）；方法 3 为 0.452/0.548",
+        "70B/1.4T 等算力下 MMLU 67.5% 胜 280B Gopher",
+        "只压训练 FLOPs，忽略大规模上线推理总成本"
+      ]
+    }
+  ],
+  "note": "数据核自 Xiong et al. (2020)、Zhang & Sennrich (2019)、Kaplan et al. (2020)、Hoffmann et al. (2022) 与 calc/12.py。"
+}
