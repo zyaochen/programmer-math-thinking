@@ -1,0 +1,109 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-20",
+  "title": "后训练与推理算力选型树：先判奖励可验证性，再定算力",
+  "subtitle": "按奖励形态、在线算力与推理延迟预算匹配对齐范式，规避代理刷分陷阱",
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "任务奖励能否由规则、单测或证明器精确验证？",
+      "detail": "数学答案、代码通过率 vs 开放主观审美",
+      "tone": "ink"
+    },
+    {
+      "id": "q_rlvr",
+      "kind": "question",
+      "label": "显存与吞吐是否支持每题组采样 G ≥ 8？",
+      "detail": "控零方差率 p^G+(1-p)^G，避开全错全对",
+      "tone": "green"
+    },
+    {
+      "id": "q_open",
+      "kind": "question",
+      "label": "是否具备在线 rollout 与多轮 RM 迭代预算？",
+      "detail": "需要监控 KL 曲线并持续更新防刷分 RM",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_grpo",
+      "kind": "recommend",
+      "label": "GRPO + Schulman k3 KL（RLVR 主路线）",
+      "detail": "省去 Critic，配合动态题库筛选与长 CoT 激励",
+      "tone": "green"
+    },
+    {
+      "id": "rec_tts",
+      "kind": "recommend",
+      "label": "SFT/DPO 底座 + 推理期 Best-of-N / PRM 搜索",
+      "detail": "按题目难度弹性分配采样与 PUCT 树搜索预算",
+      "tone": "teal"
+    },
+    {
+      "id": "rec_ppo",
+      "kind": "recommend",
+      "label": "PPO + GAE(λ) + KL 软硬熔断",
+      "detail": "盯紧代理分与黄金评估集背离，守住 β* 拐点",
+      "tone": "blue"
+    },
+    {
+      "id": "rec_dpo",
+      "kind": "recommend",
+      "label": "离线 DPO（或迭代式在线 DPO）",
+      "detail": "两副本轻量训练，严控 β 与数据分布新鲜度",
+      "tone": "purple"
+    },
+    {
+      "id": "anti_hack",
+      "kind": "antipattern",
+      "label": "反模式：极小 β 或零 KL 猛刷静态代理 RM",
+      "detail": "代理分虚高而真实质量崩塌（Goodhart 过优化）",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "q_rlvr",
+      "label": "可精确验证 (RLVR)",
+      "tone": "green"
+    },
+    {
+      "from": "root",
+      "to": "q_open",
+      "label": "主观人类偏好",
+      "tone": "blue"
+    },
+    {
+      "from": "q_rlvr",
+      "to": "rec_grpo",
+      "label": "是（在线 RL 预算足）",
+      "tone": "green"
+    },
+    {
+      "from": "q_rlvr",
+      "to": "rec_tts",
+      "label": "否（重推理轻训练）",
+      "tone": "teal"
+    },
+    {
+      "from": "q_open",
+      "to": "rec_ppo",
+      "label": "是（高预算在线对齐）",
+      "tone": "blue"
+    },
+    {
+      "from": "q_open",
+      "to": "rec_dpo",
+      "label": "否（静态偏好数据为主）",
+      "tone": "purple"
+    },
+    {
+      "from": "rec_ppo",
+      "to": "anti_hack",
+      "label": "放松 KL 约束",
+      "tone": "red"
+    }
+  ],
+  "note": "任何在线 RLHF 都必须保留独立黄金评测集监控 KL-收益拐点；可验证领域优先把算力投向 GRPO 与步骤级验证。"
+}

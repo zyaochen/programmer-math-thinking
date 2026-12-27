@@ -1,0 +1,59 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-14",
+  "mode": "heatmap",
+  "title": "指数位定范围而尾数位定精度，低精度格式各有侧重",
+  "subtitle": "五种浮点格式的位宽分配（左）与动态范围/相对精度数量级对照（右）",
+  "width": 1000,
+  "grids": [
+    {
+      "subtitle": "(a) 位宽预算分配（比特数）",
+      "tone": "blue",
+      "row_labels": ["FP32", "FP16", "BF16", "E4M3", "E5M2"],
+      "col_labels": ["符号位", "指数位 e", "尾数位 p"],
+      "values": [
+        [1, 8, 23],
+        [1, 5, 10],
+        [1, 8, 7],
+        [1, 4, 3],
+        [1, 5, 2]
+      ],
+      "cell_tones": [
+        ["slate", "green", "blue"],
+        ["slate", "amber", "blue"],
+        ["slate", "green", "amber"],
+        ["slate", "red", "teal"],
+        ["slate", "amber", "red"]
+      ]
+    },
+    {
+      "subtitle": "(b) 动态范围 lg(max) 与有效十进制精度 -lg(ε)",
+      "tone": "teal",
+      "row_labels": ["FP32", "FP16", "BF16", "E4M3", "E5M2"],
+      "col_labels": ["lg(最大值)", "-lg(ε)"],
+      "values": [
+        [38.5, 6.9],
+        [4.8, 3.0],
+        [38.5, 2.1],
+        [2.7, 0.9],
+        [4.8, 0.6]
+      ],
+      "cell_tones": [
+        ["green", "blue"],
+        ["amber", "teal"],
+        ["green", "amber"],
+        ["red", "teal"],
+        ["amber", "red"]
+      ]
+    }
+  ],
+  "note": {
+    "title": "位宽零和博弈",
+    "lines": [
+      "BF16 与 FP16 同占 16 位：BF16 把 3 位尾数挪给指数，最大数从 65,504 跃升至 3.39×10³⁸（与 FP32 同级）；",
+      "FP8 仅余 7 位非符号位，只能拆成「前向高尾数 E4M3（最大 448）」与「反向宽指数 E5M2（最大 57,344）」双格式协作。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：IEEE 754-2019、Micikevicius et al. (2022) 与本文数值验算"
+}

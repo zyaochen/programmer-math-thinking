@@ -1,0 +1,85 @@
+{
+  "type": "matrix_diff",
+  "title": "注意力机制与位置编码在复杂度、外推与显存四维各取所长",
+  "subtitle": "六类代表方案的数学结构、计算瓶颈与长上下文工程取舍全景对照",
+  "badge": "MATH-11",
+  "width": 1140,
+  "name_col_width": 185,
+  "name_col_title": "机制 / 路线",
+  "columns": ["核心数学结构", "时间 / KV 显存", "长上下文外推性", "典型工程落点"],
+  "rows": [
+    {
+      "name": "标准 Softmax MHA",
+      "subtitle": "Vaswani 2017",
+      "badge": "精确基线",
+      "tone": "slate",
+      "cells": [
+        "指数核 exp(qᵀk / √d_k) 非参数回归",
+        "O(N²d) 时间 / O(N·2n_h d_h) KV",
+        "依赖外接位置编码，本身置换等变",
+        "配合 FlashAttention 仍是高精度基石"
+      ]
+    },
+    {
+      "name": "线性 / 核近似注意力",
+      "subtitle": "Katharopoulos / Performer",
+      "badge": "O(N) 加速",
+      "tone": "teal",
+      "cells": [
+        "显式正特征映射 φ(q)ᵀφ(k) + 结合律",
+        "O(Nd²) 时间 / O(d²) 恒定状态",
+        "天然流式递归，长序列易信息拥挤",
+        "超长流式序列、混合架构底层模块"
+      ]
+    },
+    {
+      "name": "RoPE + YaRN",
+      "subtitle": "Su 2021 / Peng 2024",
+      "badge": "主流位置",
+      "tone": "blue",
+      "cells": [
+        "SO(2) 分块正交旋转 + 分频插值与温度",
+        "O(Nd) 旋转开销 / 零额外 KV 维",
+        "高频保外推、低频内插，支持 8×–32× 扩窗",
+        "现代开源大模型默认位置编码方案"
+      ]
+    },
+    {
+      "name": "ALiBi 线性偏置",
+      "subtitle": "Press 2022",
+      "badge": "零参外推",
+      "tone": "purple",
+      "cells": [
+        "在分数上直接加 -m_h|i-j| 距离惩罚",
+        "O(N²) 偏置计算 / 零位置参数",
+        "强近邻偏置，训短测长平滑不炸分",
+        "偏重局部窗口外推、无须微调场景"
+      ]
+    },
+    {
+      "name": "GQA 分组查询",
+      "subtitle": "Ainslie 2023",
+      "badge": "工业标配",
+      "tone": "amber",
+      "cells": [
+        "将 n_h 个查询头划为 G 组共享 KV",
+        "KV 显存直降 n_h / G 倍（如 4×）",
+        "兼容 RoPE 与现有 FlashAttention 内核",
+        "Llama 3 / Qwen 等主流通用推理架构"
+      ]
+    },
+    {
+      "name": "MLA 潜在低秩",
+      "subtitle": "DeepSeek-V2 2024",
+      "badge": "极限压缩",
+      "tone": "green",
+      "cells": [
+        "K/V 联合低秩投影 + 解耦 RoPE + 吸收",
+        "KV 降至 (d_c + d_R)/层（实测 14.22×）",
+        "天然兼容 YaRN，128K 单卡可高并发",
+        "超大规模 MoE 与高并发长上下文服务"
+      ]
+    }
+  ],
+  "note": "来源：综合 Vaswani (2017)、Katharopoulos (2020)、Su (2021)、Press (2022)、Ainslie (2023)、Peng (2024) 与 DeepSeek-V2 (2024)。"
+}

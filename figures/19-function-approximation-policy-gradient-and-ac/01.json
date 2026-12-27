@@ -1,0 +1,53 @@
+{
+  "type": "evolution_chain",
+  "title": "从查表到 Actor-Critic：每次破局都逼出新数学约束",
+  "subtitle": "承接 MathFoundationRL 第 8–10 章主线：函数逼近、策略梯度与方差控制的因果链条",
+  "badge": "MATH-19",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "第 1 步 · Ch.8",
+      "title": "值函数逼近与 DQN",
+      "problem": "大规模连续状态空间击穿查表内存，无法逐格存储值函数",
+      "breakthrough": "参数化近似 v̂(s;w)，用经验回放与目标网络稳定深度 Q 学习",
+      "new_pain": "函数逼近+自举+Off-policy 触发致命三要素，且难处理连续动作",
+      "tone": "blue"
+    },
+    {
+      "era": "第 2 步 · Ch.9",
+      "title": "策略梯度与 REINFORCE",
+      "problem": "值方法贪心跳变剧烈，连续动作下 argmax 难以直接求解",
+      "breakthrough": "直接优化参数化策略 π(a|s;θ)，对数导数技巧绕开未知转移核",
+      "new_pain": "依赖完整轨迹蒙特卡洛回报，梯度方差极高且学习步长受限",
+      "tone": "purple"
+    },
+    {
+      "era": "第 3 步 · Ch.10",
+      "title": "优势 Actor-Critic（A2C）",
+      "problem": "纯 MC 策略梯度必须等回合结束，样本效率与收敛速度双低",
+      "breakthrough": "引入 Critic 估计 v̂(s;w)，用单步 TD 误差近似优势并充当基线",
+      "new_pain": "严格依赖 On-policy 新鲜样本，难以直接复用历史经验池数据",
+      "tone": "green"
+    }
+  ],
+  "branches": [
+    {
+      "title": "Off-policy AC → PPO（接 MATH-20）",
+      "detail": "乘重要性比率 ρ = π/β 复用旧轨迹，但分布漂移触发 ESS 坍缩，催生比率截断",
+      "tone": "amber"
+    },
+    {
+      "title": "确定性策略梯度 DPG → DDPG",
+      "detail": "连续动作直接对动作求梯度 ∇_a q(s,a)，免去高维动作空间随机积分",
+      "tone": "teal"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "全章因果眼",
+      "text": "Ch.8 解决“状态太大存不下”，Ch.9 解决“策略怎么直接求导”，Ch.10 用 Critic 压低方差并衔接 PPO/GRPO。",
+      "tone": "amber"
+    }
+  ],
+  "note": "来源：Shiyu Zhao《Mathematical Foundations of Reinforcement Learning》(Springer 2025) Ch.8–10 结构脉络"
+}

@@ -1,0 +1,53 @@
+{
+  "type": "evolution_chain",
+  "title": "从不动点迭代到深度平衡，四大核心算法共享压缩收敛地基",
+  "subtitle": "把求解方程改写为 x = T(x)，只要在合适范数下满足压缩条件，迭代必赴唯一不动点",
+  "badge": "MATH-09",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "一维求根",
+      "title": "不动点迭代与牛顿法",
+      "problem": "超越方程 cos(x)=x 等无法给出封闭解析根",
+      "breakthrough": "化为 x_{k+1}=T(x_k)，|f'(x*)|<1 线性收敛，牛顿法达二次收敛",
+      "new_pain": "维度升至百万级后，标量导数失效且直接求逆失控",
+      "tone": "blue"
+    },
+    {
+      "era": "线性与图谱",
+      "title": "稀疏求解器与 PageRank",
+      "problem": "百万节点图与稀疏线性系统无法做 O(n^3) 精确消元",
+      "breakthrough": "谱半径 ρ(M)<1 或阻尼 d=0.85 将迭代压成严格压缩",
+      "new_pain": "遇到含 max 的序贯决策问题时，算子不再是线性矩阵",
+      "tone": "teal"
+    },
+    {
+      "era": "强化学习",
+      "title": "Bellman 算子与值迭代",
+      "problem": "最优状态值 v*(s) 通过逐状态 max 跨全图递归耦合",
+      "breakthrough": "在 ℓ∞ 范数下证明 T* 为 γ-压缩，任意初值必收敛到唯一 v*",
+      "new_pain": "连续高维表征叠加函数逼近后，投影可能打破压缩性",
+      "tone": "green"
+    }
+  ],
+  "branches": [
+    {
+      "title": "隐式深度网络 DEQ",
+      "detail": "前向直接求不动点 z*=f_θ(z*,x)，用隐函数定理实现 O(1) 显存反向传播",
+      "tone": "purple"
+    },
+    {
+      "title": "下章衔接：随机逼近",
+      "detail": "无法计算精确期望时，由 MATH-10 Robbins-Monro 在噪声中逼近不动点",
+      "tone": "amber"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "Banach 核心直觉",
+      "text": "完备空间 + 压缩率 γ < 1 = 存在性 + 唯一性 + γ^k 速度 + 可计算停机误差界。",
+      "tone": "amber"
+    }
+  ],
+  "note": "来源：Banach (1922)、Brin & Page (1998)、Bai et al. (2019) 与 Shiyu Zhao (2025) Ch.3。"
+}

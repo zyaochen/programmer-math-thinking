@@ -1,0 +1,86 @@
+# Online edition of book/, published to GitHub Pages by .github/workflows/pages.yml.
+# Local preview: pip install -r docs-site/requirements.txt && mkdocs serve
+site_name: 程序员的数学思维
+site_url: https://zyaochen.github.io/programmer-math-thinking/
+site_description: 从程序不变量到前沿大模型对齐：写给程序员的直觉化、可验算、手绘风数学原理全书。
+repo_url: https://github.com/zyaochen/programmer-math-thinking
+repo_name: zyaochen/programmer-math-thinking
+edit_uri: blob/main/book/
+docs_dir: book
+site_dir: site
+copyright: <a href="https://zyaochen.github.io/">zyaochen</a> · MIT
+
+theme:
+  name: material
+  custom_dir: docs-site/overrides
+  language: zh
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.sections
+    - navigation.path
+    - navigation.footer
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+    - content.action.view
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: 切换到暗色 }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: 切换到亮色 }
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      # lunr.zh needs a server-side segmenter; split on every CJK character instead.
+      lang: en
+      separator: '[\s\u200b\-_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])|(?<=[\u3400-\u9fff])|(?=[\u3400-\u9fff])'
+
+hooks:
+  - docs-site/hooks.py
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - footnotes
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: math
+          class: arithmatex
+          format: !!python/object/apply:pymdownx.arithmatex.arithmatex_fenced_format {kwds: {mode: generic, tag: pre}}
+  - pymdownx.arithmatex:
+      generic: true
+      inline_syntax: [round]
+      block_syntax: [dollar, square]
+
+extra:
+  katex: true
+  repo_prefix: "book"
+  # One entry per stage in book.json, in reading order: "stage: section title in the nav".
+  nav_stages:
+    工程数学底座: 工程数学底座
+    优化与随机逼近: 优化与随机逼近
+    现代AI架构与生成: 现代AI架构与生成
+    决策与强化学习对齐: 决策与强化学习对齐
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/zyaochen

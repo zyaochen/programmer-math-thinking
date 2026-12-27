@@ -1,0 +1,61 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-13",
+  "title": "从配分函数困境到流匹配，四代生成模型逐步拉直轨道",
+  "subtitle": "绕开不可算归一化常数 Z 后，生成建模重心转向降低采样步数与轨道曲率",
+  "cols": 4,
+  "steps": [
+    {
+      "era": "痛点起点",
+      "title": "显式能量密度建模",
+      "problem": "直接拟合 p(x) = exp(-E(x)) / Z 须求高维积分 Z",
+      "breakthrough": "最大似然在数学上等价最小化 Forward KL",
+      "new_pain": "高维配分函数 Z 呈指数不可算，梯度难估",
+      "tone": "slate"
+    },
+    {
+      "era": "第 1 次破局",
+      "title": "VAE 与变分下界 ELBO",
+      "problem": "引入潜变量 z 后边缘似然与真实后验仍难积分",
+      "breakthrough": "最大化 ELBO 拆出重构与 KL，重参数化打通反传",
+      "new_pain": "单步高斯解码器易均值模糊，后验存在坍缩风险",
+      "tone": "blue"
+    },
+    {
+      "era": "第 2 次破局",
+      "title": "得分匹配与扩散 SDE",
+      "problem": "单步映射难刻画复杂多峰流形与高频纹理",
+      "breakthrough": "学习得分 ∇log p(x) 消去 Z，多尺度去噪等价加噪逆过程",
+      "new_pain": "VP-SDE 概率流轨道强弯曲，常需数十至上千步采样",
+      "tone": "amber"
+    },
+    {
+      "era": "第 3 次破局",
+      "title": "流匹配与 Rectified Flow",
+      "problem": "扩散噪声调度绑定弯曲路径，步数一少误差陡增",
+      "breakthrough": "线性插值回归恒定速度场，Reflow 递归消除交叉拉直轨道",
+      "new_pain": "单次 1-RF 仍受独立耦合交叉影响，需调度偏置或 Reflow",
+      "tone": "green"
+    }
+  ],
+  "branches": [
+    {
+      "title": "高阶 ODE 求解器路线（DDIM / EDM）",
+      "detail": "保留扩散得分网络，用确定性概率流 ODE 与 Heun 二阶法压至 ~35 NFE",
+      "tone": "teal"
+    },
+    {
+      "title": "拉直速度场路线（SD3 / Flux）",
+      "detail": "条件流匹配 + Logit-Normal 时间采样 + MMDiT，极少步生成高分辨率图像",
+      "tone": "purple"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "统一主线",
+      "text": "ELBO 绕开似然积分，Score 消去配分函数 Z，Flow Matching 则进一步摆脱扩散曲率束缚。",
+      "tone": "amber"
+    }
+  ],
+  "note": "来源：Kingma & Welling (2014)、Ho et al. (2020)、Song et al. (2021)、Lipman et al. (2023)、Liu et al. (2023)。"
+}

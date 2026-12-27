@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="671" viewBox="0 0 980 671" role="img" aria-label="二分区间每步严格折半，十步把千级数组压成单点" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="136.0" width="858.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="980" height="671" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="960" height="651" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="81.8" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.4 24.1 Q 74.7 23.6, 109.9 23.7 Q 116.4 23.9, 115.6 29.5 Q 116.5 37.0, 116.3 42.3 Q 116.3 47.7, 109.7 48.4 Q 74.5 48.2, 39.8 47.5 Q 33.5 47.8, 34.1 42.4 Q 34.7 36.9, 34.2 30.3 Q 34.3 24.0, 39.5 23.6" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 39.3 24.3 Q 74.1 22.8, 109.5 23.4 Q 116.1 24.7, 116.1 29.5 Q 116.2 37.1, 116.1 42.6 Q 116.5 48.5, 110.1 48.5 Q 73.9 49.2, 39.3 47.7 Q 34.8 48.3, 34.5 42.3 Q 34.5 34.6, 34.7 30.2 Q 33.7 24.1, 39.7 23.9" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="74.9" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-01</text>
+<path d="M 125.8 37.5 Q 411.0 38.9, 692.2 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="129.8" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">二分区间每步严格折半，十步把千级数组压成单点</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">N = 1024 最坏情况下，二分查找剩余长度 L_k = 1024 / 2^k 与线性扫描 1024 - k 对比</text>
+<path d="M 78.2 99.1 C 85.3 98.8, 92.7 99.5, 100.4 98.9" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">线性扫描：L_k = 1024 - k</text>
+<path d="M 287.4 99.1 C 294.7 99.2, 302.2 99.0, 309.6 98.7" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="315.4" y="103.0" font-size="12" fill="#2B2D42">二分查找：L_k = 1024 / 2^k</text>
+<rect x="78.0" y="136.0" width="858.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="136.0" x2="78.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="249.6" y1="136.0" x2="249.6" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="249.6" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">2</text>
+<line x1="421.2" y1="136.0" x2="421.2" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="421.2" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">4</text>
+<line x1="592.8" y1="136.0" x2="592.8" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="592.8" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">6</text>
+<line x1="764.4" y1="136.0" x2="764.4" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="764.4" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">8</text>
+<line x1="936.0" y1="136.0" x2="936.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="936.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">10</text>
+<line x1="78.0" y1="486.0" x2="936.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="490.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="78.0" y1="406.0" x2="936.0" y2="406.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="410.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">256</text>
+<line x1="78.0" y1="326.0" x2="936.0" y2="326.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="330.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">512</text>
+<line x1="78.0" y1="246.0" x2="936.0" y2="246.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="250.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">768</text>
+<line x1="78.0" y1="166.0" x2="936.0" y2="166.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="170.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1024</text>
+<path d="M 77.9 485.8 C 364.4 485.2, 659.6 485.4, 946.3 486.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.7 486.4 C 364.4 487.0, 659.6 486.3, 946.1 485.7" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 946.1 486.1 C 942.9 487.4, 939.9 489.0, 936.5 490.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 945.7 485.9 C 943.1 484.4, 939.8 483.4, 937.1 481.9" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 78.3 486.3 C 78.5 367.2, 77.0 244.8, 77.8 126.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.9 486.3 C 78.2 367.2, 76.7 244.8, 77.7 125.8" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 78.2 125.7 C 79.4 128.9, 80.7 132.2, 81.8 135.1" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.0 125.9 C 76.6 129.1, 75.0 132.1, 73.5 134.9" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="507.0" y="524.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">比较步数 k</text>
+<text x="84.0" y="122.0" font-size="12.5" font-weight="600" fill="#2B2D42">剩余搜索区间长度 L_k</text>
+<path d="M 78.3 486.1 C 361.1 485.3, 652.9 486.5, 935.8 485.5" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="833.7" y="479.7" font-size="11.5" font-weight="600" fill="#78350F">单点阈值 L = 1</text>
+<g clip-path="url(#mc1)">
+<path d="M 78.6 165.7 Q 163.2 165.7, 206.7 165.9 Q 250.2 166.1, 292.9 166.8 Q 335.5 167.5, 378.2 167.6 Q 420.8 167.6, 464.2 167.8 Q 507.6 168.0, 549.9 167.9 Q 592.3 167.9, 635.5 167.9 Q 678.7 167.8, 721.4 167.9 Q 764.1 168.0, 806.9 168.6 Q 849.8 169.2, 893.0 168.9 L 936.3 168.7" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+<circle cx="78.0" cy="166.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="163.8" cy="166.3" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="249.6" cy="166.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="335.4" cy="166.9" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="421.2" cy="167.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="507.0" cy="167.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="592.8" cy="167.9" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="678.6" cy="168.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="764.4" cy="168.5" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="850.2" cy="168.8" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="936.0" cy="169.1" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<path d="M 78.0 165.7 Q 163.3 325.9, 206.1 366.2 Q 249.0 406.4, 292.2 426.2 Q 335.4 445.9, 378.0 455.7 Q 420.6 465.4, 463.6 470.5 Q 506.5 475.5, 549.5 478.3 Q 592.5 481.1, 635.6 482.5 Q 678.7 483.8, 721.7 484.0 Q 764.8 484.3, 807.2 484.8 Q 849.7 485.3, 893.1 485.4 L 936.5 485.6" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 77.7 166.2 Q 164.0 325.1, 207.0 365.8 Q 249.9 406.6, 292.6 426.0 Q 335.2 445.5, 378.1 455.8 Q 421.0 466.1, 464.1 471.1 Q 507.2 476.1, 549.8 478.6 Q 592.4 481.1, 635.4 482.2 Q 678.4 483.4, 721.7 484.3 Q 765.1 485.2, 807.6 485.5 Q 850.1 485.8, 892.6 485.6 L 935.2 485.3" fill="none" stroke="#15803D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="166.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="163.8" cy="326.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="249.6" cy="406.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="335.4" cy="446.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="421.2" cy="466.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="507.0" cy="476.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="592.8" cy="481.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="678.6" cy="483.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="764.4" cy="484.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="850.2" cy="485.4" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="936.0" cy="485.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+</g>
+<circle cx="249.6" cy="406.0" r="4.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<path d="M 267.6 378.4 C 263.2 385.8, 259.3 393.7, 254.6 401.1" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 254.4 401.4 C 255.0 398.7, 254.9 396.2, 255.1 393.4" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 254.3 400.9 C 256.6 399.7, 258.6 398.4, 260.8 396.6" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="215.6" y="358.0" width="144.0" height="24.0" rx="6.0" fill="#DBEAFE" fill-opacity="0.9"/><path d="M 221.7 357.9 Q 286.5 357.9, 353.9 357.9 Q 359.1 358.2, 359.3 364.5 Q 360.5 370.1, 359.9 375.5 Q 359.3 382.5, 354.0 382.6 Q 286.5 381.1, 221.5 382.3 Q 216.1 381.5, 215.1 376.4 Q 214.7 370.6, 215.4 363.5 Q 215.3 358.3, 222.0 357.7" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 221.7 357.4 Q 287.8 358.5, 353.9 357.8 Q 360.0 358.6, 359.9 364.0 Q 358.5 368.7, 360.0 376.3 Q 359.6 382.0, 353.9 382.4 Q 288.8 382.0, 222.3 381.6 Q 216.4 382.2, 215.6 376.4 Q 215.4 369.7, 215.6 364.3 Q 215.2 358.1, 221.2 357.7" fill="none" stroke="#2563EB" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="287.6" y="374.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A8A">k=2 仅剩 256 (25%)</text>
+<circle cx="507.0" cy="476.0" r="4.5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<path d="M 524.9 437.5 C 519.8 448.6, 515.0 459.8, 511.0 470.5" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 511.0 470.0 C 511.0 467.8, 510.8 465.3, 510.7 462.8" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 511.3 470.5 C 513.0 468.8, 514.8 467.0, 516.7 465.1" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="471.8" y="416.0" width="138.5" height="24.0" rx="6.0" fill="#DCFCE7" fill-opacity="0.9"/><path d="M 477.9 415.9 Q 540.6 416.9, 604.0 415.4 Q 610.3 415.8, 609.7 422.1 Q 610.4 428.8, 610.6 434.5 Q 610.2 439.8, 604.7 440.2 Q 540.1 439.8, 477.3 440.3 Q 472.1 440.2, 472.3 433.9 Q 471.9 428.7, 471.2 421.8 Q 471.4 415.5, 478.2 415.9" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 477.2 416.5 Q 540.4 415.2, 603.6 416.0 Q 609.9 416.3, 610.4 422.1 Q 610.4 429.1, 610.8 434.7 Q 610.2 439.9, 603.5 439.3 Q 542.2 439.3, 478.0 439.7 Q 472.0 439.6, 472.1 434.5 Q 473.0 428.7, 471.7 421.3 Q 471.3 415.3, 477.7 415.7" fill="none" stroke="#15803D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="541.0" y="432.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14532D">k=5 仅剩 32 (3.1%)</text>
+<circle cx="936.0" cy="485.7" r="4.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<path d="M 783.8 409.0 C 832.2 433.0, 881.1 457.8, 929.4 482.8" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 929.8 483.1 C 927.2 482.8, 924.6 482.6, 922.1 482.4" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 929.5 482.8 C 928.0 480.8, 926.6 478.9, 925.2 476.6" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="656.7" y="391.7" width="202.7" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 662.6 392.0 Q 758.9 391.9, 853.6 391.8 Q 859.4 391.7, 859.7 397.9 Q 859.3 404.0, 858.8 409.3 Q 858.8 415.6, 852.8 415.9 Q 757.1 416.3, 662.7 415.5 Q 656.6 415.3, 656.4 409.5 Q 656.8 403.6, 657.1 397.2 Q 656.9 392.2, 663.1 391.1" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 662.7 391.5 Q 759.1 392.4, 853.4 390.9 Q 859.4 391.5, 859.8 397.6 Q 858.3 404.6, 858.9 410.0 Q 859.2 415.6, 853.5 416.3 Q 758.0 414.7, 663.4 416.4 Q 656.6 416.2, 657.2 410.4 Q 657.5 402.9, 656.9 398.0 Q 656.7 391.9, 662.0 392.4" fill="none" stroke="#B45309" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="758.0" y="407.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#78350F">k=10 缩至 L=1（第11步结束）</text>
+<g transform="rotate(0.8 490.0 576.5)"><rect x="37.0" y="541.0" width="912.0" height="77.0" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="538.0" width="912.0" height="77.0" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 38.7 538.2 Q 490.7 538.5, 940.9 537.9 Q 945.9 537.7, 946.1 543.2 Q 946.6 576.3, 945.8 610.3 Q 945.6 615.4, 940.9 615.3 Q 489.0 615.8, 39.5 615.1 Q 33.4 614.5, 33.6 609.6 Q 33.3 576.4, 34.2 542.6 Q 33.6 538.1, 39.4 538.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 38.9 538.5 Q 489.2 537.1, 941.3 537.5 Q 945.6 537.4, 945.9 543.1 Q 946.1 576.4, 946.6 610.6 Q 946.6 614.4, 941.1 614.4 Q 488.9 615.1, 38.6 615.1 Q 33.4 615.5, 34.6 610.1 Q 34.5 575.3, 34.8 543.4 Q 33.3 537.7, 39.3 538.6" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="458.0" y="532.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="559.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">变体收缩与十亿级数组</text><text x="48.0" y="578.0" font-size="12.5" fill="#78350F">由于全序性保证每步可安全丢弃至少一半元素，L_k ≤ ⌊N/2^k⌋ 呈指数衰减；当 N = 2³⁰ = 1,073,741,824 时，最坏也只需 31 次比较即</text><text x="48.0" y="596.5" font-size="12.5" fill="#78350F">可结束。</text></g>
+<text x="950.0" y="643.0" text-anchor="end" font-size="11" fill="#5C6378">来源：Knuth TAOCP Vol.3 与本文二分查找验算脚本</text>
+</svg>

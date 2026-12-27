@@ -1,0 +1,53 @@
+{
+  "type": "evolution_chain",
+  "title": "从一阶梯度到对偶与曲率，每道优化障碍逼出新工具",
+  "subtitle": "围绕收敛速度、硬约束与非凸驻点三道瓶颈，优化理论逐代扩展数学武器",
+  "badge": "MATH-08",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "第 1 阶",
+      "title": "光滑凸无约束优化",
+      "problem": "目标连续可微但无闭式解析解，需迭代逼近极小点",
+      "breakthrough": "一阶梯度下降，在 η < 2/L 下单调下降并线性收敛",
+      "new_pain": "高条件数 κ = L/μ 把步长锁死在陡轴，平缓轴爬行极慢",
+      "tone": "blue"
+    },
+    {
+      "era": "第 2 阶",
+      "title": "曲率加速与拉格朗日对偶",
+      "problem": "病态峡谷步数按 O(κ) 膨胀；工程问题常带硬不等式约束",
+      "breakthrough": "Nesterov 加速把依赖降至 √κ；对偶与 KKT 将约束化为乘子平衡",
+      "new_pain": "离开凸性后海森不再半正定，驻点不再保证是全局极小",
+      "tone": "green"
+    },
+    {
+      "era": "第 3 阶",
+      "title": "高维非凸与鞍点逃离",
+      "problem": "高维网络驻点几乎全是鞍点，一阶梯度在平台区停滞",
+      "breakthrough": "利用负曲率特征方向或扰动梯度，多项式步内逃离严格鞍点",
+      "new_pain": "小批量采样带来随机噪声，需进入随机逼近与自适应优化器",
+      "tone": "purple"
+    }
+  ],
+  "branches": [
+    {
+      "title": "强对偶与结构凸路线",
+      "detail": "满足 Slater 条件时对偶间隙为零，SVM 对偶顺势引出核技巧与稀疏支持向量",
+      "tone": "teal"
+    },
+    {
+      "title": "随机噪声与现代优化器（MATH-10）",
+      "detail": "将确定性梯度推广至 Robbins-Monro、SGD 动量、AdamW 与矩阵正交化 Muon",
+      "tone": "amber"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "本章核心脉络",
+      "text": "梯度只看一阶切平面，真正决定收敛快慢与成败的是二阶海森曲率谱与约束法向几何。",
+      "tone": "amber"
+    }
+  ],
+  "note": "依据 Boyd & Vandenberghe (2004)、Nesterov (2018) 与 Dauphin et al. (2014) 梳理的优化演进图谱。"
+}

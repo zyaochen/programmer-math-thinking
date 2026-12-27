@@ -1,0 +1,95 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-02",
+  "width": 980,
+  "title": "按并发复杂度与缺陷代价分层，把形式化用在刀刃上",
+  "subtitle": "工程师形式化验证选型决策树：以最低人力换取最高确定性",
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "核心风险是数据结构非法状态，还是并发/内核正确性？",
+      "tone": "blue"
+    },
+    {
+      "id": "adt",
+      "kind": "recommend",
+      "label": "静态类型 + 和类型（ADT）",
+      "detail": "编译期把非法组合基数压成 0，成本最低、覆盖全业务代码",
+      "tone": "green"
+    },
+    {
+      "id": "q_conc",
+      "kind": "question",
+      "label": "是否需对无限规模或底层 C/汇编实现做全输入机器证明？",
+      "tone": "amber"
+    },
+    {
+      "id": "tla",
+      "kind": "recommend",
+      "label": "TLA+ / TLC 有界模型检测",
+      "detail": "针对分布式协议与并发状态机；同时校验 Safety + Liveness，配合对称约简",
+      "tone": "teal"
+    },
+    {
+      "id": "q_cost",
+      "kind": "question",
+      "label": "缺陷是否危及安全隔离、金融底座或数学定理真伪？",
+      "tone": "purple"
+    },
+    {
+      "id": "lean",
+      "kind": "recommend",
+      "label": "Lean 4 / Isabelle 定理证明",
+      "detail": "隔离最小可信核心（如微内核、加密原语、编译器后端）做形式精化",
+      "tone": "green"
+    },
+    {
+      "id": "anti",
+      "kind": "antipattern",
+      "label": "反模式：常规 CRUD 业务全量做定理证明",
+      "detail": "seL4 证明/代码比超 20:1；需求高频变动时证明维护成本远高于收益",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "adt",
+      "label": "状态/协议字段组合易出错",
+      "tone": "green"
+    },
+    {
+      "from": "root",
+      "to": "q_conc",
+      "label": "并发交错或高危算法",
+      "tone": "amber"
+    },
+    {
+      "from": "q_conc",
+      "to": "tla",
+      "label": "否：重点抓设计期竞态与死锁",
+      "tone": "teal"
+    },
+    {
+      "from": "q_conc",
+      "to": "q_cost",
+      "label": "是：需代码级全输入保证",
+      "tone": "purple"
+    },
+    {
+      "from": "q_cost",
+      "to": "lean",
+      "label": "是（高安全底座）",
+      "tone": "green"
+    },
+    {
+      "from": "q_cost",
+      "to": "anti",
+      "label": "否（普通业务）",
+      "tone": "red"
+    }
+  ],
+  "note": "实战黄金组合：全仓用强类型 ADT 消除状态冗余，协议层在编码前用 TLA+ 抓深层反例，极少数不可出错内核用 Lean 4/Isabelle 证明。",
+  "source": "来源：Newcombe et al. (2015)、Klein et al. (2009) 与工程实践总结"
+}

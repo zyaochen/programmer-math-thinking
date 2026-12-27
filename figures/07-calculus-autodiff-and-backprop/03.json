@@ -1,0 +1,77 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-07",
+  "mode": "blocks",
+  "title": "反向模式左乘雅可比保持行向量，单次遍历拿下全部梯度",
+  "subtitle": "复合标量损失 L = f₃(f₂(f₁(θ))) 的链式法则矩阵乘积：从左向右收缩（VJP）避免构造高维中间矩阵",
+  "blocks": [
+    {
+      "label": "uᵀ = 1",
+      "sub": "标量损失种子",
+      "dim": "1 × 1",
+      "top_note": "反向起点",
+      "w": 56,
+      "h": 44,
+      "tone": "green"
+    },
+    {
+      "op": "×"
+    },
+    {
+      "label": "J₃",
+      "sub": "输出层雅可比",
+      "dim": "1 × d",
+      "top_note": "1×d 行向量",
+      "w": 116,
+      "h": 44,
+      "tone": "green",
+      "hatch": true
+    },
+    {
+      "op": "×"
+    },
+    {
+      "label": "J₂",
+      "sub": "隐藏层雅可比",
+      "dim": "d × d",
+      "top_note": "左乘仅 O(d²)",
+      "w": 124,
+      "h": 124,
+      "tone": "blue"
+    },
+    {
+      "op": "×"
+    },
+    {
+      "label": "J₁",
+      "sub": "参数层雅可比",
+      "dim": "d × N",
+      "top_note": "N 达十亿级",
+      "w": 176,
+      "h": 124,
+      "tone": "amber",
+      "hatch": true
+    },
+    {
+      "op": "="
+    },
+    {
+      "label": "∇Lᵀ",
+      "sub": "全参数梯度",
+      "dim": "1 × N",
+      "top_note": "1 次反向即得",
+      "w": 152,
+      "h": 44,
+      "tone": "purple"
+    }
+  ],
+  "note": {
+    "title": "矩阵乘法结合律决定生死",
+    "lines": [
+      "反向模式（VJP）按 ((uᵀ J₃) J₂) J₁ 从左向右乘，中间状态始终是 1×d 行向量，总代价与 N 线性同阶。",
+      "前向模式（JVP）若从右向左推进 J₂(J₁ v)，每换一个参数方向 v 就得重跑一遍，求满 N 维梯度需 N 次遍历。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Baur & Strassen (1983) 与 Griewank & Walther (2008)"
+}

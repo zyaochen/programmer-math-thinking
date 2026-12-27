@@ -1,0 +1,74 @@
+{
+  "type": "log_tape",
+  "badge": "MATH-14",
+  "title": "在线Softmax仅靠局部最大值重缩放即可零误差合并分块",
+  "subtitle": "FlashAttention 四块流式递推（N=64, Bc=16, d=8）：状态 (m, l, O) 全程驻留片上 SRAM",
+  "width": 1120,
+  "panels": [
+    {
+      "label": "(a) 前两块递推：Block 2 刷新局部最大值，旧分母乘 α = exp(9.21−10.32) = 0.327",
+      "replicas": [
+        {
+          "label": "K/V 分块流",
+          "role": "HBM → SRAM",
+          "icon": "server",
+          "tone": "blue",
+          "commit_idx": 2,
+          "entries": [
+            {"idx": 1, "term": 1, "cmd": "m₁=9.21 l₁=1.14", "state": "committed"},
+            {"idx": 2, "term": 2, "cmd": "m₂=10.32 l₂=1.21", "state": "committed"},
+            {"idx": 3, "term": 3, "cmd": "待读（峰值块）", "state": "ghost"},
+            {"idx": 4, "term": 4, "cmd": "待读", "state": "ghost"}
+          ]
+        },
+        {
+          "label": "SRAM 状态",
+          "role": "(m, l, O)",
+          "icon": "bolt",
+          "tone": "green",
+          "commit_idx": 2,
+          "entries": [
+            {"idx": 1, "term": 1, "cmd": "m=9.21 l=1.14", "state": "committed"},
+            {"idx": 2, "term": 2, "cmd": "m=10.32 l=1.58", "state": "committed"},
+            {"idx": 3, "term": 3, "cmd": "α=0.327 β=1.0", "state": "normal"},
+            {"idx": 4, "term": 4, "cmd": "不写 N×N 到 HBM", "state": "ghost"}
+          ]
+        }
+      ],
+      "callout": "合并律：l_new = e^(m_old−m_new)·l_old + e^(m_blk−m_new)·l_blk，分子 O 同步按同权重重缩放"
+    },
+    {
+      "label": "(b) 后两块收口：Block 3 出现峰值 25.83，旧累积被 α = 1.85×10⁻⁷ 精确压低，最终误差 < 10⁻¹⁵",
+      "replicas": [
+        {
+          "label": "K/V 分块流",
+          "role": "HBM → SRAM",
+          "icon": "server",
+          "tone": "blue",
+          "commit_idx": 4,
+          "entries": [
+            {"idx": 1, "term": 1, "cmd": "已消费", "state": "committed"},
+            {"idx": 2, "term": 2, "cmd": "已消费", "state": "committed"},
+            {"idx": 3, "term": 3, "cmd": "m₃=25.83 l₃=1.00", "state": "committed"},
+            {"idx": 4, "term": 4, "cmd": "m₄=7.67 l₄=1.93", "state": "committed"}
+          ]
+        },
+        {
+          "label": "SRAM 状态",
+          "role": "最终输出 O",
+          "icon": "crown",
+          "tone": "green",
+          "commit_idx": 4,
+          "entries": [
+            {"idx": 1, "term": 1, "cmd": "m=9.21 l=1.14", "state": "committed"},
+            {"idx": 2, "term": 2, "cmd": "m=10.32 l=1.58", "state": "committed"},
+            {"idx": 3, "term": 3, "cmd": "m=25.83 α=1.8e-7", "state": "committed"},
+            {"idx": 4, "term": 4, "cmd": "m=25.83 β=1.3e-8", "state": "committed"}
+          ]
+        }
+      ],
+      "callout": "与全局 Safe Softmax 逐元素最大误差 8.88×10⁻¹⁶（零近似），辅助显存从 O(N²) 压至 O(N)"
+    }
+  ],
+  "note": "手账要点：分块 Online Softmax 的本质是带重缩放因子的结合半群，先算块内安全指数再对齐新最大值，全程最大指数 ≤ 0 永不溢出。"
+}

@@ -1,0 +1,76 @@
+{
+  "type": "math_dist",
+  "badge": "MATH-05",
+  "title": "观测数据越多，Beta 后验越向真实频率收窄",
+  "subtitle": "Beta-Binomial 共轭更新：先验 Beta(2,18) 经 10 次与 100 次试验后的后验密度演化",
+  "x_range": [0, 0.6],
+  "y_range": [0, 11.5],
+  "x_ticks": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
+  "y_ticks": [0, 2, 4, 6, 8, 10],
+  "x_label": "未知故障/转化概率 θ",
+  "y_label": "概率密度 p(θ | D)",
+  "distributions": [
+    {
+      "label": "先验 Beta(2, 18)（均值 0.100）",
+      "kind": "beta",
+      "a": 2.0,
+      "b": 18.0,
+      "tone": "slate",
+      "dashed": true
+    },
+    {
+      "label": "观测 4/10 后：Beta(6, 24)（均值 0.200）",
+      "kind": "beta",
+      "a": 6.0,
+      "b": 24.0,
+      "tone": "blue"
+    },
+    {
+      "label": "观测 30/100 后：Beta(32, 88)（均值 0.267）",
+      "kind": "beta",
+      "a": 32.0,
+      "b": 88.0,
+      "tone": "green"
+    }
+  ],
+  "vlines": [
+    {
+      "x": 0.1,
+      "label": "先验均值 0.10",
+      "tone": "slate",
+      "y_offset": 0
+    },
+    {
+      "x": 0.2667,
+      "label": "n=100 后验均值 0.267",
+      "tone": "green",
+      "y_offset": 20
+    }
+  ],
+  "annotations": [
+    {
+      "x": 0.17,
+      "y": 5.5,
+      "dx": -115,
+      "dy": -52,
+      "text": "小样本时受先验收缩拉回",
+      "tone": "blue"
+    },
+    {
+      "x": 0.28,
+      "y": 9.4,
+      "dx": 145,
+      "dy": 55,
+      "text": "大样本峰值收窄 std=0.040",
+      "tone": "green"
+    }
+  ],
+  "note": {
+    "title": "共轭更新直觉",
+    "lines": [
+      "后验均值 (α+k)/(α+β+n) 是先验均值与样本频率的加权平均，伪计数 α+β=20 决定先验权重。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Gelman et al. (2013) 与本文 calc/05.py 精确复算"
+}

@@ -1,0 +1,91 @@
+{
+  "type": "matrix_diff",
+  "title": "六大深度强化学习核心范式五维对照：方差与偏移的权衡",
+  "subtitle": "从值函数逼近、纯策略梯度到四类 Actor-Critic，按策略形态与采样体制逐项拆解",
+  "badge": "MATH-19",
+  "width": 1160,
+  "name_col_width": 168,
+  "name_col_title": "算法范式",
+  "columns": ["策略与参数化", "更新信号 / 梯度", "自举与偏差方差", "采样体制", "核心工程瓶颈"],
+  "rows": [
+    {
+      "name": "DQN",
+      "subtitle": "值函数逼近",
+      "badge": "离散动作",
+      "tone": "blue",
+      "cells": [
+        "隐式贪心 argmax_a q̂(s,a;w)",
+        "最小化目标网络 TD 均方误差",
+        "强自举：低方差，有函数近似偏差",
+        "Off-policy（经验回放池）",
+        "难处理高维连续动作；易高估 Q 值"
+      ]
+    },
+    {
+      "name": "REINFORCE",
+      "subtitle": "纯 MC 策略梯度",
+      "badge": "无偏基准",
+      "tone": "purple",
+      "cells": [
+        "显式随机策略 π(a|s;θ)",
+        "(G_t - b(s)) ∇_θ log π",
+        "无自举：无偏，但整轨方差极高",
+        "严格 On-policy（整回合）",
+        "样本效率低，需等回合结束才更新"
+      ]
+    },
+    {
+      "name": "QAC",
+      "subtitle": "动作值 AC",
+      "badge": "最简 AC",
+      "tone": "slate",
+      "cells": [
+        "Actor π(a|s;θ) + Critic q̂(s,a;w)",
+        "q̂(s,a;w) ∇_θ log π(a|s;θ)",
+        "单步自举降方差，但未扣基线",
+        "On-policy（单步在线）",
+        "未减状态值基线，动作值偏置大"
+      ]
+    },
+    {
+      "name": "A2C",
+      "subtitle": "优势 AC",
+      "badge": "主力基准",
+      "tone": "green",
+      "cells": [
+        "Actor π(a|s;θ) + Critic v̂(s;w)",
+        "TD 误差 δ_t 近似优势 A_π(s,a)",
+        "单步自举 + 值基线，方差大幅降低",
+        "On-policy（可多环境并行）",
+        "Critic 欠拟合时会引入估计偏差"
+      ]
+    },
+    {
+      "name": "Off-policy AC",
+      "subtitle": "重要性加权 AC",
+      "badge": "复用样本",
+      "tone": "amber",
+      "cells": [
+        "目标策略 π(θ) ≠ 行为策略 β",
+        "ρ_t δ_t ∇_θ log π（ρ=π/β）",
+        "单步比率避开连乘，仍有比率方差",
+        "Off-policy（复用旧数据）",
+        "策略漂移导致 ESS 坍缩，需截断约束"
+      ]
+    },
+    {
+      "name": "DPG / DDPG",
+      "subtitle": "确定性策略梯度",
+      "badge": "连续控制",
+      "tone": "teal",
+      "cells": [
+        "确定性映射 a = μ(s;θ) + Q 网络",
+        "∇_θ μ(s;θ) · ∇_a q̂(s,a;w)",
+        "靠 Q 梯度反传，无需对动作积分",
+        "Off-policy（加噪探索）",
+        "对 Q 值过估计与超参数极其敏感"
+      ]
+    }
+  ],
+  "note": "来源：Shiyu Zhao (2025) Ch.8–10、Mnih et al. (2015, 2016)、Degris et al. (2012) 与 Silver et al. (2014) 综合对照"
+}

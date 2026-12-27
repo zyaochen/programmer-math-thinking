@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="671" viewBox="0 0 960 671" role="img" aria-label="前两阶奇异值捕获 97.8% 能量，截断误差达最优下界" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="136.0" width="838.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="960" height="671" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="651" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="84.7" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 40.0 24.3 Q 76.5 24.4, 112.3 24.3 Q 118.3 24.0, 118.6 29.9 Q 118.7 36.6, 119.0 42.1 Q 118.7 48.0, 113.2 48.5 Q 76.6 47.3, 40.4 48.5 Q 33.5 48.5, 34.1 42.2 Q 34.0 35.0, 33.9 29.8 Q 33.9 24.4, 40.4 24.5" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 39.6 24.4 Q 75.3 24.9, 113.0 23.4 Q 118.8 24.3, 119.0 30.4 Q 118.5 36.3, 118.5 42.4 Q 119.2 47.9, 112.2 48.0 Q 75.1 49.3, 39.5 48.7 Q 33.8 47.7, 33.8 42.0 Q 32.8 36.5, 33.5 30.6 Q 33.5 23.5, 40.2 24.3" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="76.4" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-03</text>
+<path d="M 128.7 37.5 Q 431.4 36.9, 730.1 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="132.7" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">前两阶奇异值捕获 97.8% 能量，截断误差达最优下界</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">8×8 结构化矩阵在不同截断秩 r 下的累积能量保留率与残差能量占比</text>
+<path d="M 78.4 98.8 C 85.3 99.2, 92.7 98.7, 99.7 98.7" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">累积保留能量 E(r)（前 r 阶平方和占比）</text>
+<path d="M 381.7 98.9 C 389.3 99.2, 396.8 99.3, 403.9 98.8" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="410.0" y="103.0" font-size="12" fill="#2B2D42">截断残差能量 1 - E(r)（舍弃尾谱占比）</text>
+<rect x="78.0" y="136.0" width="838.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="136.0" x2="78.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1</text>
+<line x1="197.7" y1="136.0" x2="197.7" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="197.7" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">2</text>
+<line x1="317.4" y1="136.0" x2="317.4" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="317.4" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">3</text>
+<line x1="437.1" y1="136.0" x2="437.1" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="437.1" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">4</text>
+<line x1="556.9" y1="136.0" x2="556.9" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="556.9" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">5</text>
+<line x1="676.6" y1="136.0" x2="676.6" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="676.6" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">6</text>
+<line x1="796.3" y1="136.0" x2="796.3" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="796.3" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">7</text>
+<line x1="916.0" y1="136.0" x2="916.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="916.0" y="504.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">8</text>
+<line x1="78.0" y1="486.0" x2="916.0" y2="486.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="490.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="78.0" y1="421.2" x2="916.0" y2="421.2" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="425.2" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">20</text>
+<line x1="78.0" y1="356.4" x2="916.0" y2="356.4" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="360.4" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">40</text>
+<line x1="78.0" y1="291.6" x2="916.0" y2="291.6" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="295.6" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">60</text>
+<line x1="78.0" y1="226.7" x2="916.0" y2="226.7" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="230.7" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">80</text>
+<line x1="78.0" y1="161.9" x2="916.0" y2="161.9" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="165.9" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">100</text>
+<path d="M 78.0 486.0 C 357.8 486.5, 646.2 484.8, 925.6 486.4" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.3 486.3 C 357.8 485.0, 646.2 486.7, 926.1 486.2" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 926.3 485.9 C 922.9 487.2, 920.0 488.9, 916.9 490.1" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 925.7 485.9 C 922.9 484.5, 919.9 483.3, 916.6 481.4" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 77.9 486.2 C 78.8 367.2, 78.1 244.8, 78.0 126.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.5 486.3 C 77.9 367.2, 77.0 244.8, 78.0 125.7" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 78.1 125.7 C 79.5 129.0, 81.0 132.1, 82.1 135.4" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.8 126.1 C 76.7 129.0, 75.2 132.0, 74.0 134.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="497.0" y="524.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">保留秩 r（外积项数）</text>
+<text x="84.0" y="122.0" font-size="12.5" font-weight="600" fill="#2B2D42">能量占比 (%)</text>
+<path d="M 78.3 177.8 C 354.5 177.0, 639.5 177.4, 916.0 178.5" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="819.5" y="172.1" font-size="11.5" font-weight="600" fill="#78350F">95% 能量阈值</text>
+<g clip-path="url(#mc1)">
+<path d="M 78.2 216.2 L 197.8 168.9 L 317.2 164.1 L 436.8 163.0 L 557.4 162.1 L 676.7 161.3 L 796.3 161.7 L 915.5 161.4" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 78.6 216.2 L 197.6 168.3 L 317.8 163.7 L 436.8 161.9 L 556.2 162.0 L 676.4 162.5 L 796.1 161.6 L 916.8 162.4" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="215.8" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="197.7" cy="169.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="317.4" cy="163.7" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="437.1" cy="162.6" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="556.9" cy="162.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="676.6" cy="162.0" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="796.3" cy="161.9" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="916.0" cy="161.9" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<path d="M 77.9 432.3 L 197.9 478.8 L 317.4 484.8 L 437.5 485.1 L 556.6 485.6 L 676.1 486.0 L 796.1 485.4 L 915.9 486.6" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+<circle cx="78.0" cy="432.1" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="197.7" cy="478.8" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="317.4" cy="484.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="437.1" cy="485.4" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="556.9" cy="485.7" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="676.6" cy="486.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="796.3" cy="486.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="916.0" cy="486.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+</g>
+<circle cx="197.7" cy="169.1" r="4.5" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<path d="M 245.3 204.9 C 231.8 194.4, 217.7 183.3, 204.1 172.9" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 203.9 172.7 C 206.2 173.4, 208.6 173.7, 211.4 174.6" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 203.4 172.7 C 204.8 174.8, 205.9 177.2, 207.0 179.0" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="206.6" y="199.1" width="126.3" height="24.0" rx="6.0" fill="#DBEAFE" fill-opacity="0.9"/><path d="M 213.1 199.2 Q 269.1 199.7, 326.5 199.6 Q 333.4 199.7, 333.0 205.0 Q 331.9 210.4, 333.0 216.7 Q 332.5 223.4, 327.4 223.1 Q 270.5 223.5, 212.0 223.7 Q 206.1 222.6, 206.5 217.0 Q 206.7 211.4, 206.6 205.4 Q 207.0 198.7, 213.0 199.0" fill="none" stroke="#2563EB" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 212.2 198.8 Q 270.6 198.5, 326.8 199.1 Q 332.4 198.8, 333.7 204.6 Q 333.2 210.4, 332.4 217.3 Q 332.7 223.1, 326.2 223.4 Q 270.6 222.3, 212.5 222.4 Q 207.3 222.5, 206.4 217.4 Q 206.0 210.1, 207.2 205.9 Q 206.8 199.7, 212.7 198.6" fill="none" stroke="#2563EB" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="269.7" y="215.1" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A8A">r=2 已达 97.78%</text>
+<circle cx="197.7" cy="478.8" r="4.5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<path d="M 286.8 435.1 C 259.3 449.1, 231.1 462.2, 204.5 476.5" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 204.1 476.0 C 205.8 474.1, 207.3 472.2, 209.1 470.1" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 204.6 475.8 C 206.6 476.1, 209.2 476.1, 211.7 475.5" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="207.5" y="418.8" width="210.4" height="24.0" rx="6.0" fill="#FEE2E2" fill-opacity="0.9"/><path d="M 213.1 419.1 Q 312.8 419.3, 411.6 418.3 Q 418.3 418.7, 418.5 424.4 Q 418.9 429.9, 417.6 436.3 Q 418.0 442.4, 411.6 443.1 Q 311.9 442.6, 213.2 442.9 Q 207.4 442.4, 207.3 436.8 Q 207.6 430.5, 207.9 425.2 Q 207.0 418.9, 214.0 418.9" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 212.9 418.8 Q 313.5 419.4, 411.9 418.6 Q 418.1 418.5, 417.2 424.9 Q 418.5 431.6, 417.9 436.9 Q 417.3 442.4, 411.9 442.9 Q 312.6 442.2, 212.9 442.3 Q 207.4 442.4, 207.2 436.9 Q 208.1 429.7, 207.8 424.2 Q 208.0 419.0, 212.9 418.2" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="312.7" y="434.8" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">Frobenius 误差 2.95（最优）</text>
+<g transform="rotate(-0.4 480.0 576.5)"><rect x="37.0" y="541.0" width="892.0" height="77.0" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="538.0" width="892.0" height="77.0" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 38.5 538.5 Q 478.9 538.9, 920.9 538.2 Q 926.5 537.8, 926.1 543.6 Q 926.5 577.3, 926.3 609.8 Q 925.5 614.6, 920.9 615.2 Q 479.2 614.0, 39.2 614.8 Q 34.5 614.6, 34.6 610.0 Q 34.5 575.6, 33.9 543.3 Q 33.6 538.5, 38.8 537.6" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 39.7 538.3 Q 481.4 538.1, 920.7 538.1 Q 925.9 538.6, 925.4 543.0 Q 926.3 576.8, 926.7 609.2 Q 926.4 614.5, 920.4 615.0 Q 478.7 616.0, 38.5 615.4 Q 33.5 614.3, 34.3 610.4 Q 34.5 577.2, 34.1 542.7 Q 33.6 538.3, 38.5 538.5" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="448.0" y="532.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="559.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">Eckart-Young-Mirsky 定理的工程红利</text><text x="48.0" y="578.0" font-size="12.5" fill="#78350F">在所有秩不超过 r 的矩阵中，保留前 r 个最大奇异值的截断 SVD 同时使 Frobenius 误差与谱范数误差最小。</text><text x="48.0" y="596.5" font-size="12.5" fill="#78350F">本算例 r=2 时 SVD 误差 2.9473，远低于 200 次随机秩 2 投影中的最佳值 9.3002。</text></g>
+<text x="930.0" y="643.0" text-anchor="end" font-size="11" fill="#5C6378">来源：Eckart &amp; Young (1936)、Mirsky (1960) 与本文 calc/03.py 验算</text>
+</svg>

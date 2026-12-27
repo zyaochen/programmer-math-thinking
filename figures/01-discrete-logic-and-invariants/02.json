@@ -1,0 +1,71 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-01",
+  "mode": "heatmap",
+  "width": 980,
+  "title": "偏序可达矩阵满足幂等律，传递归约只留七条覆盖边",
+  "subtitle": "六节点构建依赖 DAG 的偏序布尔矩阵 M（左）与 Hasse 覆盖矩阵（右）对照",
+  "grids": [
+    {
+      "subtitle": "偏序可达矩阵 M_≤（M² = M，12 对可比）",
+      "tone": "blue",
+      "row_labels": ["A:core", "B:net", "C:proto", "D:store", "E:auth", "F:gw"],
+      "col_labels": ["A", "B", "C", "D", "E", "F"],
+      "values": [
+        [1, 1, 1, 1, 1, 1],
+        [0, 1, 0, 1, 0, 1],
+        [0, 0, 1, 1, 1, 1],
+        [0, 0, 0, 1, 0, 1],
+        [0, 0, 0, 0, 1, 1],
+        [0, 0, 0, 0, 0, 1]
+      ],
+      "cell_tones": [
+        ["teal", "blue", "blue", "amber", "blue", "blue"],
+        [null, "teal", null, "blue", null, "blue"],
+        [null, null, "teal", "blue", "blue", "blue"],
+        [null, null, null, "teal", null, "blue"],
+        [null, null, null, null, "teal", "blue"],
+        [null, null, null, null, null, "teal"]
+      ]
+    },
+    {
+      "subtitle": "Hasse 覆盖矩阵（删去冗余边 A→D，剩 7 边）",
+      "tone": "green",
+      "row_labels": ["A:core", "B:net", "C:proto", "D:store", "E:auth", "F:gw"],
+      "col_labels": ["A", "B", "C", "D", "E", "F"],
+      "values": [
+        [0, 1, 1, null, 0, 0],
+        [0, 0, 0, 1, 0, 0],
+        [0, 0, 0, 1, 1, 0],
+        [0, 0, 0, 0, 0, 1],
+        [0, 0, 0, 0, 0, 1],
+        [0, 0, 0, 0, 0, 0]
+      ],
+      "marks": [
+        ["", "", "", "×", "", ""],
+        ["", "", "", "", "", ""],
+        ["", "", "", "", "", ""],
+        ["", "", "", "", "", ""],
+        ["", "", "", "", "", ""],
+        ["", "", "", "", "", ""]
+      ],
+      "cell_tones": [
+        [null, "green", "green", "red", null, null],
+        [null, null, null, "green", null, null],
+        [null, null, null, "green", "green", null],
+        [null, null, null, null, null, "green"],
+        [null, null, null, null, null, "green"],
+        [null, null, null, null, null, null]
+      ]
+    }
+  ],
+  "note": {
+    "title": "矩阵视角读偏序",
+    "lines": [
+      "左图按拓扑序排列呈严格上三角（反对称性），对角线全 1（自反性），布尔乘积 M² = M（传递性）。",
+      "右图删去可经 A→B→D 推导的冗余边 A→D（红叉），全图恰好有 3 对不可比节点 (B,C)、(B,E)、(D,E) 与 5 种合法拓扑序。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Kahn (1962) 与本文 6 节点 DAG 验算脚本"
+}

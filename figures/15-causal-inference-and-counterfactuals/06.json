@@ -1,0 +1,66 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-15",
+  "title": "先看能否随机分流，再按图结构与检验数选方法",
+  "subtitle": "工程因果推断与在线实验统计校正选型决策树",
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "能否对处理 X 做随机化 A/B 分流？",
+      "detail": "检查伦理、工程成本与网络溢出效应",
+      "tone": "ink"
+    },
+    {
+      "id": "ab_q",
+      "kind": "question",
+      "label": "是否需高频盯盘早停，或同时看多项指标？",
+      "detail": "检查偷看次数 K 与并发假设数 m",
+      "tone": "blue"
+    },
+    {
+      "id": "ab_fixed",
+      "kind": "recommend",
+      "label": "固定样本视界 + CUPED 缩减方差",
+      "detail": "事前算定 n 与 MDE，严查 SRM 分流比",
+      "tone": "green"
+    },
+    {
+      "id": "ab_multi",
+      "kind": "recommend",
+      "label": "序贯 mSPRT + BH-FDR / Bonferroni",
+      "detail": "早停用始终有效 p 值；多指标按误发现率校正",
+      "tone": "teal"
+    },
+    {
+      "id": "obs_q",
+      "kind": "question",
+      "label": "在因果 DAG 中是否满足后门可识别准则？",
+      "detail": "全部混杂 Z 已观测且不含对撞与中介",
+      "tone": "purple"
+    },
+    {
+      "id": "obs_bd",
+      "kind": "recommend",
+      "label": "后门调整 / 倾向得分 IPW / 双重稳健",
+      "detail": "核查重叠度 0 < e(Z) < 1，防极端权重爆炸",
+      "tone": "green"
+    },
+    {
+      "id": "obs_unobs",
+      "kind": "antipattern",
+      "label": "切勿直接回归全部特征（防对撞与未观测混杂）",
+      "detail": "转用前门准则、工具变量 IV、断点 RDD 或双重差分 DID",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    { "from": "root", "to": "ab_q", "label": "可以随机化", "tone": "green" },
+    { "from": "root", "to": "obs_q", "label": "仅观察性数据", "tone": "purple" },
+    { "from": "ab_q", "to": "ab_fixed", "label": "单指标固定周期", "tone": "green" },
+    { "from": "ab_q", "to": "ab_multi", "label": "早停或多指标", "tone": "teal" },
+    { "from": "obs_q", "to": "obs_bd", "label": "混杂全可观测", "tone": "green" },
+    { "from": "obs_q", "to": "obs_unobs", "label": "存在未观测混杂", "tone": "red" }
+  ],
+  "note": "任何因果估计的上限不是模型复杂度，而是识别假设的合法性：先画因果 DAG 定边界，再选估计器。"
+}

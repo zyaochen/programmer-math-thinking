@@ -1,0 +1,96 @@
+{
+  "type": "math_vectors",
+  "badge": "MATH-03",
+  "title": "非对称矩阵 A 把单位圆拉伸为半轴 σ₁、σ₂ 的正交椭圆",
+  "subtitle": "以 A = [[2, 1], [0, 1]] 为例：右奇异基 V 正交输入，经 A 映射为正交输出轴 σ₁u₁、σ₂u₂",
+  "transform_label": "× A",
+  "panels": [
+    {
+      "title": "输入空间：单位圆与右奇异基 V",
+      "x_range": [-2.6, 2.6],
+      "y_range": [-2.6, 2.6],
+      "x_label": "x₁",
+      "y_label": "x₂",
+      "ellipses": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "rx": 1.0,
+          "ry": 1.0,
+          "tone": "slate",
+          "fill": true
+        }
+      ],
+      "arcs": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "start_deg": 0,
+          "end_deg": 31.72,
+          "radius_px": 34,
+          "label": "31.7°",
+          "tone": "amber"
+        }
+      ],
+      "vectors": [
+        {
+          "to": [0.8507, 0.5257],
+          "label": "v₁ (0.85, 0.53)",
+          "tone": "blue",
+          "label_dx": 8,
+          "label_dy": -6
+        },
+        {
+          "to": [-0.5257, 0.8507],
+          "label": "v₂ (-0.53, 0.85)",
+          "tone": "teal",
+          "label_dx": -118,
+          "label_dy": -8
+        }
+      ]
+    },
+    {
+      "title": "输出空间：椭圆半轴 σ₁ = 2.29, σ₂ = 0.87（倾角 13.3°）",
+      "x_range": [-2.6, 2.6],
+      "y_range": [-2.6, 2.6],
+      "x_label": "y₁",
+      "y_label": "y₂",
+      "ellipses": [
+        {
+          "cx": 0,
+          "cy": 0,
+          "rx": 2.2882,
+          "ry": 0.874,
+          "angle": 13.28,
+          "tone": "blue",
+          "fill": true
+        }
+      ],
+      "vectors": [
+        {
+          "to": [2.227, 0.5257],
+          "label": "σ₁u₁ (2.23, 0.53)",
+          "tone": "red",
+          "label_dx": -115,
+          "label_dy": -16
+        },
+        {
+          "to": [-0.2008, 0.8507],
+          "label": "σ₂u₂ (-0.20, 0.85)",
+          "tone": "teal",
+          "label_dx": -128,
+          "label_dy": -10
+        }
+      ]
+    }
+  ],
+  "note": {
+    "title": "为何需要两组正交基",
+    "lines": [
+      "A 自身的特征向量夹角为 135°（不正交），而 SVD 同时提供输入正交基 V 与输出正交基 U。",
+      "面积缩放 σ₁·σ₂ = 2.00 = |det(A)|，总能量守恒 σ₁² + σ₂² = 6.00 = Frobenius 范数平方。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：本文 calc/03.py 对 A = [[2,1],[0,1]] 的解析 SVD 验算"
+}

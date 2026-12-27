@@ -1,0 +1,103 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-18",
+  "title": "六类无模型与规划算法在自举、策略耦合与方差上分道",
+  "subtitle": "从有模型 DP 到无模型 MC / TD / Sarsa / Q-learning / Double Q 的六维结构对照",
+  "name_col_title": "算法",
+  "name_col_width": 165,
+  "columns": [
+    "环境模型",
+    "更新目标与自举",
+    "策略模式",
+    "偏差与方差",
+    "收敛前提"
+  ],
+  "col_weights": [
+    0.85,
+    1.55,
+    1.0,
+    1.25,
+    1.35
+  ],
+  "rows": [
+    {
+      "name": "DP（VI / PI）",
+      "subtitle": "MATH-17 基准",
+      "badge": "全期望",
+      "tone": "slate",
+      "cells": [
+        "必需完整 p(s'|s,a)",
+        "全宽期望备份，完全自举",
+        "规划（无采样）",
+        "零采样方差，有初值偏",
+        "γ < 1 压缩映射"
+      ]
+    },
+    {
+      "name": "MC ε-greedy",
+      "subtitle": "完整轨迹采样",
+      "badge": "无自举",
+      "tone": "amber",
+      "cells": [
+        "无模型（需回合终止）",
+        "完整回报 G_t，不自举",
+        "On-policy（ε-软）",
+        "无偏估计，轨迹方差高",
+        "所有 (s,a) 无限访问"
+      ]
+    },
+    {
+      "name": "TD(0) 预测",
+      "subtitle": "RM 解 Bellman 方程",
+      "badge": "单步在线",
+      "tone": "blue",
+      "cells": [
+        "无模型（支持持续任务）",
+        "r + γV(s')，单步自举",
+        "固定策略评估",
+        "初值有偏，单步方差低",
+        "RM 步长条件 + 遍历"
+      ]
+    },
+    {
+      "name": "Sarsa",
+      "subtitle": "五元组在线控制",
+      "badge": "安全保守",
+      "tone": "teal",
+      "cells": [
+        "无模型（单步在线）",
+        "r + γQ(s',a')，自举",
+        "On-policy",
+        "含 a' 采样方差，计入风险",
+        "GLIE 策略 + RM 步长"
+      ]
+    },
+    {
+      "name": "Expected Sarsa",
+      "subtitle": "策略期望去方差",
+      "badge": "低方差",
+      "tone": "green",
+      "cells": [
+        "无模型（单步在线）",
+        "r + γΣπ(a'|s')Q(s',a')",
+        "On/Off 均可",
+        "消去下步动作方差，最稳",
+        "RM 步长 + 充分探索"
+      ]
+    },
+    {
+      "name": "Q-learning / Double Q",
+      "subtitle": "RM 解 BOE 最优解",
+      "badge": "异策略",
+      "tone": "purple",
+      "cells": [
+        "无模型（可离线复用）",
+        "r + γ max Q 或双表交叉",
+        "Off-policy",
+        "单表正过估，双表解耦消除",
+        "RM 步长 + 全 (s,a) 覆盖"
+      ]
+    }
+  ],
+  "note": "来源：Shiyu Zhao (2025) Ch.5–7、Singh et al. (2000)、van Seijen et al. (2009) 与 van Hasselt (2010)"
+}

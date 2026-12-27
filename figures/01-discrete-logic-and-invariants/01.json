@@ -1,0 +1,69 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-01",
+  "title": "按自反对称传递三轴拆解，才能选对离散顺序模型",
+  "subtitle": "从二元关系的代数公理出发，区分等价划分、偏序 DAG、全序与并半格",
+  "width": 1140,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "关系 R 自反且传递时，它满足对称性还是反对称性？"
+    },
+    {
+      "id": "eq",
+      "kind": "recommend",
+      "label": "等价关系（Equivalence）",
+      "detail": "将集合划分为互不相交的等价类，支撑哈希分桶、并查集与缓存键归一",
+      "tone": "purple"
+    },
+    {
+      "id": "q2",
+      "kind": "question",
+      "label": "反对称偏序下，任意两元素是否必可比较？"
+    },
+    {
+      "id": "tot",
+      "kind": "recommend",
+      "label": "全序（Total Order）",
+      "detail": "任意两元素必分先后，支持二分查找、排序与全局单一版本号",
+      "tone": "blue"
+    },
+    {
+      "id": "q3",
+      "kind": "question",
+      "label": "偏序中任意两元素是否都有唯一最小上界 x ⊔ y？"
+    },
+    {
+      "id": "semi",
+      "kind": "recommend",
+      "label": "并半格（Join-Semilattice）",
+      "detail": "满足幂等/交换/结合三律，支撑 G-Counter 与状态型 CRDT 无锁收敛",
+      "tone": "green"
+    },
+    {
+      "id": "dag",
+      "kind": "recommend",
+      "label": "一般偏序 / DAG（Poset）",
+      "detail": "保留并发不可比对，经 Kahn 拓扑排序产出合法线性扩展（如构建图与因果序）",
+      "tone": "teal"
+    },
+    {
+      "id": "warn",
+      "kind": "antipattern",
+      "label": "反模式：用物理时钟把并发偏序硬压成全序",
+      "detail": "时钟漂移会凭空伪造先后，导致 LWW 静默丢弃因果上更晚的写入",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "q1", "to": "eq", "label": "对称（x~y ⇒ y~x）", "tone": "purple"},
+    {"from": "q1", "to": "q2", "label": "反对称（偏序）", "tone": "blue"},
+    {"from": "q2", "to": "tot", "label": "是（全可比）", "tone": "blue"},
+    {"from": "q2", "to": "q3", "label": "否（存在并发）", "tone": "teal"},
+    {"from": "q3", "to": "semi", "label": "是（存在 ⊔）", "tone": "green"},
+    {"from": "q3", "to": "dag", "label": "否（一般 DAG）", "tone": "teal"},
+    {"from": "dag", "to": "warn", "label": "工程误用", "tone": "red"}
+  ],
+  "note": "手账口诀：先问对称还是反对称（分桶 vs 排先后），再问是否允许不可比（全序 vs 偏序），最后问合并能否闭合（并半格）。"
+}

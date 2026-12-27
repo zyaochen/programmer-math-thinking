@@ -1,0 +1,73 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-02",
+  "width": 980,
+  "title": "按保证强度与验证成本权衡，选对程序正确性防线",
+  "subtitle": "从样本测试到机器可检证明：四层工程正确性防线的数学本质与适用边界",
+  "name_col_title": "验证防线",
+  "name_col_width": 165,
+  "columns": [
+    "数学本质",
+    "覆盖输入范围",
+    "自动化程度",
+    "典型捕获缺陷",
+    "代表工具与案例"
+  ],
+  "col_weights": [1.25, 1.0, 0.85, 1.1, 1.15],
+  "rows": [
+    {
+      "name": "单元与集成测试",
+      "subtitle": "动态采样执行",
+      "badge": "L1",
+      "tone": "slate",
+      "cells": [
+        "有限样本存在性检验",
+        "离散单点（难穷举交错）",
+        "全自动（CI 秒级）",
+        "回归笔误与具体边界",
+        "pytest / JUnit / Fuzzing"
+      ]
+    },
+    {
+      "name": "静态类型与 ADT",
+      "subtitle": "结构化类型检查",
+      "badge": "L2",
+      "tone": "blue",
+      "cells": [
+        "命题即类型（构造证明）",
+        "全部可构造值域",
+        "编译期全自动",
+        "空值、非法状态组合",
+        "Rust / OCaml / TypeScript"
+      ]
+    },
+    {
+      "name": "有界模型检测",
+      "subtitle": "状态空间图搜索",
+      "badge": "L3",
+      "tone": "amber",
+      "cells": [
+        "有限模型上穷举时序逻辑",
+        "有界规模内全交错路径",
+        "自动搜索并给最短反例",
+        "并发竞态、死锁、丢数据",
+        "TLA+/TLC（AWS DynamoDB）"
+      ]
+    },
+    {
+      "name": "交互定理证明",
+      "subtitle": "依赖类型 / 高阶逻辑",
+      "badge": "L4",
+      "tone": "green",
+      "cells": [
+        "对任意 N 的归纳与构造证明",
+        "无限域与全参数空间",
+        "人机协作（内核毫秒验算）",
+        "深层算法与精化语义偏差",
+        "Lean 4 / Isabelle (seL4)"
+      ]
+    }
+  ],
+  "note": "工程上并非越重越好：优先用 L2 和类型砍掉非法态，用 L3 守住并发协议设计，仅对核心内核与关键算法动用 L4。",
+  "source": "来源：Newcombe et al. (2015)、Klein et al. (2009) 与 de Moura & Ullrich (2021)"
+}

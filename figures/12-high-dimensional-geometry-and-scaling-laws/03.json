@@ -1,0 +1,49 @@
+{
+  "type": "evolution_chain",
+  "title": "从初始化到 Pre-LN 与残差缩放，才打通深层梯度通道",
+  "subtitle": "现代深层网络架构的四步破局：每一步都针对上一代的雅可比谱退化或方差失控",
+  "badge": "架构演进",
+  "cols": 2,
+  "steps": [
+    {
+      "era": "2010–2015",
+      "title": "Xavier / He 方差守恒初始化",
+      "problem": "纯连乘网络权重略偏即按层数指数消失或爆炸",
+      "breakthrough": "令 Var(W)=1/n 或 ReLU 下 2/n 守恒单层方差",
+      "new_pain": "仅在初值临界点平衡，超深纯网络仍难优化退化",
+      "tone": "blue"
+    },
+    {
+      "era": "2015–2016",
+      "title": "ResNet 恒等残差连接",
+      "problem": "56 层纯卷积训练误差反高于 20 层网络",
+      "breakthrough": "x_{l+1}=x_l+f_l(x_l) 使雅可比含单位阵 I 直通底层",
+      "new_pain": "若不归一化且不缩放，前向方差随深度按 2^L 膨胀",
+      "tone": "teal"
+    },
+    {
+      "era": "2016–2019",
+      "title": "Post-LN 与 RMSNorm 归一化",
+      "problem": "激活尺度飘移，且 BatchNorm 依赖大批量统计量",
+      "breakthrough": "逐样本锁定 RMS；RMSNorm 省去均值平移提速 7%~64%",
+      "new_pain": "Post-LN 顶层权重梯度大，无 Warmup 易早期发散",
+      "tone": "amber"
+    },
+    {
+      "era": "2019–2020",
+      "title": "Pre-LN + 1/√(2L) 残差缩放",
+      "problem": "Pre-LN 残差流方差随层数线性累积，顶底层梯度不均",
+      "breakthrough": "归一化移入支路，并按 1/√(2L) 缩放残差分支权重",
+      "new_pain": "前向方差恒封顶于 2 倍内，百层网络免 Warmup 稳训",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "梯度流核心判据",
+      "text": "好架构让雅可比矩阵奇异值贴近 1：既靠恒等跳跃绕过零奇异值，又靠归一化与 1/√(2L) 锁住累积方差。",
+      "tone": "amber"
+    }
+  ],
+  "note": "综合 Glorot & Bengio (2010)、He et al. (2015/2016)、Zhang & Sennrich (2019)、Radford et al. (2019) 与 Xiong et al. (2020)。"
+}

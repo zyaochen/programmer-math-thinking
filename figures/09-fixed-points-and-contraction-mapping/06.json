@@ -1,0 +1,25 @@
+{
+  "type": "decision_tree",
+  "title": "迭代收敛诊断与加速选型：先查谱半径与完备性，再换算子",
+  "subtitle": "面对迭代震荡、停滞或慢收敛，按四步排查空间、压缩系数与加速路线",
+  "badge": "收敛诊断",
+  "width": 1120,
+  "nodes": [
+    {"id": "q1", "kind": "question", "label": "算子是否把完备闭子集映回自身（无越界/空洞）？"},
+    {"id": "w1", "kind": "antipattern", "label": "反模式：无约束裸跑发散或停在空间之外", "detail": "先加投影、阻尼或定义域截断，确保迭代停留在完备闭集内", "tone": "red"},
+    {"id": "q2", "kind": "question", "label": "迭代算子是线性矩阵还是含 max / 神经网络非线性？"},
+    {"id": "q3", "kind": "question", "label": "线性矩阵谱半径 ρ(M) 是否严格小于 1？"},
+    {"id": "r_damp", "kind": "recommend", "label": "改造矩阵结构（阻尼 / 松弛 / 预处理）", "detail": "如 PageRank 引入 d=0.85，或换预处理共轭梯度压低有效谱半径", "tone": "amber"},
+    {"id": "r_gs", "kind": "recommend", "label": "Gauss-Seidel / SOR + 后验误差界停机", "detail": "原地更新常使 ρ(M) 显著下降；用 γ/(1-γ)||x_k-x_{k-1}|| 判停", "tone": "blue"},
+    {"id": "r_nl", "kind": "recommend", "label": "按非线性结构选二阶或策略加速", "detail": "光滑求根用牛顿法/Broyden/Anderson；Bellman 算子改用策略迭代", "tone": "green"}
+  ],
+  "edges": [
+    {"from": "q1", "to": "w1", "label": "否（逃出闭集）", "tone": "red"},
+    {"from": "q1", "to": "q2", "label": "是（完备自映射）", "tone": "blue"},
+    {"from": "q2", "to": "q3", "label": "线性迭代", "tone": "teal"},
+    {"from": "q2", "to": "r_nl", "label": "非线性算子", "tone": "green"},
+    {"from": "q3", "to": "r_damp", "label": "ρ(M) >= 1", "tone": "amber"},
+    {"from": "q3", "to": "r_gs", "label": "ρ(M) < 1", "tone": "blue"}
+  ],
+  "note": "提示：非正规矩阵即便 ||M||_2 > 1 也可能收敛，切忌只看单步范数误杀合法迭代。"
+}

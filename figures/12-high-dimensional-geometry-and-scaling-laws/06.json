@@ -1,0 +1,27 @@
+{
+  "type": "decision_tree",
+  "title": "深层训练不稳与算力配比诊断树：先查梯度流再算极值",
+  "subtitle": "从前向方差、层间梯度剖面到训练/推理总预算，按可观测指标逐层排查",
+  "badge": "工程诊断",
+  "width": 1120,
+  "nodes": [
+    {"id": "q1", "kind": "question", "label": "训练初期是否出现 Loss 爆炸、NaN 或底层梯度归零？"},
+    {"id": "q2", "kind": "question", "label": "检查各层前向 RMS 与权重梯度：方差是否随层数指数漂移？"},
+    {"id": "r_init", "kind": "recommend", "label": "修复初始化与残差通路", "detail": "ReLU 改 He 初始化 √(2/n)，加恒等残差并切 Pre-RMSNorm + 1/√(2L)", "tone": "green"},
+    {"id": "r_ln", "kind": "recommend", "label": "收紧 Warmup 或改 Pre-LN", "detail": "若用 Post-LN 且顶层梯度显著偏高，拉长 Warmup 或切换 Pre-RMSNorm", "tone": "amber"},
+    {"id": "q3", "kind": "question", "label": "梯度流稳定后：目标受限于训练预算还是高频线上推理？"},
+    {"id": "r_chin", "kind": "recommend", "label": "按 Chinchilla 训练最优配比", "detail": "沿等算力谷底配置 N* 与 D*（方法 1/2 约 20 tok/param），避开欠训区", "tone": "blue"},
+    {"id": "r_over", "kind": "recommend", "label": "偏向小模型过训（Inference-Optimal）", "detail": "利用等算力谷底平坦特性，缩小 N 并加倍 D 换取低推理延迟与显存", "tone": "teal"},
+    {"id": "warn", "kind": "antipattern", "label": "反模式：盲目扩参数却固定小语料", "detail": "如 280B 参数仅配 300B tokens，损失显著高于同算力谷底且推理贵 4 倍", "tone": "red"}
+  ],
+  "edges": [
+    {"from": "q1", "to": "q2", "label": "是（梯度流异常）", "tone": "red"},
+    {"from": "q1", "to": "q3", "label": "否（训练平稳）", "tone": "blue"},
+    {"from": "q2", "to": "r_init", "label": "指数消失/膨胀", "tone": "green"},
+    {"from": "q2", "to": "r_ln", "label": "仅顶层梯度尖峰", "tone": "amber"},
+    {"from": "q3", "to": "r_chin", "label": "训练算力主导", "tone": "blue"},
+    {"from": "q3", "to": "r_over", "label": "推理吞吐主导", "tone": "teal"},
+    {"from": "r_chin", "to": "warn", "label": "避坑提醒", "tone": "red"}
+  ],
+  "note": "先用前向方差与层间权重梯度确认信号畅通，再在等算力谷底上权衡训练最优与推理总成本。"
+}

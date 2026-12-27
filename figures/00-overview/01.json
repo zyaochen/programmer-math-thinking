@@ -1,0 +1,61 @@
+{
+  "type": "evolution_chain",
+  "title": "四卷二十章用一条因果链串起程序正确性与前沿大模型数学",
+  "subtitle": "从离散不变量、空间算子与概率熵，一路推演到不动点收敛、现代生成模型与 RLHF/DPO/GRPO 对齐",
+  "badge": "MATH-00",
+  "cols": 4,
+  "steps": [
+    {
+      "era": "卷一 · 01–05",
+      "title": "工程数学底座",
+      "problem": "边界越界、病态求解与重尾 P99 频繁失灵",
+      "breakthrough": "逻辑不变量、SVD 投影、条件数与贝叶斯重尾建模",
+      "new_pain": "只知结构与分布，尚缺自动求导与迭代收敛保证",
+      "tone": "blue"
+    },
+    {
+      "era": "卷二 · 06–10",
+      "title": "优化与随机逼近",
+      "problem": "亿级参数高维空间无法闭式求极值且梯度含噪",
+      "breakthrough": "KL 散度、反向 AD、KKT、Banach 压缩与 RM/AdamW/Muon",
+      "new_pain": "需要把优化引擎装进长序列架构与低精度硬件",
+      "tone": "teal"
+    },
+    {
+      "era": "卷三 · 11–15",
+      "title": "现代 AI 架构与生成",
+      "problem": "长上下文显存爆炸、生成分布难采样与因果混杂",
+      "breakthrough": "RoPE/MLA、残差缩放律、Flow Matching、FP8 与 do-演算",
+      "new_pain": "监督预训练能模仿语言，却不会权衡长期交互回报",
+      "tone": "purple"
+    },
+    {
+      "era": "卷四 · 16–20",
+      "title": "决策与强化学习对齐",
+      "problem": "无模型采样方差高、奖励过优化与推理预算受限",
+      "breakthrough": "后悔界、Bellman 算子、MC/TD、策略梯度到 PPO/DPO/GRPO",
+      "new_pain": "需按业务场景在离线对齐与推理时搜索间平衡预算",
+      "tone": "green"
+    }
+  ],
+  "branches": [
+    {
+      "title": "系统研发路径",
+      "detail": "先读 01–05 与 14–15：守住不变量、条件数、P99 尾延迟、低精度误差与 A/B 因果边界",
+      "tone": "blue"
+    },
+    {
+      "title": "AI 与 RL 原理路径",
+      "detail": "从 06–10 切入，通读 11–13 架构生成与 16–20 强化学习对齐全链条",
+      "tone": "amber"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "阅读约定",
+      "text": "全书 20 章均配可运行的纯标准库 Python 验算脚本（calc/01.py..20.py）与手绘 SVG 图，所有关键数值均可本地复现。",
+      "tone": "amber"
+    }
+  ],
+  "note": "卷四深度吸收《Mathematical Foundations of Reinforcement Learning》的严密讲法，并与卷一至卷三的线性代数、概率、压缩映射与随机逼近无缝合龙。"
+}

@@ -1,0 +1,76 @@
+{
+  "type": "state_machine",
+  "badge": "MATH-17",
+  "row_height": 230,
+  "title": "策略评估与贪心改进交替收紧，逐轮单调抬升直至唯一不动点",
+  "subtitle": "广义策略迭代（GPI）双环机制：截断步数 j 连续桥接值迭代（j=1）与策略迭代（j=∞）",
+  "states": [
+    {
+      "id": "init",
+      "label": "初始化 (v₀, π₀)",
+      "sub": "任意初始值或策略",
+      "row": 0,
+      "col": 0,
+      "tone": "slate"
+    },
+    {
+      "id": "pe",
+      "label": "策略评估 (PE)",
+      "sub": "迭代 j 步或解 (I-γP_π)v=r_π",
+      "row": 0,
+      "col": 1,
+      "tone": "blue"
+    },
+    {
+      "id": "pi",
+      "label": "策略改进 (PI)",
+      "sub": "π_{k+1} = argmax_π (r_π + γP_π v_k)",
+      "row": 1,
+      "col": 1,
+      "tone": "purple"
+    },
+    {
+      "id": "opt",
+      "label": "唯一最优解 (v*, π*)",
+      "sub": "满足 BOE 且确定性贪心最优",
+      "row": 1,
+      "col": 0,
+      "tone": "green",
+      "icon": "crown"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "init",
+      "to": "pe",
+      "label": "进入首轮评估",
+      "tone": "slate"
+    },
+    {
+      "from": "pe",
+      "to": "pi",
+      "label": "输出 v_k (j=1→VI, j=∞→PI)",
+      "tone": "blue",
+      "curve": 56
+    },
+    {
+      "from": "pi",
+      "to": "pe",
+      "label": "未收敛：回传 π_{k+1}",
+      "tone": "purple",
+      "curve": 56
+    },
+    {
+      "from": "pi",
+      "to": "opt",
+      "label": "π_{k+1} = π_k（不动点锁定）",
+      "tone": "green"
+    }
+  ],
+  "guards_title": "收敛与单调性不变量（Convergence Invariants）",
+  "guards": [
+    "策略改进定理：精确评估下必有逐元素单调不减 v_{π_{k+1}} ≥ v_{π_k}，绝不退步。",
+    "有限步停机：确定性策略总数至多 |A|^{|S|}（5×5 网格为 5²⁵），严格改进不可能无限循环。",
+    "Banach 压缩保底：无论 j = 1、有限 j 还是 j = ∞，误差上界均受 γ ∈ [0, 1) 压缩锁定至唯一 v*。"
+  ]
+}

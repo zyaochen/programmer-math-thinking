@@ -1,0 +1,27 @@
+{
+  "type": "decision_tree",
+  "title": "优化问题选型三问：先判凸性与约束，再按曲率挑求解器",
+  "subtitle": "按目标凸性、约束形态与条件数逐层路由，避开超步长发散与粗暴截断陷阱",
+  "badge": "MATH-08",
+  "width": 1140,
+  "nodes": [
+    {"id": "q1", "kind": "question", "label": "目标函数与可行域是否皆为凸？"},
+    {"id": "q2", "kind": "question", "label": "是否含显式不等式或等式约束？"},
+    {"id": "q3", "kind": "question", "label": "海森条件数 κ = L/μ 是否远大于 100？"},
+    {"id": "o_gd", "kind": "recommend", "label": "标准梯度下降 / 线搜索", "detail": "锁定步长 η < 2/L（如 1/L 或最优 2/(L+μ)），几何级数稳定收敛", "tone": "green"},
+    {"id": "o_acc", "kind": "recommend", "label": "预处理 / L2 正则 / Nesterov 加速", "detail": "先用特征标准化或岭正则压低 κ，再以动量或 L-BFGS 将步数从 O(κ) 降至 O(√κ)", "tone": "blue"},
+    {"id": "o_kkt", "kind": "recommend", "label": "拉格朗日对偶 / 投影梯度 / 内点法", "detail": "先核查 Slater 严格可行点，利用 KKT 互补松弛性或对偶核化高效求解", "tone": "teal"},
+    {"id": "o_nc", "kind": "recommend", "label": "非凸扰动逃鞍 / 随机动量优化器", "detail": "借助噪声扰动、动量或负曲率方向逃离严格鞍点平台，衔接 MATH-10", "tone": "purple"},
+    {"id": "warn", "kind": "antipattern", "label": "反模式：无视 2/L 盲调大学习率或直接丢弃约束", "detail": "η 仅越过 2/L 百分之一即可指数爆炸；硬截断无约束解通常不等于真约束最优", "tone": "red"}
+  ],
+  "edges": [
+    {"from": "q1", "to": "q2", "label": "是（凸问题）", "tone": "blue"},
+    {"from": "q1", "to": "o_nc", "label": "否（非凸）", "tone": "purple"},
+    {"from": "q2", "to": "o_kkt", "label": "是（有约束）", "tone": "teal"},
+    {"from": "q2", "to": "q3", "label": "否（无约束）", "tone": "blue"},
+    {"from": "q3", "to": "o_gd", "label": "良态（κ 小）", "tone": "green"},
+    {"from": "q3", "to": "o_acc", "label": "病态（κ 极大）", "tone": "blue"},
+    {"from": "o_gd", "to": "warn", "label": "常见踩坑", "tone": "red"}
+  ],
+  "note": "工程排查顺序：先查凸性与约束，再做特征缩放或加 L2 改善曲率，最后定步长与加速策略。"
+}

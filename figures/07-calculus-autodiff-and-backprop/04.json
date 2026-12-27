@@ -1,0 +1,41 @@
+{
+  "type": "spacetime",
+  "badge": "MATH-07",
+  "title": "计算图前向缓存局部激活，反向按拓扑逆序累加伴随梯度",
+  "subtitle": "f(x, y) = tanh(xy + e^x) + (xy)² - 0.5y³ 在 (0.7, -1.2) 的前向求值与反向伴随量回传时序",
+  "width": 1140,
+  "lane_height": 98,
+  "nodes": [
+    {"id": "in", "label": "输入 (x, y)", "role": "x=0.7, y=-1.2", "tone": "blue", "icon": "server"},
+    {"id": "mid", "label": "共享层 p, e", "role": "p=xy, e=exp(x)", "tone": "teal", "icon": "bolt"},
+    {"id": "act", "label": "非线性层 u, t", "role": "u=p+e, t=tanh(u)", "tone": "purple", "icon": "clock"},
+    {"id": "out", "label": "标量输出 f", "role": "t + p² - 0.5y³", "tone": "green", "icon": "crown"}
+  ],
+  "events": [
+    {"node": "in", "t": 1.0, "kind": "dot", "label": "缓存 x, y", "pos": "above", "tone": "blue"},
+    {"node": "mid", "t": 2.3, "kind": "commit", "label": "p=-0.84, e=2.014", "pos": "above", "tone": "teal"},
+    {"node": "act", "t": 3.6, "kind": "commit", "label": "u=1.174, t=0.825", "pos": "above", "tone": "purple"},
+    {"node": "out", "t": 4.9, "kind": "commit", "label": "f=2.395, Seed f̄=1", "pos": "below", "tone": "green"},
+    {"node": "act", "t": 6.2, "kind": "dot", "label": "ū=1-t²=0.319", "pos": "below", "tone": "purple"},
+    {"node": "mid", "t": 7.5, "kind": "commit", "label": "p̄=ū+2p=-1.361", "pos": "below", "tone": "amber"},
+    {"node": "in", "t": 9.0, "kind": "commit", "label": "x̄=2.275, ȳ=-3.113", "pos": "below", "tone": "green"}
+  ],
+  "messages": [
+    {"from": "in", "to": "mid", "t1": 1.0, "t2": 2.3, "label": "前向: xy, e^x", "tone": "blue"},
+    {"from": "mid", "to": "act", "t1": 2.3, "t2": 3.6, "label": "前向: u=p+e", "tone": "teal"},
+    {"from": "act", "to": "out", "t1": 3.6, "t2": 4.9, "label": "前向: 汇合输出", "tone": "purple"},
+    {"from": "out", "to": "act", "t1": 4.9, "t2": 6.2, "label": "反向 VJP: t̄=1", "dashed": true, "tone": "green"},
+    {"from": "act", "to": "mid", "t1": 6.2, "t2": 7.5, "label": "反向: ē=ū, p̄+=ū", "dashed": true, "tone": "purple"},
+    {"from": "mid", "to": "in", "t1": 7.5, "t2": 9.0, "label": "反向累加两分支", "dashed": true, "tone": "amber"}
+  ],
+  "callouts": [
+    {
+      "node": "mid",
+      "t": 7.5,
+      "text": "共享节点 p 同时流向 u 和 p²，反向必须累加 p̄ = ū + 2p，不能覆盖",
+      "side": "bottom",
+      "tone": "red"
+    }
+  ],
+  "note": "前向将局部输入写入 Tape（如乘积缓存 x, y、tanh 缓存 t），反向仅按拓扑逆序消费一次，单次遍历精确产出 x̄ = 2.2753 与 ȳ = -3.1130。"
+}

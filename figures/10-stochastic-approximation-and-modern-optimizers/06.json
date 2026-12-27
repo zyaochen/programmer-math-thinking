@@ -1,0 +1,69 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-10",
+  "title": "按张量形态与梯度稀疏度，三步选定优化器与调度策略",
+  "subtitle": "工程选型先看参数几何类型，再看显存与泛化目标，最后绕开两类高频反模式",
+  "width": 1140,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "参数是否为 2D 隐藏层线性/注意力权重矩阵？"
+    },
+    {
+      "id": "r_1d",
+      "kind": "recommend",
+      "label": "AdamW（解耦衰减 + Warmup + Cosine）",
+      "detail": "1D Bias/RMSNorm、词表 Embedding 与输出分类头务必用 AdamW，保逐坐标自适应与均匀正则",
+      "tone": "teal"
+    },
+    {
+      "id": "q2",
+      "kind": "question",
+      "label": "是否为大规模深层网络且追求算力/显存前沿？"
+    },
+    {
+      "id": "r_muon",
+      "kind": "recommend",
+      "label": "混合架构：2D 隐藏层 Muon + 其余层 AdamW",
+      "detail": "5 步 BF16 Newton-Schulz + 解耦权重衰减 + RMS 尺度对齐，优化器显存减半、训练算效显著提升",
+      "tone": "green"
+    },
+    {
+      "id": "q3",
+      "kind": "question",
+      "label": "梯度是否稀疏/异构，或任务容忍精细手调学习率？"
+    },
+    {
+      "id": "r_sgd",
+      "kind": "recommend",
+      "label": "SGD + Nesterov 动量（β=0.9）+ Cosine 退火",
+      "detail": "视觉分类与经典凸问题中隐式平坦极小值泛化极佳，单份动量显存最轻",
+      "tone": "blue"
+    },
+    {
+      "id": "r_adamw",
+      "kind": "recommend",
+      "label": "全网 AdamW（β₁=0.9, β₂=0.95/0.999）",
+      "detail": "鲁棒性最高、超参迁移成本最低，适合中小规模 Transformer 与快速迭代实验",
+      "tone": "amber"
+    },
+    {
+      "id": "anti1",
+      "kind": "antipattern",
+      "label": "反模式：在 Adam 中用 L2 替代解耦衰减，或把 Muon 强套词表层",
+      "detail": "前者令大梯度参数正则缩水数十倍；后者破坏 Embedding 的稀疏行独立几何导致损失恶化",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "q1", "to": "r_1d", "label": "否（1D / 词表 / 头）", "tone": "teal"},
+    {"from": "q1", "to": "q2", "label": "是（2D 隐藏矩阵）", "tone": "blue"},
+    {"from": "q2", "to": "r_muon", "label": "是（大模算力优先）", "tone": "green"},
+    {"from": "q2", "to": "q3", "label": "否（常规规模）", "tone": "amber"},
+    {"from": "q3", "to": "r_sgd", "label": "密集平滑、可精调", "tone": "blue"},
+    {"from": "q3", "to": "r_adamw", "label": "稀疏异构、求稳健", "tone": "amber"},
+    {"from": "r_muon", "to": "anti1", "label": "避坑警示", "tone": "red"}
+  ],
+  "note": "学习率调度原则：前期线性 Warmup 抑制大曲率/二阶矩冷启动震荡，中后期 Cosine 或 WSD 衰减压缩稳态噪声球。"
+}

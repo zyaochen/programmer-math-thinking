@@ -1,0 +1,27 @@
+{
+  "type": "decision_tree",
+  "title": "深度强化学习选型三问：先定动作空间，再控采样方差",
+  "subtitle": "围绕动作连续性、环境采样成本与策略偏移风险，选择稳定可收敛的数学范式",
+  "badge": "MATH-19",
+  "width": 1140,
+  "nodes": [
+    {"id": "q1", "kind": "question", "label": "动作空间是否小规模离散，且最优策略允许确定性？"},
+    {"id": "o_dqn", "kind": "recommend", "label": "值逼近路线（DQN / Double DQN）", "detail": "经验回放复用数据 + 目标网络冻结回归标签，数据利用率最高", "tone": "blue"},
+    {"id": "q2", "kind": "question", "label": "需要随机探索/高维离散（如词表），还是低维连续控制？"},
+    {"id": "o_dpg", "kind": "recommend", "label": "确定性策略梯度（DPG / DDPG / TD3）", "detail": "沿 Critic 动作梯度 ∇_a q 链式更新，支持经验回放与连续动作", "tone": "teal"},
+    {"id": "q3", "kind": "question", "label": "在线交互是否廉价，能否接受 On-policy 新鲜采样？"},
+    {"id": "o_a2c", "kind": "recommend", "label": "优势 Actor-Critic（A2C / GAE）", "detail": "用 Critic 状态值做基线、TD 误差估优势，稳定且无分布失配", "tone": "green"},
+    {"id": "o_off", "kind": "recommend", "label": "带截断的 Off-policy AC / PPO（接 MATH-20）", "detail": "用单步重要性比率 ρ_t 复用旧批数据，并以截断或 KL 守住 ESS", "tone": "amber"},
+    {"id": "warn", "kind": "antipattern", "label": "反模式：无保护的 Off-policy 半梯度 TD 或无基线长轨 MC", "detail": "前者触发致命三要素权重爆炸，后者被奖励偏置与方差淹没", "tone": "red"}
+  ],
+  "edges": [
+    {"from": "q1", "to": "o_dqn", "label": "是（小离散）", "tone": "blue"},
+    {"from": "q1", "to": "q2", "label": "否（连续/大离散）", "tone": "purple"},
+    {"from": "q2", "to": "o_dpg", "label": "连续物理控制", "tone": "teal"},
+    {"from": "q2", "to": "q3", "label": "随机/大词表策略", "tone": "green"},
+    {"from": "q3", "to": "o_a2c", "label": "采样廉价", "tone": "green"},
+    {"from": "q3", "to": "o_off", "label": "需复用旧轨迹", "tone": "amber"},
+    {"from": "o_off", "to": "warn", "label": "红线警示", "tone": "red"}
+  ],
+  "note": "来源：结合 MathFoundationRL Ch.8–10 与工程收敛边界整理"
+}

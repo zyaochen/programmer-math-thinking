@@ -1,0 +1,74 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-16",
+  "title": "按平稳性、上下文维度与反馈延迟逐层筛选在线决策算法",
+  "subtitle": "推荐路由、模型切流与在线实验的工程决策树",
+  "nodes": [
+    {
+      "id": "n0",
+      "kind": "question",
+      "label": "奖励分布是否可能突变或被对手操纵？",
+      "detail": "热点翻转 / 竞品对抗 / 非平稳漂移",
+      "tone": "ink"
+    },
+    {
+      "id": "n1",
+      "kind": "recommend",
+      "label": "EXP3 或滑窗/折扣乘法权重",
+      "detail": "守住 O(√(TK ln K)) 极小极大界，避免历史均值锁死",
+      "tone": "purple"
+    },
+    {
+      "id": "n2",
+      "kind": "question",
+      "label": "不同用户或请求是否有可观测特征 x_t？",
+      "detail": "画像 / 物品向量 / Prompt 分类特征",
+      "tone": "blue"
+    },
+    {
+      "id": "n3",
+      "kind": "recommend",
+      "label": "LinUCB 或线性 Thompson 采样",
+      "detail": "脊回归置信椭球实现个性化冷启动路由",
+      "tone": "amber"
+    },
+    {
+      "id": "n4",
+      "kind": "question",
+      "label": "转化回调是否延迟或批量回流？",
+      "detail": "点击→下单滞后 / 异步日志聚合",
+      "tone": "blue"
+    },
+    {
+      "id": "n5",
+      "kind": "recommend",
+      "label": "Beta-Bernoulli Thompson 采样",
+      "detail": "后验随机抽样抗批处理延迟，有限时间后悔最低",
+      "tone": "green"
+    },
+    {
+      "id": "n6",
+      "kind": "recommend",
+      "label": "KL-UCB 或 UCB1",
+      "detail": "确定性索引易审计、跨种子方差极低",
+      "tone": "teal"
+    },
+    {
+      "id": "n7",
+      "kind": "antipattern",
+      "label": "反模式：非平稳流硬上静态 UCB1",
+      "detail": "大样本旧均值压扁半径，翻转后彻底锁死在劣臂",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "n0", "to": "n1", "label": "是（非平稳/对抗）", "tone": "purple"},
+    {"from": "n0", "to": "n2", "label": "否（近似平稳）", "tone": "blue"},
+    {"from": "n1", "to": "n7", "label": "避坑", "tone": "red"},
+    {"from": "n2", "to": "n3", "label": "是（有上下文）", "tone": "amber"},
+    {"from": "n2", "to": "n4", "label": "否（无上下文）", "tone": "blue"},
+    {"from": "n4", "to": "n5", "label": "是（延迟/批反馈）", "tone": "green"},
+    {"from": "n4", "to": "n6", "label": "否（实时反馈）", "tone": "teal"}
+  ],
+  "note": "若动作还会改变下一刻环境状态（如多轮对话、库存消耗、长期留存），须跳出单步老虎机进入 MATH-17 完整 MDP。"
+}

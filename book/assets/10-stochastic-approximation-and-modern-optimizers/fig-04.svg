@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="674" viewBox="0 0 960 674" role="img" aria-label="五步 Newton-Schulz 把两百倍奇异值跨度压进近正交带" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="158.0" width="838.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="960" height="674" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="654" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="81.8" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.6 24.2 Q 75.9 23.2, 110.4 24.6 Q 116.2 23.5, 116.0 30.3 Q 115.8 35.2, 116.2 41.6 Q 116.2 48.2, 109.4 47.9 Q 74.3 47.1, 39.7 47.9 Q 34.1 47.5, 33.8 41.9 Q 33.9 36.3, 34.5 29.7 Q 34.4 24.1, 39.8 24.5" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 40.1 24.7 Q 74.7 24.6, 109.6 23.7 Q 116.2 23.7, 116.6 29.8 Q 115.5 35.8, 115.8 41.3 Q 116.5 47.6, 109.6 47.5 Q 75.0 47.9, 40.3 48.6 Q 33.4 47.5, 33.9 41.8 Q 34.9 36.6, 34.4 29.9 Q 33.3 23.5, 39.8 24.6" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="74.9" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-10</text>
+<path d="M 125.8 37.5 Q 447.7 36.1, 765.6 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="129.8" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">五步 Newton-Schulz 把两百倍奇异值跨度压进近正交带</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">3×3 病态动量矩阵（初值 σ=[0.995, 0.100, 0.005]）在 Muon 调优系数 vs 基线系数下的演化</text>
+<path d="M 78.0 99.4 C 85.3 98.9, 92.7 99.6, 99.7 99.0" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">Muon σ₁（最大奇异值 0.995 → 1.157）</text>
+<path d="M 372.6 98.6 C 379.9 98.7, 387.4 99.1, 394.5 98.9" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="400.6" y="103.0" font-size="12" fill="#2B2D42">Muon σ₂（中间奇异值 0.100 → 0.709）</text>
+<path d="M 78.1 120.8 C 85.3 120.8, 92.7 121.2, 100.0 121.4" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="106.0" y="125.0" font-size="12" fill="#2B2D42">Muon σ₃（极小奇异值 0.005 → 0.702，放大 140×）</text>
+<path d="M 456.1 120.7 C 463.2 121.5, 470.7 121.1, 478.2 121.3" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="484.0" y="125.0" font-size="12" fill="#2B2D42">基线 (2,-1.5,0.5) σ₃（5 步仅爬至 0.158）</text>
+<rect x="78.0" y="158.0" width="838.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="158.0" x2="78.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="287.5" y1="158.0" x2="287.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="287.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.25</text>
+<line x1="497.0" y1="158.0" x2="497.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="497.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">2.5</text>
+<line x1="706.5" y1="158.0" x2="706.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="706.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">3.75</text>
+<line x1="916.0" y1="158.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="916.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">5</text>
+<line x1="78.0" y1="508.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="512.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="78.0" y1="420.5" x2="916.0" y2="420.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="424.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0.35</text>
+<line x1="78.0" y1="333.0" x2="916.0" y2="333.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="337.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0.71</text>
+<line x1="78.0" y1="245.5" x2="916.0" y2="245.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="249.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.06</text>
+<line x1="78.0" y1="158.0" x2="916.0" y2="158.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="162.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">1.42</text>
+<path d="M 78.4 508.0 C 357.8 507.8, 646.2 507.0, 925.7 507.6" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.2 507.6 C 357.8 506.7, 646.2 508.7, 925.7 508.0" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 926.3 508.0 C 923.0 509.3, 920.0 510.6, 917.2 511.9" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 926.0 507.7 C 923.0 506.8, 919.9 505.0, 916.9 504.1" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 78.0 508.1 C 78.0 389.2, 77.0 266.8, 77.8 147.8" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.2 508.5 C 78.9 389.2, 78.0 266.8, 78.3 148.1" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 77.8 147.6 C 79.4 151.1, 80.9 154.1, 82.1 157.2" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.2 147.7 C 76.4 151.0, 75.3 154.1, 73.7 157.4" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="497.0" y="546.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">Newton-Schulz 迭代步数 k</text>
+<text x="84.0" y="144.0" font-size="12.5" font-weight="600" fill="#2B2D42">矩阵奇异值 σ_i(X_k)</text>
+<path d="M 78.4 335.2 C 354.5 334.2, 639.5 335.3, 916.1 335.4" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="729.1" y="329.5" font-size="11.5" font-weight="600" fill="#78350F">Muon 目标近正交带下界 0.7</text>
+<path d="M 78.3 187.6 C 354.5 186.4, 639.5 187.2, 915.9 187.9" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="731.9" y="181.6" font-size="11.5" font-weight="600" fill="#78350F">Muon 目标近正交带上界 1.3</text>
+<g clip-path="url(#mc1)">
+<path d="M 78.2 262.3 Q 245.8 333.8, 329.4 284.0 Q 413.0 234.2, 496.7 283.0 Q 580.4 331.9, 664.3 283.9 Q 748.3 235.9, 831.8 229.4 L 915.4 222.8" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 77.4 261.9 Q 246.0 333.8, 330.0 284.4 Q 414.0 235.0, 497.5 283.2 Q 581.0 331.3, 664.6 283.3 Q 748.2 235.2, 832.5 229.0 L 916.8 222.8" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="262.8" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="245.6" cy="334.3" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="413.2" cy="234.6" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="580.8" cy="331.7" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="748.4" cy="236.0" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="916.0" cy="222.9" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<path d="M 78.2 483.8 Q 245.6 424.4, 329.2 344.4 Q 412.8 264.5, 496.7 298.8 Q 580.6 333.1, 664.5 285.1 Q 748.4 237.1, 832.0 285.5 L 915.6 333.9" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 77.9 483.7 Q 245.3 424.3, 329.5 343.8 Q 413.7 263.4, 497.3 298.4 Q 580.9 333.5, 665.0 285.9 Q 749.0 238.4, 832.9 286.0 L 916.8 333.6" fill="none" stroke="#0F766E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="483.5" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<circle cx="245.6" cy="424.7" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<circle cx="413.2" cy="264.3" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<circle cx="580.8" cy="333.1" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<circle cx="748.4" cy="237.7" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<circle cx="916.0" cy="333.3" r="3.8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+<path d="M 77.4 507.2 Q 245.1 504.3, 329.1 499.0 Q 413.1 493.7, 496.8 475.8 Q 580.5 458.0, 664.2 401.6 Q 747.9 345.3, 832.2 340.1 L 916.4 335.0" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 78.0 507.2 Q 246.0 503.3, 329.5 498.2 Q 413.1 493.2, 496.7 475.3 Q 580.3 457.4, 664.8 401.4 Q 749.3 345.4, 833.1 339.9 L 916.9 334.4" fill="none" stroke="#15803D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="78.0" cy="506.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="245.6" cy="503.8" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="413.2" cy="493.5" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="580.8" cy="458.1" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="748.4" cy="345.9" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="916.0" cy="335.0" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<path d="M 78.4 507.2 Q 245.4 505.6, 329.5 504.2 Q 413.6 502.9, 497.0 500.6 Q 580.3 498.3, 664.4 493.6 Q 748.4 488.8, 832.3 478.7 L 916.1 468.6" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+<circle cx="78.0" cy="506.8" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="245.6" cy="505.5" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="413.2" cy="503.1" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="580.8" cy="498.2" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="748.4" cy="488.4" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="916.0" cy="469.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+</g>
+<circle cx="916.0" cy="335.0" r="4.5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<path d="M 798.1 302.0 C 834.7 312.8, 872.6 322.8, 909.2 333.6" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 909.3 333.6 C 906.8 333.5, 904.2 334.0, 901.5 334.2" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 909.5 333.6 C 907.4 331.8, 905.4 330.0, 903.6 328.7" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="679.9" y="287.0" width="182.3" height="24.0" rx="6.0" fill="#DCFCE7" fill-opacity="0.9"/><path d="M 685.4 286.7 Q 771.7 286.4, 856.2 287.3 Q 862.3 287.1, 862.7 293.2 Q 861.2 299.9, 862.0 305.1 Q 862.3 311.1, 855.7 310.5 Q 771.2 311.3, 685.5 310.8 Q 680.2 310.5, 680.5 304.9 Q 679.9 298.5, 680.2 293.3 Q 679.5 287.1, 685.8 287.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 685.7 286.2 Q 770.8 288.2, 855.6 286.5 Q 862.5 286.7, 861.4 293.6 Q 862.3 299.3, 862.0 305.7 Q 862.6 310.4, 856.7 310.5 Q 770.4 312.0, 686.4 310.8 Q 679.1 310.5, 680.0 304.8 Q 680.2 299.8, 679.4 293.3 Q 680.6 286.2, 685.5 287.5" fill="none" stroke="#15803D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="771.0" y="303.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14532D">第 5 步条件数 200 → 1.65</text>
+<circle cx="916.0" cy="469.0" r="4.5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<path d="M 808.6 441.6 C 841.7 450.0, 875.8 458.3, 909.0 467.8" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 909.1 467.3 C 906.8 468.0, 904.2 468.4, 901.6 469.2" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 909.0 467.6 C 907.3 465.9, 905.4 464.2, 903.4 462.6" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="694.0" y="427.0" width="174.0" height="24.0" rx="6.0" fill="#FEE2E2" fill-opacity="0.9"/><path d="M 700.3 426.7 Q 781.6 426.6, 862.6 427.1 Q 868.0 427.3, 867.5 433.2 Q 868.8 438.8, 867.7 444.9 Q 867.9 451.5, 861.9 451.3 Q 780.3 451.9, 700.5 451.4 Q 693.5 451.6, 693.9 444.8 Q 693.3 438.6, 694.3 433.4 Q 693.5 427.4, 699.5 426.6" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 699.7 427.7 Q 781.5 426.8, 862.7 426.4 Q 868.7 426.9, 867.4 432.6 Q 867.3 437.6, 868.7 444.4 Q 867.6 451.6, 861.3 450.5 Q 779.9 449.9, 699.6 451.5 Q 693.6 450.6, 693.8 445.2 Q 694.2 439.1, 694.5 432.5 Q 693.6 427.6, 699.4 427.6" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="781.0" y="443.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">原点斜率仅 2，抬升过慢</text>
+<g transform="rotate(0.6 480.0 589.2)"><rect x="37.0" y="563.0" width="892.0" height="58.5" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="560.0" width="892.0" height="58.5" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 39.3 560.1 Q 481.0 560.1, 921.6 560.0 Q 926.3 560.4, 926.3 564.5 Q 925.9 588.6, 926.2 613.9 Q 925.4 618.0, 921.1 618.8 Q 480.3 619.3, 38.8 618.1 Q 34.0 619.0, 34.0 614.1 Q 34.3 588.6, 33.7 565.1 Q 34.2 560.2, 39.5 559.9" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 39.0 559.8 Q 480.4 559.4, 920.9 559.6 Q 925.8 560.1, 925.2 565.6 Q 925.8 589.4, 925.8 614.0 Q 926.7 618.7, 921.7 618.7 Q 479.9 618.8, 39.1 617.9 Q 34.6 618.6, 33.6 613.5 Q 33.3 589.1, 34.7 564.8 Q 33.6 560.6, 38.9 559.5" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="448.0" y="554.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="581.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">为何牺牲 1.0 精确极限</text><text x="48.0" y="600.0" font-size="12.5" fill="#78350F">系数 (3.4445, -4.7750, 2.0315) 在原点取高斜率 3.4445，用 [0.7, 1.3] 轻微抖动换取 5 步内救活极小奇异方向。</text></g>
+<text x="930.0" y="646.5" text-anchor="end" font-size="11" fill="#5C6378">来源：Keller Jordan (2024) 与本文纯 Python 3×3 验算脚本</text>
+</svg>

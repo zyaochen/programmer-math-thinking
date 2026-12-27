@@ -1,0 +1,69 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-07",
+  "title": "按输入输出维度与阶数选型，避开有限差分与显式海森",
+  "subtitle": "根据函数维度 f: R^N -> R^M、导数阶数与显存预算，选择 JVP、VJP、HVP 与检查点组合",
+  "width": 1140,
+  "nodes": [
+    {
+      "id": "q1",
+      "kind": "question",
+      "label": "求解目标是一阶导数/梯度，还是二阶海森作用 Hv？"
+    },
+    {
+      "id": "q2",
+      "kind": "question",
+      "label": "一阶 f: R^N -> R^M 中，输入维数 N 与输出维数 M 谁更大？"
+    },
+    {
+      "id": "fwd",
+      "kind": "recommend",
+      "label": "前向模式 AD（JVP / 对偶数）",
+      "detail": "当 M >> N（如灵敏度分析、物理前向仿真），O(N) 次遍历且无需缓存前向激活",
+      "tone": "blue"
+    },
+    {
+      "id": "q3",
+      "kind": "question",
+      "label": "反向模式训练时，激活显存是否成为瓶颈（深网/长序列）？"
+    },
+    {
+      "id": "rev",
+      "kind": "recommend",
+      "label": "标准反向模式 AD（VJP / Backprop）",
+      "detail": "N >> M（如标量损失 M=1），单次反向 <= 5× 前向拿全量梯度",
+      "tone": "green"
+    },
+    {
+      "id": "ckpt",
+      "kind": "recommend",
+      "label": "反向 AD + Gradient Checkpointing",
+      "detail": "按 √L 分段重算，显存从 O(L) 降至 O(√L)，训练步耗时仅增约 30%",
+      "tone": "teal"
+    },
+    {
+      "id": "hvp",
+      "kind": "recommend",
+      "label": "Pearlmutter 前向套反向（FoR HVP）",
+      "detail": "在梯度轨迹上套 JVP，O(N) 算力与显存精确计算 Hv，支撑牛顿-共轭梯度",
+      "tone": "purple"
+    },
+    {
+      "id": "anti",
+      "kind": "antipattern",
+      "label": "反模式：高维用有限差分或显式构造 N×N 海森",
+      "detail": "有限差分耗时 O(N) 且卡在 1e-8；显式海森占 O(N²) 显存，百万参数即耗尽硬件",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {"from": "q1", "to": "q2", "label": "一阶导数", "tone": "blue"},
+    {"from": "q1", "to": "hvp", "label": "二阶 Hv", "tone": "purple"},
+    {"from": "q2", "to": "fwd", "label": "M >> N", "tone": "blue"},
+    {"from": "q2", "to": "q3", "label": "N >> M", "tone": "green"},
+    {"from": "q3", "to": "rev", "label": "显存充裕", "tone": "green"},
+    {"from": "q3", "to": "ckpt", "label": "显存受限", "tone": "teal"},
+    {"from": "hvp", "to": "anti", "label": "高维误用", "tone": "red"}
+  ],
+  "note": "工程法则：一阶看 N 与 M 比例（宽进窄出必用 VJP，窄进宽出必用 JVP），二阶永远优先算 Hv 而非实体化 H，有限差分只保留给自定义算子的单元测试。"
+}

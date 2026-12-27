@@ -1,0 +1,67 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-02",
+  "mode": "heatmap",
+  "width": 980,
+  "title": "四个布尔标志藏十二个非法态，改用和类型彻底归零",
+  "subtitle": "连接生命周期：Bool⁴ 积类型 16 态真值网格（左）与四分支和类型 4 态对照（右）",
+  "grids": [
+    {
+      "subtitle": "4-Bool 积类型：2⁴ = 16 态（仅 4 合法，12 非法 = 75%）",
+      "tone": "red",
+      "row_labels": ["idle=0,conn=0", "idle=0,conn=1", "idle=1,conn=0", "idle=1,conn=1"],
+      "col_labels": ["0,0", "0,1", "1,0", "1,1"],
+      "values": [
+        [0, 1, 1, 2],
+        [1, 2, 2, 3],
+        [1, 2, 2, 3],
+        [2, 3, 3, 4]
+      ],
+      "marks": [
+        ["×", "✓", "✓", "×"],
+        ["✓", "×", "×", "×"],
+        ["✓", "×", "×", "×"],
+        ["×", "×", "×", "×"]
+      ],
+      "cell_tones": [
+        ["red", "green", "green", "red"],
+        ["green", "red", "red", "red"],
+        ["green", "red", "red", "red"],
+        ["red", "red", "red", "red"]
+      ]
+    },
+    {
+      "subtitle": "和类型枚举：1+1+1+1 = 4 态（0 非法态）",
+      "tone": "green",
+      "row_labels": ["Idle", "Connecting", "Connected", "Closed"],
+      "col_labels": ["Idle", "Conn", "Up", "End"],
+      "values": [
+        [1, null, null, null],
+        [null, 1, null, null],
+        [null, null, 1, null],
+        [null, null, null, 1]
+      ],
+      "marks": [
+        ["✓", "", "", ""],
+        ["", "✓", "", ""],
+        ["", "", "✓", ""],
+        ["", "", "", "✓"]
+      ],
+      "cell_tones": [
+        ["green", null, null, null],
+        [null, "green", null, null],
+        [null, null, "green", null],
+        [null, null, null, "green"]
+      ]
+    }
+  ],
+  "note": {
+    "title": "类型基数算术的复利",
+    "lines": [
+      "左图列标为 (up, closed)，单元格数字为 True 标志个数：仅汉明权重=1 的 4 格合法，其余 12 格（75%）皆为非法组合。",
+      "若再挂载荷 Option<T>(|T|=10) 与 Option<E>(|E|=5)，朴素积类型膨至 2³×11×6 = 528 态，精确和类型仅 1+1+10+5 = 17 态（压掉 511 个非法态，31.06×）。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Minsky (2011) 与本文 calc/02.py 验算脚本"
+}

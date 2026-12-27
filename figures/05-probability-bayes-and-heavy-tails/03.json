@@ -1,0 +1,76 @@
+{
+  "type": "math_dist",
+  "badge": "MATH-05",
+  "title": "同均值下帕累托尾部幂律衰减，极端值概率远超高斯",
+  "subtitle": "均值同为 3.0 的高斯 N(3, 1) 与帕累托 Pareto(x_m=1, α=1.5) 密度对比及右尾面积",
+  "x_range": [0, 10],
+  "y_range": [0, 0.65],
+  "x_ticks": [0, 2, 4, 6, 8, 10],
+  "y_ticks": [0, 0.15, 0.3, 0.45, 0.6],
+  "x_label": "观测值 x（如单次请求耗时或任务体量）",
+  "y_label": "概率密度 p(x)",
+  "distributions": [
+    {
+      "label": "轻尾高斯 N(μ=3.0, σ=1.0)（方差 = 1）",
+      "kind": "normal",
+      "mu": 3.0,
+      "sigma": 1.0,
+      "tone": "blue"
+    },
+    {
+      "label": "重尾帕累托(x_m=1, α=1.5)（均值 = 3.0，方差 = ∞）",
+      "kind": "pareto",
+      "xm": 1.0,
+      "alpha": 1.5,
+      "tone": "red"
+    }
+  ],
+  "shaded_regions": [
+    {
+      "dist_index": 1,
+      "x1": 6.0,
+      "x2": 10.0,
+      "tone": "red"
+    }
+  ],
+  "vlines": [
+    {
+      "x": 3.0,
+      "label": "共同均值 μ = 3.0",
+      "tone": "ink",
+      "y_offset": 0
+    },
+    {
+      "x": 6.0,
+      "label": "x = 6（3σ 线）",
+      "tone": "amber",
+      "y_offset": 0
+    }
+  ],
+  "annotations": [
+    {
+      "x": 3.0,
+      "y": 0.399,
+      "dx": 85,
+      "dy": -48,
+      "text": "高斯围绕均值对称集中",
+      "tone": "blue"
+    },
+    {
+      "x": 7.6,
+      "y": 0.015,
+      "dx": -10,
+      "dy": -78,
+      "text": "P(X>6): 帕累托 6.80% vs 高斯 0.14%",
+      "tone": "red"
+    }
+  ],
+  "note": {
+    "title": "重尾的欺骗性",
+    "lines": [
+      "超过均值 3σ 之后高斯密度几乎归零，而帕累托仍保留 6.80% 概率质量（超过高斯 50 倍）。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Newman (2005) 与本文 calc/05.py 解析验算"
+}

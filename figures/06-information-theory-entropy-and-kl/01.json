@@ -1,0 +1,54 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-06",
+  "title": "从无损压缩码长到语言模型损失，信息论贯穿同一条主线",
+  "subtitle": "Shannon (1948) 定下比特下界，七十年后演进为现代大模型训练与评测的统一标尺",
+  "cols": 2,
+  "steps": [
+    {
+      "era": "1948 · 信源编码极限",
+      "title": "香农熵 H(P) 与 Kraft 约束",
+      "problem": "信道带宽有限，无损压缩最短能压到多少比特缺乏统一理论下界",
+      "breakthrough": "以 -log2 p(x) 刻画自信息，证明任意前缀码平均码长必满足 L >= H(P)",
+      "new_pain": "单符号编码要求整数码长，高偏斜信源下必然产生整比特浪费",
+      "tone": "blue"
+    },
+    {
+      "era": "1952–2013 · 逼近熵极限",
+      "title": "Huffman 到算术编码与 ANS",
+      "problem": "P=(0.95, 0.05) 时 H(P)=0.2864 bit，单符号 Huffman 却需 1.0000 bit",
+      "breakthrough": "算术编码与 ANS 用区间或单整数状态编码，分摊每符号冗余趋近于 0",
+      "new_pain": "编解码器已贴近下界，压缩率瓶颈转为概率模型 Q 与真实 P 的偏差",
+      "tone": "teal"
+    },
+    {
+      "era": "1951–1991 · 分布偏差度量",
+      "title": "交叉熵、KL 散度与 JS 散度",
+      "problem": "用错误分布 Q 编码真实分布 P 时，多付出的额外比特数如何量化",
+      "breakthrough": "H(P,Q) = H(P) + D_KL(P||Q) >= H(P)，最大似然估计等价最小化 Forward KL",
+      "new_pain": "KL 不对称分出覆盖与锁定两极，且高维无重叠支撑下 KL 爆炸、JS 零梯度",
+      "tone": "amber"
+    },
+    {
+      "era": "2017–2026 · 现代 AI 标尺",
+      "title": "Wasserstein-1 与跨词表 BPB",
+      "problem": "生成模型流形支撑分离令 JS 饱和，不同词表粒度让 token 级 PPL 失真",
+      "breakthrough": "W1 提供连续线性梯度；BPB 折算每 UTF-8 字节比特数恢复跨模型公平比较",
+      "new_pain": "最优传输求解代价高，工程上需按任务边界在 KL、W1 与扩散间取舍",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "全章核心恒等式",
+      "text": "交叉熵损失 = 真实数据不可压缩的香农熵 H(P) + 模型偏差代价 D_KL(P||Q)。",
+      "tone": "purple"
+    },
+    {
+      "title": "压缩与预测同构",
+      "text": "压缩与预测数学同构：越准的概率模型，就是越短的无损压缩器。",
+      "tone": "blue"
+    }
+  ],
+  "note": "信息论各阶段在训练目标（MLE / VI / WGAN / RLHF）与评测指标（PPL / BPB）上形成完整闭环。"
+}

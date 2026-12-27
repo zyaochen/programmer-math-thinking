@@ -1,0 +1,50 @@
+{
+  "type": "evolution_chain",
+  "title": "KV Cache 从多头复制走向低秩潜向量，单卡撑起长上下文",
+  "subtitle": "32 层 d = 4096、BF16、128K 上下文实测：每一代破局都针对上一代的显存带宽与表达瓶颈",
+  "badge": "MATH-11",
+  "width": 1120,
+  "cols": 4,
+  "steps": [
+    {
+      "era": "第 1 代 · 2017",
+      "title": "MHA 独立多头",
+      "problem": "单头注意力只能在单一子空间匹配特征",
+      "breakthrough": "32 个头各自独立拥有 K/V，表达力拉满",
+      "new_pain": "每 token 需 512 KiB，128K 占 64.0 GiB 显存",
+      "tone": "slate"
+    },
+    {
+      "era": "第 2 代 · 2019",
+      "title": "MQA 全头共享",
+      "problem": "自回归解码每步读全量 KV，严重受限 HBM 带宽",
+      "breakthrough": "所有查询头共享 1 组 K/V，128K 压至 2.0 GiB（32×）",
+      "new_pain": "单组 KV 秩容量过窄，长程任务出现精度回落",
+      "tone": "amber"
+    },
+    {
+      "era": "第 3 代 · 2023",
+      "title": "GQA-8 分组共享",
+      "problem": "MHA 太重而 MQA 掉点，且重训全量模型代价高",
+      "breakthrough": "每 4 个 Q 头共享 1 组 KV，128K 占 16.0 GiB（4×），5% 算力即可转化",
+      "new_pain": "按头硬切分组仍保留大量跨头冗余线性相关",
+      "tone": "blue"
+    },
+    {
+      "era": "第 4 代 · 2024",
+      "title": "MLA 联合低秩",
+      "problem": "既要接近 MQA 的低显存，又要保住多头高表达力",
+      "breakthrough": "K/V 联合压进 512 维潜向量 + 64 维解耦 RoPE，128K 仅 4.5 GiB（14.22×）",
+      "new_pain": "推理需离线权重吸收，工程实现与算子融合更精细",
+      "tone": "green"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "代数本质",
+      "text": "GQA 用「块复制」降带宽，MLA 用「低秩联合瓶颈 + 矩阵结合律吸收」在更小缓存里保留多头独立升维自由度。",
+      "tone": "amber"
+    }
+  ],
+  "note": "数据口径：L = 32, d_model = 4096, n_h = 32, d_h = 128, BF16, 128K 上下文（本文 MATH-11 验算脚本实测）。"
+}

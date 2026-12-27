@@ -1,0 +1,77 @@
+{
+  "type": "state_machine",
+  "badge": "MATH-01",
+  "title": "循环不变量守卫状态机，中点溢出一步即击穿边界",
+  "subtitle": "二分查找的正常归纳闭环（实线）与 32 位整型溢出逃逸路径（红色虚线）",
+  "width": 1140,
+  "row_height": 175,
+  "states": [
+    {
+      "id": "init",
+      "label": "INIT",
+      "sub": "low=0, high=N-1",
+      "row": 0,
+      "col": 0,
+      "tone": "blue",
+      "icon": "server"
+    },
+    {
+      "id": "guard",
+      "label": "CHECK",
+      "sub": "low <= high ?",
+      "row": 0,
+      "col": 1,
+      "tone": "teal",
+      "icon": "clock"
+    },
+    {
+      "id": "mid_ok",
+      "label": "MID_SAFE",
+      "sub": "mid ∈ [low, high]",
+      "row": 0,
+      "col": 2,
+      "tone": "green",
+      "icon": "crown"
+    },
+    {
+      "id": "notfound",
+      "label": "NOT_FOUND",
+      "sub": "low = high+1（空）",
+      "row": 1,
+      "col": 0,
+      "tone": "slate"
+    },
+    {
+      "id": "crash",
+      "label": "OVERFLOW CRASH",
+      "sub": "mid = -397,483,648",
+      "row": 1,
+      "col": 1,
+      "tone": "red",
+      "icon": "crash"
+    },
+    {
+      "id": "found",
+      "label": "FOUND",
+      "sub": "a[mid] == key",
+      "row": 1,
+      "col": 2,
+      "tone": "green"
+    }
+  ],
+  "transitions": [
+    {"from": "init", "to": "guard", "label": "初始化成立 I_0", "tone": "blue", "curve": -14},
+    {"from": "guard", "to": "notfound", "label": "low > high 终止", "tone": "slate", "curve": 18},
+    {"from": "guard", "to": "mid_ok", "label": "low + (high-low)/2", "tone": "green", "curve": -26},
+    {"from": "mid_ok", "to": "guard", "label": "折半缩窗 L' ≤ ⌊L/2⌋", "tone": "teal", "curve": -44},
+    {"from": "mid_ok", "to": "found", "label": "命中 key", "tone": "green", "curve": 0},
+    {"from": "guard", "to": "crash", "label": "(low+high)/2 溢出", "tone": "red", "style": "dashed", "curve": 0}
+  ],
+  "guards_title": "二分查找循环不变量与变体守卫（Hoare 三步法）",
+  "guards": [
+    "区间不变量 I(low, high)：0 ≤ low ≤ high+1 ≤ N，且 key ∈ A[0..N-1] ⇔ key ∈ A[low..high]",
+    "良基变体（单调递减）：每轮剩余长度 L = high-low+1 满足 L' ≤ ⌊L/2⌋ < L，至多 ⌊log₂N⌋+1 步终止",
+    "有界整数前提：数学算术与机器模 2³² 算术不等价；low=1.5e9, high=2.0e9 时 (low+high) 溢出为 -794,967,296"
+  ],
+  "note": "程序正确性是带前置假设的强数学归纳：任何一条隐含假设（如整数无溢出）在运行时失真，状态机就会直接跃迁到未建模的崩溃态。"
+}

@@ -1,0 +1,56 @@
+{
+  "type": "evolution_chain",
+  "badge": "MATH-20",
+  "title": "对齐演进五步：每砍掉一个重组件，都用更紧数学替代",
+  "subtitle": "从监督模仿到 RLHF/PPO、DPO、GRPO 与 Test-Time Search 的核心机制替换",
+  "cols": 3,
+  "steps": [
+    {
+      "era": "Step 1 · 监督冷启",
+      "title": "SFT（监督微调）",
+      "problem": "预训练只拟合词元似然，不知人类偏好边界",
+      "breakthrough": "示范轨迹交叉熵最小化，给出初始参考策略 π_ref",
+      "new_pain": "只学正样本、无负例区分与探索反馈",
+      "tone": "slate"
+    },
+    {
+      "era": "Step 2 · 信任域 RL",
+      "title": "RLHF + PPO / GAE",
+      "problem": "TRPO 二阶共轭梯度难以扩展到百亿参数",
+      "breakthrough": "Bradley-Terry 奖励建模 + 一阶比率截断 + KL 惩罚",
+      "new_pain": "同时驻留 4 套大模型副本，RM 易遭 Goodhart 刷分",
+      "tone": "blue"
+    },
+    {
+      "era": "Step 3 · 闭式消去",
+      "title": "DPO（直接偏好优化）",
+      "problem": "在线采样与独立 RM/Critic 工程开销极重",
+      "breakthrough": "反解玻尔兹曼闭式最优解，差分化消配分函数 Z(x)",
+      "new_pain": "离线静态数据易过拟合，难做在线长程探索",
+      "tone": "purple"
+    },
+    {
+      "era": "Step 4 · 可验证 RLVR",
+      "title": "GRPO（组相对策略优化）",
+      "problem": "PPO Critic 体积与策略同级，数学推理稀疏回报难估值",
+      "breakthrough": "同题采样 G 条，以组内标准化相对优势替代 Critic + k3 KL",
+      "new_pain": "极难/极易题出现全错全对零方差退化",
+      "tone": "green"
+    },
+    {
+      "era": "Step 5 · 推理换智能",
+      "title": "Test-Time Scaling",
+      "problem": "单次前向解码的思考深度受限于固定参数量",
+      "breakthrough": "Best-of-N、过程奖励 PRM 与 PUCT 树搜索按需分配算力",
+      "new_pain": "Best-of-N 边际收益对数放缓，需控推理延迟与 KL",
+      "tone": "teal"
+    }
+  ],
+  "sticky_notes": [
+    {
+      "title": "全书数学汇合点",
+      "text": "KL 正则（MATH-06）+ 对偶闭式解（MATH-08）+ 基线与重要性采样（MATH-19）+ UCB/PUCT（MATH-16）在此收官合龙。",
+      "tone": "amber"
+    }
+  ]
+}
