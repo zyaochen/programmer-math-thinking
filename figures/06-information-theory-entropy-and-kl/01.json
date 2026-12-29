@@ -50,5 +50,5 @@
       "tone": "blue"
     }
   ],
-  "note": "信息论各阶段在训练目标（MLE / VI / WGAN / RLHF）与评测指标（PPL / BPB）上形成完整闭环。"
+  "note": "信息论各阶段在训练目标（MLE / VI / WGAN / RLHF）与评测指标（PPL / BPB）上形成统一体系。"
 }

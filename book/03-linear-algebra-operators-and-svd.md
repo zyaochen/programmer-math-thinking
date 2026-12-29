@@ -8,12 +8,12 @@
 > - 为什么非对称矩阵的特征向量常常既不正交甚至不够用，却总能用 SVD 把任意形状矩阵拆成「正交旋转 → 按轴缩放 → 再正交旋转」；
 > - 为什么 PageRank 几十轮稀疏乘法即可收敛、PCA 降维与 SVD 右奇异基严格等价、而 LoRA 用秩 8 双窄矩阵就能把 4096 维大模型权重更新压缩 256 倍且零推理延迟。
 >
-> 阅读路径与实证说明：第 1 章以三个工程困惑引出问题；第 2 章建立线性算子、四大基本子空间、正交投影与分解的形式化视角；第 3 章推导最小二乘、实对称谱定理、幂迭代、SVD 存在性与 Eckart-Young-Mirsky 定理，并打通 PCA 与 LoRA 的数学统一；第 4 章用纯 Python 标准库给出五组复算；第 5–6 章剖析 PageRank、Netflix Prize、LoRA 三大公开案例、遥测异常检测示意与直觉 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 阅读路径与实证说明：第 1 章以三个工程困惑引出问题；第 2 章建立线性算子、四大基本子空间、正交投影与分解的形式化视角；第 3 章推导最小二乘、实对称谱定理、幂迭代、SVD 存在性与 Eckart-Young-Mirsky 定理，并统一 PCA 与 LoRA 的数学表达；第 4 章用纯 Python 标准库给出五组复算；第 5–6 章剖析 PageRank、Netflix Prize、LoRA 三大公开案例、遥测异常检测示意与直觉 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
 - **结论 1（矩阵即算子与四大子空间）**：任意 $`m \times n`$ 矩阵把输入空间正交拆为行空间与零空间、把输出空间正交拆为列空间与左零空间，并在同为 $`r`$ 维的行空间与列空间间建立可逆双射 [[1]](https://math.mit.edu/~gs/linearalgebra/)。
-- **结论 2（正交投影即最小二乘）**：超定方程 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 无精确解时，使欧氏误差最小的充要条件是残差垂直于列空间，直接导出正规方程 $`\mathbf{A}^\top \mathbf{A}\hat{\mathbf{x}}=\mathbf{A}^\top\mathbf{b}`$ 与对称幂等投影阵 $`\mathbf{P}^2=\mathbf{P}`$ [[1]](https://math.mit.edu/~gs/linearalgebra/) [[5]](https://doi.org/10.1137/1.9781611971484)。
+- **结论 2（正交投影即最小二乘）**：超定方程 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 最小化欧氏误差的充要条件是残差垂直于列空间，直接导出正规方程 $`\mathbf{A}^\top \mathbf{A}\hat{\mathbf{x}}=\mathbf{A}^\top\mathbf{b}`$ 与对称幂等投影阵 $`\mathbf{P}^2=\mathbf{P}`$ [[1]](https://math.mit.edu/~gs/linearalgebra/) [[5]](https://doi.org/10.1137/1.9781611971484)。
 - **结论 3（谱定理与幂迭代收敛率）**：实对称矩阵必有完备标准正交特征基 [[2]](https://linear.axler.net/)；对正随机矩阵如 PageRank 的 Google 矩阵，Perron 定理锁定唯一正稳态，幂迭代误差按次大特征值模长 $`|\lambda_2|^k \le d^k`$ 几何衰减 [[11]](https://doi.org/10.1007/BF01449896) [[13]](https://doi.org/10.1515/9781400830329)。
 - **结论 4（SVD 与最佳低秩近似）**：任何实矩阵皆存在 $`\mathbf{A}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$，把单位球面拉成半轴为奇异值的超椭球 [[4]](https://doi.org/10.1137/1.9780898719574)；截断前 $`k`$ 项在所有秩不超 $`k`$ 的矩阵中同时使 Frobenius 与谱范数误差达理论下界 [[6]](https://doi.org/10.1007/BF02288367) [[7]](https://doi.org/10.1093/qmath/11.1.50)。
 - **结论 5（PCA 与 LoRA 的低秩统一）**：中心化数据矩阵的 SVD 右奇异基与奇异值平方严格给出 PCA 主成分与方差 [[9]](https://doi.org/10.1080/14786440109462720) [[10]](https://doi.org/10.1037/h0071325)；LoRA 将低秩假设施加到冻结权重增量 $`\Delta\mathbf{W}=(\alpha/r)\mathbf{B}\mathbf{A}`$ 上，实现 $`d/(2r)`$ 倍参数压缩与部署零延迟合并 [[15]](https://arxiv.org/abs/2012.13255) [[16]](https://arxiv.org/abs/2106.09685)。
@@ -69,7 +69,9 @@ $$
 - **算子复合视图**：$`\mathbf{B}\mathbf{A}`$ 表示先做算子 A 再做算子 B 的复合变换，因此满足结合律但一般不交换；
 - **外积和视图**：$`\mathbf{B}\mathbf{A} = \sum_{k=1}^r \mathbf{b}_k \mathbf{a}_k^\top`$ 是 $`r`$ 个秩-1 外积矩阵的叠加，这正是截断 SVD 与 LoRA 的共同代数形态。
 
-几何上，方阵行列式绝对值 $`|\det(\mathbf{A})|`$ 衡量体积缩放倍率，行列式为零意味着至少一个维度被压扁。同一个方阵算子更换到可逆新基 $`\mathbf{Q}`$ 后，矩阵按相似变换更新为 $`\tilde{\mathbf{A}} = \mathbf{Q}^{-1}\mathbf{A}\mathbf{Q}`$。线性代数几乎所有分解都指向同一个目标：**换到贴合算子的坐标系，把耦合的稠密矩阵变成彼此独立的对角或三角形式**。当新基标准正交（$`\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}`$）时，求逆退化为转置，且严格保持长度 $`\|\mathbf{Q}\mathbf{x}\|_2 = \|\mathbf{x}\|_2`$ 与夹角不变，只做刚体旋转或镜像，在浮点运算中绝不放大舍入误差 [[3]](https://doi.org/10.56021/9781421407944) [[4]](https://doi.org/10.1137/1.9780898719574)。
+几何上，方阵行列式绝对值 $`|\det(\mathbf{A})|`$ 衡量体积缩放倍率，行列式为零意味着至少一个维度被压扁。同一个方阵算子更换到可逆新基 $`\mathbf{Q}`$ 后，矩阵按相似变换更新为 $`\tilde{\mathbf{A}} = \mathbf{Q}^{-1}\mathbf{A}\mathbf{Q}`$。
+
+线性代数几乎所有分解都指向同一个目标：**换到贴合算子的坐标系，把耦合的稠密矩阵变成彼此独立的对角或三角形式**。当新基标准正交（$`\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}`$）时，求逆退化为转置，且严格保持长度 $`\|\mathbf{Q}\mathbf{x}\|_2 = \|\mathbf{x}\|_2`$ 与夹角不变，只做刚体旋转或镜像，在浮点运算中绝不放大舍入误差 [[3]](https://doi.org/10.56021/9781421407944) [[4]](https://doi.org/10.1137/1.9780898719574)。
 
 ### 2.2 矩阵的秩与 Strang 四大基本子空间
 
@@ -90,7 +92,9 @@ $$
 
 ### 2.3 内积、正交投影矩阵与 QR 正交化
 
-欧氏内积 $`\mathbf{u}^\top \mathbf{v}`$ 诱导长度 $`\|\mathbf{u}\|_2 = \sqrt{\mathbf{u}^\top \mathbf{u}}`$；两向量正交（$`\mathbf{u}^\top \mathbf{v}=0`$）时高维勾股定理 $`\|\mathbf{u}+\mathbf{v}\|_2^2 = \|\mathbf{u}\|_2^2 + \|\mathbf{v}\|_2^2`$ 成立。把目标向量垂直投到列空间上，对应投影矩阵 $`\mathbf{P}`$ 必然同时满足两条几何定律：再投影一次结果不变（幂等律 $`\mathbf{P}^2=\mathbf{P}`$）与沿垂线落影（对称性 $`\mathbf{P}^\top=\mathbf{P}`$）。
+欧氏内积 $`\mathbf{u}^\top \mathbf{v}`$ 诱导长度 $`\|\mathbf{u}\|_2 = \sqrt{\mathbf{u}^\top \mathbf{u}}`$；两向量正交（$`\mathbf{u}^\top \mathbf{v}=0`$）时高维勾股定理 $`\|\mathbf{u}+\mathbf{v}\|_2^2 = \|\mathbf{u}\|_2^2 + \|\mathbf{v}\|_2^2`$ 成立。
+
+把目标向量垂直投到列空间上，对应投影矩阵 $`\mathbf{P}`$ 必然同时满足两条几何定律：再投影一次结果不变（幂等律 $`\mathbf{P}^2=\mathbf{P}`$）与沿垂线落影（对称性 $`\mathbf{P}^\top=\mathbf{P}`$）。
 
 若已通过 Gram-Schmidt 或 Householder 反射求出列空间的列正交基 $`\mathbf{Q}`$（即经济型 QR 分解 $`\mathbf{A}=\mathbf{Q}\mathbf{R}`$，满足 $`\mathbf{Q}^\top\mathbf{Q}=\mathbf{I}_n`$）[[3]](https://doi.org/10.56021/9781421407944)，投影公式立刻化简为免求逆的优雅形式：
 
@@ -146,7 +150,9 @@ $$
 \|\mathbf{b} - \mathbf{A}\mathbf{x}\|_2^2 = \|\mathbf{r}\|_2^2 + \|\mathbf{w}\|_2^2 \ge \|\mathbf{r}\|_2^2
 $$
 
-等号成立当且仅当 $`\mathbf{w}=\mathbf{0}`$；由列满秩知零空间平凡，故 $`\mathbf{x}=\hat{\mathbf{x}}`$ 全局唯一。进一步，对任意非零向量 $`\mathbf{z}`$ 有 $`\mathbf{z}^\top\mathbf{A}^\top\mathbf{A}\mathbf{z} = \|\mathbf{A}\mathbf{z}\|_2^2 > 0`$，说明对称阵 $`\mathbf{A}^\top\mathbf{A}`$ 严格正定可逆，投影矩阵 $`\mathbf{P} = \mathbf{A}(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top`$ 满足对称、幂等且迹等于自由度 $`\mathrm{tr}(\mathbf{P}) = \mathrm{tr}(\mathbf{I}_n) = n = \mathrm{rank}(\mathbf{A})`$。证毕。
+等号成立当且仅当 $`\mathbf{w}=\mathbf{0}`$；由列满秩知零空间平凡，故 $`\mathbf{x}=\hat{\mathbf{x}}`$ 全局唯一。
+
+进一步，对任意非零向量 $`\mathbf{z}`$ 有 $`\mathbf{z}^\top\mathbf{A}^\top\mathbf{A}\mathbf{z} = \|\mathbf{A}\mathbf{z}\|_2^2 > 0`$，说明对称阵 $`\mathbf{A}^\top\mathbf{A}`$ 严格正定可逆，投影矩阵 $`\mathbf{P} = \mathbf{A}(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top`$ 满足对称、幂等且迹等于自由度 $`\mathrm{tr}(\mathbf{P}) = \mathrm{tr}(\mathbf{I}_n) = n = \mathrm{rank}(\mathbf{A})`$。证毕。
 
 工程求解时，将经济型 QR 分解 $`\mathbf{A}=\mathbf{Q}\mathbf{R}`$ 代入正规方程可消去 $`\mathbf{R}^\top`$，直接化为上三角回代 $`\mathbf{R}\hat{\mathbf{x}} = \mathbf{Q}^\top\mathbf{b}`$，从而绕开显式计算 $`\mathbf{A}^\top\mathbf{A}`$ 引发的条件数平方陷阱 [[4]](https://doi.org/10.1137/1.9780898719574) [[5]](https://doi.org/10.1137/1.9781611971484)。
 
@@ -160,9 +166,12 @@ $$
 $$
 
 **证明**
-1. **实谱性**：设复特征对 $`\mathbf{S}\mathbf{v}=\lambda\mathbf{v}`$（$`\mathbf{v}\neq\mathbf{0}`$）。利用实对称性 $`\mathbf{S}^*=\mathbf{S}`$，有 $`\lambda\|\mathbf{v}\|_2^2 = \mathbf{v}^*\mathbf{S}\mathbf{v} = (\mathbf{v}^*\mathbf{S}\mathbf{v})^* = \bar{\lambda}\|\mathbf{v}\|_2^2`$，故 $`\lambda=\bar{\lambda}\in\mathbb{R}`$，对应实齐次方程必有实特征向量。
-2. **异谱正交性**：若 $`\lambda_i \neq \lambda_j`$，则 $`\lambda_i \mathbf{q}_i^\top\mathbf{q}_j = (\mathbf{S}\mathbf{q}_i)^\top\mathbf{q}_j = \mathbf{q}_i^\top\mathbf{S}\mathbf{q}_j = \lambda_j \mathbf{q}_i^\top\mathbf{q}_j`$，故 $`\mathbf{q}_i^\top\mathbf{q}_j = 0`$。
-3. **正交补归纳**：取单位实特征向量 $`\mathbf{q}_1`$，其正交补 $`W = \mathrm{span}(\mathbf{q}_1)^\perp`$ 满足 $`\mathbf{q}_1^\top(\mathbf{S}\mathbf{w}) = \lambda_1\mathbf{q}_1^\top\mathbf{w} = 0`$，因而是 $`(n-1)`$ 维不变子空间且限制其上仍对称。按维数归纳即得完备标准正交特征基。证毕。
+
+第一步证实谱性：设复特征对 $`\mathbf{S}\mathbf{v}=\lambda\mathbf{v}`$（$`\mathbf{v}\neq\mathbf{0}`$）。利用实对称性 $`\mathbf{S}^*=\mathbf{S}`$，有 $`\lambda\|\mathbf{v}\|_2^2 = \mathbf{v}^*\mathbf{S}\mathbf{v} = (\mathbf{v}^*\mathbf{S}\mathbf{v})^* = \bar{\lambda}\|\mathbf{v}\|_2^2`$，故 $`\lambda=\bar{\lambda}\in\mathbb{R}`$，对应实齐次方程必有实特征向量。
+
+第二步证异谱正交性：若 $`\lambda_i \neq \lambda_j`$，则 $`\lambda_i \mathbf{q}_i^\top\mathbf{q}_j = (\mathbf{S}\mathbf{q}_i)^\top\mathbf{q}_j = \mathbf{q}_i^\top\mathbf{S}\mathbf{q}_j = \lambda_j \mathbf{q}_i^\top\mathbf{q}_j`$，故 $`\mathbf{q}_i^\top\mathbf{q}_j = 0`$。
+
+第三步作正交补归纳：取单位实特征向量 $`\mathbf{q}_1`$，其正交补 $`W = \mathrm{span}(\mathbf{q}_1)^\perp`$ 满足 $`\mathbf{q}_1^\top(\mathbf{S}\mathbf{w}) = \lambda_1\mathbf{q}_1^\top\mathbf{w} = 0`$，因而是 $`(n-1)`$ 维不变子空间且限制其上仍对称。按维数归纳即得完备标准正交特征基。证毕。
 
 由此立得 Rayleigh 商变分原理：对特征值降序的实对称阵，任意非零向量写成 $`\mathbf{x}=\sum c_i\mathbf{q}_i`$，则
 
@@ -199,7 +208,9 @@ $$
 任意秩为 $`r`$ 的实矩阵 $`\mathbf{A} \in \mathbb{R}^{m \times n}`$ 均可分解为 $`\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$，其中 $`\mathbf{U}, \mathbf{V}`$ 正交，$`\boldsymbol{\Sigma}`$ 对角线上依次排列 $`\sigma_1 \ge \cdots \ge \sigma_r > 0`$ [[3]](https://doi.org/10.56021/9781421407944)。
 
 **构造证明**
-矩阵 $`\mathbf{S} = \mathbf{A}^\top\mathbf{A}`$ 实对称且半正定（$`\mathbf{x}^\top\mathbf{S}\mathbf{x}=\|\mathbf{A}\mathbf{x}\|_2^2 \ge 0`$）。由定理 2 得标准正交特征基 $`\mathbf{v}_1, \dots, \mathbf{v}_n`$ 与非负特征值 $`\lambda_1 \ge \cdots \ge \lambda_r > 0 = \lambda_{r+1} = \cdots = \lambda_n`$。令 $`\sigma_i = \sqrt{\lambda_i}`$，对 $`i \le r`$ 定义 $`\mathbf{u}_i = \mathbf{A}\mathbf{v}_i / \sigma_i`$，验证内积：
+矩阵 $`\mathbf{S} = \mathbf{A}^\top\mathbf{A}`$ 实对称且半正定（$`\mathbf{x}^\top\mathbf{S}\mathbf{x}=\|\mathbf{A}\mathbf{x}\|_2^2 \ge 0`$）。由定理 2 得标准正交特征基 $`\mathbf{v}_1, \dots, \mathbf{v}_n`$ 与非负特征值 $`\lambda_1 \ge \cdots \ge \lambda_r > 0 = \lambda_{r+1} = \cdots = \lambda_n`$。
+
+令 $`\sigma_i = \sqrt{\lambda_i}`$，对 $`i \le r`$ 定义 $`\mathbf{u}_i = \mathbf{A}\mathbf{v}_i / \sigma_i`$，验证内积：
 
 $$
 \mathbf{u}_i^\top \mathbf{u}_j = \frac{1}{\sigma_i\sigma_j}\mathbf{v}_i^\top(\mathbf{A}^\top\mathbf{A})\mathbf{v}_j = \frac{\lambda_j}{\sigma_i\sigma_j}\delta_{ij} = \delta_{ij}
@@ -207,7 +218,9 @@ $$
 
 将其经 Gram-Schmidt 扩充为输出空间完整正交基 $`\mathbf{U}`$；对 $`i > r`$ 有 $`\|\mathbf{A}\mathbf{v}_i\|_2^2 = \lambda_i = 0 \implies \mathbf{A}\mathbf{v}_i = \mathbf{0}`$。合并得 $`\mathbf{A}\mathbf{V}=\mathbf{U}\boldsymbol{\Sigma}`$，右乘 $`\mathbf{V}^\top`$ 证毕。
 
-SVD 同时给出三份关键副产品：一是在四大基本子空间各自装上标准正交基（前 $`r`$ 与后 $`n-r`$ 列 $`\mathbf{v}_i`$ 对应行空间与零空间，前 $`r`$ 与后 $`m-r`$ 列 $`\mathbf{u}_i`$ 对应列空间与左零空间）；二是范数恒等式 $`\|\mathbf{A}\|_2 = \sigma_1`$ 与能量守恒 $`\|\mathbf{A}\|_F^2 = \sum_{i=1}^r \sigma_i^2`$；三是 Moore-Penrose 伪逆 $`\mathbf{A}^+ = \mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^\top`$（非零奇异值取倒数），对任意超定、欠定或秩亏系统统一给出残差最小且自身范数最小的唯一解 $`\hat{\mathbf{x}} = \mathbf{A}^+\mathbf{b}`$。
+SVD 同时给出三份关键副产品：一是在四大基本子空间各自装上标准正交基（前 $`r`$ 与后 $`n-r`$ 列 $`\mathbf{v}_i`$ 对应行空间与零空间，前 $`r`$ 与后 $`m-r`$ 列 $`\mathbf{u}_i`$ 对应列空间与左零空间）；二是范数恒等式 $`\|\mathbf{A}\|_2 = \sigma_1`$ 与能量守恒 $`\|\mathbf{A}\|_F^2 = \sum_{i=1}^r \sigma_i^2`$。
+
+三是 Moore-Penrose 伪逆 $`\mathbf{A}^+ = \mathbf{V}\boldsymbol{\Sigma}^+\mathbf{U}^\top`$（非零奇异值取倒数），对任意超定、欠定或秩亏系统统一给出残差最小且自身范数最小的唯一解 $`\hat{\mathbf{x}} = \mathbf{A}^+\mathbf{b}`$。
 
 **定理 5（Eckart-Young-Mirsky 最佳低秩近似定理）**
 记 $`p=\min(m,n)`$，截断秩-$`k`$ 矩阵为 $`\mathbf{A}_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^\top`$（$`k < r`$）。则对任意满足 $`\mathrm{rank}(\mathbf{B}) \le k`$ 的矩阵，同时成立谱范数最优界 [[7]](https://doi.org/10.1093/qmath/11.1.50) 与 Frobenius 范数最优界 [[6]](https://doi.org/10.1007/BF02288367)：
@@ -217,14 +230,18 @@ $$
 $$
 
 **证明**
-1. **谱范数下界**：因 $`\mathrm{rank}(\mathbf{B}) \le k`$，零空间维度 $`\dim\mathcal{N}(\mathbf{B}) \ge n-k`$；前 $`k+1`$ 个右奇异向量张成的子空间 $`W`$ 维度为 $`k+1`$。两者维数之和超过 $`n`$，必有公共单位向量 $`\mathbf{z} = \sum_{i=1}^{k+1} c_i\mathbf{v}_i \in \mathcal{N}(\mathbf{B}) \cap W`$。由 $`\mathbf{B}\mathbf{z}=\mathbf{0}`$ 得：
+
+先证谱范数下界：因 $`\mathrm{rank}(\mathbf{B}) \le k`$，零空间维度 $`\dim\mathcal{N}(\mathbf{B}) \ge n-k`$；前 $`k+1`$ 个右奇异向量张成的子空间 $`W`$ 维度为 $`k+1`$。两者维数之和超过 $`n`$，必有公共单位向量 $`\mathbf{z} = \sum_{i=1}^{k+1} c_i\mathbf{v}_i \in \mathcal{N}(\mathbf{B}) \cap W`$。由 $`\mathbf{B}\mathbf{z}=\mathbf{0}`$ 得：
 
 $$
 \|\mathbf{A} - \mathbf{B}\|_2^2 \ge \|(\mathbf{A}-\mathbf{B})\mathbf{z}\|_2^2 = \|\mathbf{A}\mathbf{z}\|_2^2 = \sum_{i=1}^{k+1} \sigma_i^2 c_i^2 \ge \sigma_{k+1}^2
 $$
 
 而 $`\|\mathbf{A}-\mathbf{A}_k\|_2 = \sigma_{k+1}`$ 精确取等。
-2. **Frobenius 范数下界**：令 $`\mathbf{E}=\mathbf{A}-\mathbf{B}`$。对每个 $`i \in \{1,\dots,p-k\}`$，取 $`\mathcal{N}(\mathbf{B})`$、$`\mathbf{E}`$ 的后 $`n-i+1`$ 个右奇异向量子空间与 $`\mathbf{A}`$ 的前 $`i+k`$ 个右奇异向量子空间，三者余维之和为 $`k + (i-1) + (n-i-k) = n-1 < n`$，必存在公共单位向量 $`\mathbf{z}`$ 满足 Weyl 奇异值不等式 $`\sigma_{i+k}(\mathbf{A}) \le \|\mathbf{A}\mathbf{z}\|_2 = \|\mathbf{E}\mathbf{z}\|_2 \le \sigma_i(\mathbf{E})`$。两边平方并对 $`i=1,\dots,p-k`$ 求和：
+
+再证 Frobenius 范数下界：令 $`\mathbf{E}=\mathbf{A}-\mathbf{B}`$。对每个 $`i \in \{1,\dots,p-k\}`$，取 $`\mathcal{N}(\mathbf{B})`$、$`\mathbf{E}`$ 的后 $`n-i+1`$ 个右奇异向量子空间与 $`\mathbf{A}`$ 的前 $`i+k`$ 个右奇异向量子空间，三者余维之和为 $`k + (i-1) + (n-i-k) = n-1 < n`$。
+
+因此三者必存在公共单位向量 $`\mathbf{z}`$ 满足 Weyl 奇异值不等式 $`\sigma_{i+k}(\mathbf{A}) \le \|\mathbf{A}\mathbf{z}\|_2 = \|\mathbf{E}\mathbf{z}\|_2 \le \sigma_i(\mathbf{E})`$。两边平方并对 $`i=1,\dots,p-k`$ 求和：
 
 $$
 \|\mathbf{A}-\mathbf{B}\|_F^2 = \sum_{i=1}^p \sigma_i(\mathbf{E})^2 \ge \sum_{j=k+1}^p \sigma_j(\mathbf{A})^2 = \|\mathbf{A}-\mathbf{A}_k\|_F^2
@@ -303,7 +320,9 @@ u1, u2 = [x / s1 for x in av1], [x / s2 for x in av2]
 
 ### 4.3 实验三：4 节点有向图 PageRank 幂迭代收敛曲线
 
-构造 4 节点图：`0 (Home) -> 1, 2`、`1 (Docs) -> 2`、`2 (Blog) -> 0`、`3 (API) -> 0, 1, 2`（节点 3 无入链）。按 $`d=0.85`$ 建 Google 矩阵，节点 0、1、2 子块的特征多项式 $`\lambda^3 - 0.5\lambda - 0.5 = (\lambda-1)(\lambda^2+\lambda+0.5)`$ 给出非主特征值模长 $`1/\sqrt{2}`$，故理论渐近收敛率 $`|\lambda_2(\mathbf{G})| = 0.85/\sqrt{2} \approx 0.601041`$。精确稳态为 (0.373248, 0.206755, 0.382497, 0.037500)（残差 $`1.04 \times 10^{-16}`$），均匀初值幂迭代结果如下：
+构造 4 节点图：0 (Home) -> 1, 2、1 (Docs) -> 2、2 (Blog) -> 0、3 (API) -> 0, 1, 2（节点 3 无入链）。按 $`d=0.85`$ 建 Google 矩阵，节点 0、1、2 子块的特征多项式 $`\lambda^3 - 0.5\lambda - 0.5 = (\lambda-1)(\lambda^2+\lambda+0.5)`$ 给出非主特征值模长 $`1/\sqrt{2}`$，故理论渐近收敛率 $`|\lambda_2(\mathbf{G})| = 0.85/\sqrt{2} \approx 0.601041`$。
+
+精确稳态为 (0.373248, 0.206755, 0.382497, 0.037500)（残差 $`1.04 \times 10^{-16}`$），均匀初值幂迭代结果如下：
 
 | 轮数 $`k`$ | $`\ell_1`$ 误差 $`\lVert\boldsymbol{\pi}^{(k)}-\boldsymbol{\pi}^*\rVert_1`$ | 四节点权重 $`(\pi_0, \pi_1, \pi_2, \pi_3)`$ | 观察 |
 |---|---|---|---|
@@ -357,7 +376,9 @@ u1, u2 = [x / s1 for x in av1], [x / s2 for x in av2]
 
 ### 5.1 【公开案例】PageRank：把全网超链接化为超大规模主特征向量
 
-1998 年，Sergey Brin 与 Lawrence Page 在 WWW7 论文中披露 Google 原型，将网页权威度定义为全局线性不动点——即超大规模列随机矩阵主特征值 1 对应的主特征向量 [[12]](https://doi.org/10.1016/S0169-7552%2898%2900110-X)。工业界放弃直接求逆而选用「幂迭代 + $`d=0.85`$ 阻尼因子」，源于三条线性代数硬约束：其一，千万至十亿级网页链接矩阵极度稀疏，直接求逆会填成装不进内存的稠密阵，幂迭代每轮只需一次线性边数级稀疏矩阵-向量乘；其二，补齐悬挂列并叠加 15% 全局随机跳转后矩阵元素严格为正，由 Perron 定理保证稳态唯一且全正 [[11]](https://doi.org/10.1007/BF01449896) [[13]](https://doi.org/10.1515/9781400830329)；其三，$`|\lambda_2(\mathbf{G})| \le 0.85`$ 将全网收敛锁在数十轮内，同时避免 $`d`$ 逼近 1 时排名对微小链接抖动过度敏感。
+1998 年，Sergey Brin 与 Lawrence Page 在 WWW7 论文中披露 Google 原型，将网页权威度定义为全局线性不动点——即超大规模列随机矩阵主特征值 1 对应的主特征向量 [[12]](https://doi.org/10.1016/S0169-7552%2898%2900110-X)。
+
+工业界放弃直接求逆而选用「幂迭代 + $`d=0.85`$ 阻尼因子」，源于三条线性代数硬约束：其一，千万至十亿级网页链接矩阵极度稀疏，直接求逆会填成装不进内存的稠密阵，幂迭代每轮只需一次线性边数级稀疏矩阵-向量乘；其二，补齐悬挂列并叠加 15% 全局随机跳转后矩阵元素严格为正，由 Perron 定理保证稳态唯一且全正 [[11]](https://doi.org/10.1007/BF01449896) [[13]](https://doi.org/10.1515/9781400830329)；其三，$`|\lambda_2(\mathbf{G})| \le 0.85`$ 将全网收敛锁在数十轮内，同时避免 $`d`$ 逼近 1 时排名对微小链接抖动过度敏感。
 
 ### 5.2 【公开案例】Netflix Prize：从经典 SVD 到带偏置的稀疏潜因子分解
 

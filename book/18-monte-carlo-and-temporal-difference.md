@@ -13,10 +13,13 @@
 ## 导读 · 先给结论
 
 - **结论 1（动作值与探索覆盖）**：失去转移核 $`p(s'|s,a)`$ 后，仅有状态值 $`v_\pi(s)`$ 无法完成策略改进；无模型控制必须直接估计动作值 $`q_\pi(s,a)`$，并通过 $`\epsilon`$-软策略保障所有 $`(s,a)`$ 无限次访问 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](http://incompleteideas.net/book/the-book-2nd.html)。
-- **结论 2（TD 的随机逼近统一）**：TD(0) 是将贝尔曼方程改写为求根方程 $`g(v) = v - \mathbb{E}[R + \gamma v(S')] = 0`$ 后直接套用 Robbins-Monro 的结果 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[8]](https://doi.org/10.1214/aoms/1177729586)；在五状态随机行走 100 回合内，TD(0) 以极小初偏换取大幅降方差，RMSE 降至 0.0495（$`\alpha=0.10`$）与 0.0328（$`\alpha=0.05`$），大幅领先 MC 的 0.1101（$`\alpha=0.04`$） [[4]](https://doi.org/10.1007/BF00115009)。
+- **结论 2（TD 的随机逼近统一）**：TD(0) 是将贝尔曼方程改写为求根方程 $`g(v) = v - \mathbb{E}[R + \gamma v(S')] = 0`$ 后套用 Robbins-Monro 的结果 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[8]](https://doi.org/10.1214/aoms/1177729586)。
+  - 五状态随机行走 100 回合内，TD(0) 以极小初偏换取大幅降方差，RMSE 降至 0.0495（$`\alpha=0.10`$）与 0.0328（$`\alpha=0.05`$），大幅领先 MC 的 0.1101（$`\alpha=0.04`$） [[4]](https://doi.org/10.1007/BF00115009)。
 - **结论 3（$`n`$-step TD 的 U 形谱系）**：TD(0)（$`n=1`$）与 MC（$`n=\infty`$）构成 $`n`$-step TD 的两端；19 状态随机行走前 10 回合中，$`n=4`$ 以最小 RMSE 0.2624 胜过 $`n=1`$（0.3450）与 MC（0.5125） [[3]](http://incompleteideas.net/book/the-book-2nd.html)。
-- **结论 4（同策略安全 vs 异策略最优）**：Sarsa 与 Expected Sarsa 将探索风险编入值表，在 4×12 悬崖行走取得 -28.44 与 -20.98 稳态在线回报（百回合坠崖 5.42 次与 3.73 次）；Q-learning 直解贝尔曼最优方程，虽 30/30 种子学出最优最短路（-13.00），却因贴崖探索百回合坠崖 33.26 次、稳态在线回报跌至 -49.97 [[6]](https://doi.org/10.1007/BF00992698) [[12]](https://doi.org/10.1023/A:1007678930559) [[14]](https://doi.org/10.1109/ADPRL.2009.4927542)。
-- **结论 5（最大化偏差与双表解耦）**：对含噪动作值表取最大值触发 Jensen 不等式 $`\mathbb{E}[\max_a \hat{Q}] \ge \max_a \mathbb{E}[\hat{Q}]`$，10 个 $`\mathcal{N}(-0.1, 1)`$ 动作的最大值期望达 +1.4430（正偏 +1.5430），令 Q-learning 误选率冲上 96.0% 峰值；Double Q-learning 以双表解耦动作选择与估值，把 300 回合均值误选率从 36.5% 压至 11.4% 并逼近 5% 理论底线 [[15]](https://proceedings.neurips.cc/paper/2010/hash/091d584fced301b442654dd8c23b3fc9-Abstract.html)。
+- **结论 4（同策略安全 vs 异策略最优）**：Sarsa 与 Expected Sarsa 将探索风险编入值表，在 4×12 悬崖行走取得 -28.44 与 -20.98 稳态在线回报（百回合坠崖 5.42 次与 3.73 次）。
+  - Q-learning 直解贝尔曼最优方程，30/30 种子学出最优最短路（-13.00），却因贴崖探索百回合坠崖 33.26 次、稳态在线回报跌至 -49.97 [[6]](https://doi.org/10.1007/BF00992698) [[12]](https://doi.org/10.1023/A:1007678930559) [[14]](https://doi.org/10.1109/ADPRL.2009.4927542)。
+- **结论 5（最大化偏差与双表解耦）**：对含噪动作值表取最大触发 Jensen 不等式 $`\mathbb{E}[\max_a \hat{Q}] \ge \max_a \mathbb{E}[\hat{Q}]`$，10 个 $`\mathcal{N}(-0.1, 1)`$ 动作的最大值期望达 +1.4430（正偏 +1.5430），令 Q-learning 误选率冲上 96.0% 峰值。
+  - Double Q-learning 以双表解耦选动作与估值，将 300 回合均值误选率从 36.5% 压至 11.4% 并逼近 5% 理论底线 [[15]](https://proceedings.neurips.cc/paper/2010/hash/091d584fced301b442654dd8c23b3fc9-Abstract.html)。
 
 本篇位于全书「决策与对齐（Decision & Alignment）」维度，承接 [MATH-10](./10-stochastic-approximation-and-modern-optimizers.md) 的 Robbins-Monro 定理与 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 的贝尔曼方程，系统吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 5–7 章脉络 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[2]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，完成有限状态查表无模型学习的收口，并铺垫 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的函数逼近与策略梯度。
 
@@ -145,7 +148,11 @@ $$
 \Delta_{t+1}(s) = \bigl(1 - \alpha_t(s)\bigr)\Delta_t(s) + \alpha_t(s)\Bigl[\bigl((\mathcal{T}_\pi \mathbf{v}_t)(s) - v_\pi(s)\bigr) + w_t(s)\Bigr]
 $$
 
-其中 $`w_t(s) = r_{t+1} + \gamma v_t(s_{t+1}) - (\mathcal{T}_\pi \mathbf{v}_t)(s)`$。方括号内两项满足：（1）由 $`\mathbf{v}_\pi = \mathcal{T}_\pi \mathbf{v}_\pi`$ 与最大范数压缩性，$`\|\mathcal{T}_\pi \mathbf{v}_t - \mathbf{v}_\pi\|_\infty \le \gamma \|\boldsymbol{\Delta}_t\|_\infty`$；（2）关于历史信息流 $`\mathcal{F}_t`$，$`\mathbb{E}[w_t(s) \mid \mathcal{F}_t] = 0`$ 且条件方差满足 $`\mathrm{Var}(w_t(s) \mid \mathcal{F}_t) \le C(1 + \|\boldsymbol{\Delta}_t\|_\infty^2)`$。由 Jaakkola-Jordan-Singh（1994）随机动态规划定理 [[9]](https://doi.org/10.1162/neco.1994.6.6.1185)（或 Tsitsiklis 1994 [[10]](https://doi.org/10.1007/BF00993306)），$`\sum \alpha_t^2 < \infty`$ 将鞅差噪声累积压至零，$`\sum \alpha_t = \infty`$ 配合 $`\gamma < 1`$ 使误差上界持续收缩，故 $`\|\boldsymbol{\Delta}_t\|_\infty \to 0`$ 几乎必然成立。证毕。
+其中 $`w_t(s) = r_{t+1} + \gamma v_t(s_{t+1}) - (\mathcal{T}_\pi \mathbf{v}_t)(s)`$。方括号内两项满足两项条件：
+- 由 $`\mathbf{v}_\pi = \mathcal{T}_\pi \mathbf{v}_\pi`$ 与最大范数压缩性，$`\|\mathcal{T}_\pi \mathbf{v}_t - \mathbf{v}_\pi\|_\infty \le \gamma \|\boldsymbol{\Delta}_t\|_\infty`$；
+- 关于历史信息流 $`\mathcal{F}_t`$，$`\mathbb{E}[w_t(s) \mid \mathcal{F}_t] = 0`$ 且条件方差满足 $`\mathrm{Var}(w_t(s) \mid \mathcal{F}_t) \le C(1 + \|\boldsymbol{\Delta}_t\|_\infty^2)`$。
+
+由 Jaakkola-Jordan-Singh（1994）随机动态规划定理 [[9]](https://doi.org/10.1162/neco.1994.6.6.1185)（或 Tsitsiklis 1994 [[10]](https://doi.org/10.1007/BF00993306)），$`\sum \alpha_t^2 < \infty`$ 将鞅差噪声累积压至零，$`\sum \alpha_t = \infty`$ 配合 $`\gamma < 1`$ 使误差上界持续收缩，故 $`\|\boldsymbol{\Delta}_t\|_\infty \to 0`$ 几乎必然成立。证毕。
 
 若采用固定常数步长 $`\alpha \in (0,1)`$，均值 $`\mathbb{E}[\mathbf{v}_t]`$ 仍收敛至 $`\mathbf{v}_\pi`$，但样本路径会停留在真值旁半径 $`O(\sqrt{\alpha})`$ 的稳态噪声球内震荡。
 
@@ -207,7 +214,9 @@ $$
 
 **证明骨架**
 
-记最优算子 $`(\mathcal{T}^* Q)(s,a) = \mathbb{E}[R_{t+1} + \gamma \max_{a'} Q(S_{t+1}, a') \mid S_t=s, A_t=a]`$。利用 $`|\max_x f(x) - \max_x g(x)| \le \max_x |f(x)-g(x)|`$，立得 $`\|\mathcal{T}^* Q_1 - \mathcal{T}^* Q_2\|_\infty \le \gamma \|Q_1 - Q_2\|_\infty`$，故 $`\mathcal{T}^*`$ 为 $`\gamma`$-压缩映射。令 $`\Delta_t = Q_t - q^*`$，更新式分解为确定性压缩项加零均值二次方差界鞅差噪声 $`w_t`$，直接套用异步压缩随机逼近定理 [[9]](https://doi.org/10.1162/neco.1994.6.6.1185) [[10]](https://doi.org/10.1007/BF00993306) 即证 $`\|Q_t - q^*\|_\infty \to 0`$ 几乎必然成立。证毕。
+记最优算子 $`(\mathcal{T}^* Q)(s,a) = \mathbb{E}[R_{t+1} + \gamma \max_{a'} Q(S_{t+1}, a') \mid S_t=s, A_t=a]`$。利用 $`|\max_x f(x) - \max_x g(x)| \le \max_x |f(x)-g(x)|`$，立得 $`\|\mathcal{T}^* Q_1 - \mathcal{T}^* Q_2\|_\infty \le \gamma \|Q_1 - Q_2\|_\infty`$，故 $`\mathcal{T}^*`$ 为 $`\gamma`$-压缩映射。
+
+令 $`\Delta_t = Q_t - q^*`$，更新式分解为确定性压缩项加零均值二次方差界鞅差噪声 $`w_t`$，直接套用异步压缩随机逼近定理 [[9]](https://doi.org/10.1162/neco.1994.6.6.1185) [[10]](https://doi.org/10.1007/BF00993306) 即证 $`\|Q_t - q^*\|_\infty \to 0`$ 几乎必然成立。证毕。
 
 但收敛到 $`q^*`$ 只关乎关闭探索后的离线最优性，不保证训练期在线回报高。图 fig-03 的 4×12 悬崖行走直观展示了这一分野：Q-learning 学出贴崖 13 步最短路（-13），训练期在 $`\epsilon=0.1`$ 下却每百回合坠崖 33.26 次，稳态在线回报仅 -49.97；Sarsa 与 Expected Sarsa 主动绕向顶边，百回合坠崖分别降至 5.42 次与 3.73 次，稳态在线回报升至 -28.44 与 -20.98。
 
@@ -270,17 +279,17 @@ def td_control_update(algo, q, r, c, a, nr, nc, rew, done, eps, alpha, gamma, rn
 
 | 算法与步长 | ep 0 | ep 10 | ep 20 | ep 30 | ep 50 | ep 75 | ep 100 | ep 100 估计均值 $`[A, B, C, D, E]`$ |
 |---|---|---|---|---|---|---|---|---|
-| TD(0) $`\alpha=0.05`$ | 0.2357 | 0.1746 | 0.1281 | 0.0934 | 0.0527 | 0.0357 | 0.0328 | `[0.1676, 0.3414, 0.5054, 0.6667, 0.8333]` |
-| TD(0) $`\alpha=0.10`$ | 0.2357 | 0.1282 | 0.0714 | 0.0495 | 0.0491 | 0.0509 | 0.0495 | `[0.1393, 0.3211, 0.5049, 0.6857, 0.8577]` |
-| TD(0) $`\alpha=0.15`$ | 0.2357 | 0.0942 | 0.0574 | 0.0624 | 0.0674 | 0.0654 | 0.0623 | `[0.1258, 0.3106, 0.5053, 0.6974, 0.8693]` |
-| MC $`\alpha=0.02`$ | 0.2357 | 0.1978 | 0.1695 | 0.1419 | 0.1111 | 0.0908 | 0.0807 | `[0.2124, 0.3366, 0.5039, 0.6674, 0.7927]` |
-| MC $`\alpha=0.04`$ | 0.2357 | 0.1805 | 0.1491 | 0.1199 | 0.1100 | 0.1098 | 0.1101 | `[0.1717, 0.3404, 0.5090, 0.6682, 0.8317]` |
+| TD(0) $`\alpha=0.05`$ | 0.2357 | 0.1746 | 0.1281 | 0.0934 | 0.0527 | 0.0357 | 0.0328 | [0.1676, 0.3414, 0.5054, 0.6667, 0.8333] |
+| TD(0) $`\alpha=0.10`$ | 0.2357 | 0.1282 | 0.0714 | 0.0495 | 0.0491 | 0.0509 | 0.0495 | [0.1393, 0.3211, 0.5049, 0.6857, 0.8577] |
+| TD(0) $`\alpha=0.15`$ | 0.2357 | 0.0942 | 0.0574 | 0.0624 | 0.0674 | 0.0654 | 0.0623 | [0.1258, 0.3106, 0.5053, 0.6974, 0.8693] |
+| MC $`\alpha=0.02`$ | 0.2357 | 0.1978 | 0.1695 | 0.1419 | 0.1111 | 0.0908 | 0.0807 | [0.2124, 0.3366, 0.5039, 0.6674, 0.7927] |
+| MC $`\alpha=0.04`$ | 0.2357 | 0.1805 | 0.1491 | 0.1199 | 0.1100 | 0.1098 | 0.1101 | [0.1717, 0.3404, 0.5090, 0.6682, 0.8317] |
 
 MC 跨种子均值极贴近真值（印证无偏），但单次轨迹方差令平均 RMSE 卡在 0.1101；TD(0) 借助单步自举压低至 0.0495 与 0.0328。同时可见 TD(0) 在 $`\alpha=0.15`$ 下第 20 回合降到 0.0574 后反弹停在 0.0623，直接印证固定步长的 $`O(\sqrt{\alpha})`$ 稳态噪声球。
 
 ### 4.2 实证二：4×12 悬崖行走上的三算法对照（30 种子 × 500 回合）
 
-参数 $`\epsilon = 0.1, \alpha = 0.5, \gamma = 1.0`$，踩入悬崖 `(3,1)..(3,10)` 罚 -100 并弹回 `(3,0)` [[3]](http://incompleteideas.net/book/the-book-2nd.html)：
+参数 $`\epsilon = 0.1, \alpha = 0.5, \gamma = 1.0`$，踩入悬崖 (3,1)..(3,10) 罚 -100 并弹回 (3,0) [[3]](http://incompleteideas.net/book/the-book-2nd.html)：
 
 | 算法 | 稳态在线回报（ep 100–499） | 百回合坠崖次数 | 贪心达标种子 | 贪心步长 | 贪心回报 | 种子 0 路线特征 |
 |---|---|---|---|---|---|---|
@@ -336,7 +345,9 @@ $`\epsilon=0`$ 完全锁死；$`\epsilon=0.20`$ 实现 100% 纠偏并取得最�
 
 ### 5.1 【公开案例】TD-Gammon：自博弈时序差分打破专家棋谱垄断
 
-1995 年，Gerald Tesauro 在《Communications of the ACM》系统总结了双陆棋程序 TD-Gammon [[17]](https://doi.org/10.1145/203330.203343)。双陆棋状态空间约 $`10^{20}`$ 量级，胜负信号只在几十步终盘才揭晓。TD-Gammon 不导入任何人类大师棋谱或手工评估规则，仅从随机权重出发自博弈，每步用 TD($`\lambda`$)（混合多步 TD 目标的资格迹算法 [[4]](https://doi.org/10.1007/BF00115009) [[7]](https://doi.org/10.1007/BF00992701)）以相邻局面胜率差 $`\delta_t = V(s_{t+1}) - V(s_t)`$ 实时更新，经数十万至上百万局自博弈后达到人类世界冠军水平，甚至改写了部分开局定式 [[17]](https://doi.org/10.1145/203330.203343)。其成功印证了两点：骰子随机性提供了天然状态覆盖，而 TD 自举将稀疏终盘胜负拆成每步低方差局部信号。
+1995 年，Gerald Tesauro 在《Communications of the ACM》系统总结了双陆棋程序 TD-Gammon [[17]](https://doi.org/10.1145/203330.203343)。双陆棋状态空间约 $`10^{20}`$ 量级，胜负信号只在几十步终盘才揭晓。
+
+TD-Gammon 不导入人类大师棋谱或手工评估规则，仅从随机权重出发自博弈，每步用 TD($`\lambda`$)（混合多步 TD 目标的资格迹算法 [[4]](https://doi.org/10.1007/BF00115009) [[7]](https://doi.org/10.1007/BF00992701)）以相邻局面胜率差 $`\delta_t = V(s_{t+1}) - V(s_t)`$ 实时更新，经数十万至上百万局自博弈后达到人类世界冠军水平，甚至改写了部分开局定式 [[17]](https://doi.org/10.1145/203330.203343)。其成功印证了两点：骰子随机性提供了天然状态覆盖，TD 自举将稀疏终盘胜负拆成每步低方差局部信号。
 
 ### 5.2 【公开案例】从查表 Double Q-learning 到 Atari Double DQN
 
@@ -353,8 +364,8 @@ $$
 以下为按机制构造的示意算例。某边缘网关按离散「丢包档位 × 队列水位」（60 个状态）每 100 毫秒在 4 条上游链路间做路由选择，链路抖动不可解析建模，需选定查表无模型算法：
 
 1. **排除 MC**：网关转发永不终止，无自然回合终点，必须用单步在线 TD 家族；
-2. **线上学习优先 Expected Sarsa**：低延迟主链路贴近带宽上限，一旦队列溢出触发雪崩超时（如同悬崖 -100）。保留 5% 在线探索时若用 Q-learning，策略会紧贴饱和边界并反复制造 P99 尖刺；Expected Sarsa 将探索风险计入值表、留出安全余量并消除下步动作方差；
-3. **复用离线日志选 Double Q-learning**：历史抓包日志由旧规则产生（异策略），需用 Q-learning 家族；因网络延迟呈重尾噪声（见 [MATH-05](./05-probability-bayes-and-heavy-tails.md)），单表取 `max` 会把偶发极低延迟误判为常态最优，须用双表解耦。
+2. **线上学习优先 Expected Sarsa**：低延迟主链路贴近带宽上限，一旦队列溢出就会触发雪崩超时（对应悬崖行走中的 -100 重罚）。保留 5% 在线探索时若用 Q-learning，策略会紧贴饱和边界并反复制造 P99 尖刺；Expected Sarsa 将探索风险计入值表、留出安全余量并消除下步动作方差；
+3. **复用离线日志选 Double Q-learning**：历史抓包日志由旧规则产生（异策略），需用 Q-learning 家族；因网络延迟呈重尾噪声（见 [MATH-05](./05-probability-bayes-and-heavy-tails.md)），单表取最大值会把偶发极低延迟误判为常态最优，须用双表解耦。
 
 图 fig-06 将这一选型逻辑归纳为完整决策树。
 
@@ -368,11 +379,15 @@ $$
 
 **Q1：MC 严格无偏而 TD(0) 初始有偏，为何有限样本下 TD(0) 往往更准？**
 
-均方误差由偏差平方与方差共同决定。Sutton（1988）通过批量版本揭示了更深层的统计差别 [[4]](https://doi.org/10.1007/BF00115009) [[3]](http://incompleteideas.net/book/the-book-2nd.html)：反复遍历同一批有限轨迹直至收敛，批量 MC 求得的是最小化训练集回报平方误差的解，把各状态孤立拟合；批量 TD(0) 求得的则是最大似然马尔可夫模型（Certainty-Equivalence）的精确贝尔曼解，等价于先统计经验转移矩阵 $`\hat{\mathbf{P}}_\pi`$ 与奖励 $`\hat{\mathbf{r}}_\pi`$ 再解 $`\mathbf{v} = \hat{\mathbf{r}}_\pi + \gamma \hat{\mathbf{P}}_\pi \mathbf{v}`$。只要环境近似满足马尔可夫性，TD(0) 充分榨取了转移结构信息，在未见轨迹上泛化更好；若状态缺失关键历史导致严重非马尔可夫，MC 反而更稳健。
+均方误差由偏差平方与方差共同决定。Sutton（1988）通过批量版本揭示了更深层的统计差别 [[4]](https://doi.org/10.1007/BF00115009) [[3]](http://incompleteideas.net/book/the-book-2nd.html)：反复遍历同一批有限轨迹直至收敛，批量 MC 求得的是最小化训练集回报平方误差的解，把各状态孤立拟合；批量 TD(0) 求得的则是最大似然马尔可夫模型（Certainty-Equivalence）的精确贝尔曼解，等价于先统计经验转移矩阵 $`\hat{\mathbf{P}}_\pi`$ 与奖励 $`\hat{\mathbf{r}}_\pi`$ 再解 $`\mathbf{v} = \hat{\mathbf{r}}_\pi + \gamma \hat{\mathbf{P}}_\pi \mathbf{v}`$。
+
+只要环境近似满足马尔可夫性，TD(0) 充分榨取了转移结构信息，在未见轨迹上泛化更好；若状态缺失关键历史导致严重非马尔可夫，MC 反而更稳健。
 
 **Q2：Q-learning 属于异策略学习，为何无需像 [MATH-05](./05-probability-bayes-and-heavy-tails.md) 那样乘重要性采样比率 $`\pi_T / \pi_b`$？**
 
-单步最优贝尔曼方程 $`q^*(s,a) = \mathbb{E}_{R,S' \sim p(\cdot|s,a)}[R + \gamma \max_{a'} q^*(S', a')]`$ 的条件期望只对环境转移核求平均。只要把更新锚定在特定 $`(s,a)`$ 上，任意行为策略采集到的单步转移 $`(s,a,r,s')`$ 其后继分布都严格服从真实 $`p(r,s'|s,a)`$，且下步动作由 $`\max_{a'}`$ 确定性取优、与 $`\pi_b`$ 无关。但一旦扩成多步异策略（$`n \ge 2`$ 的 Off-policy $`n`$-step TD），中间步动作受 $`\pi_b`$ 支配，就必须引入连乘重要性采样比率（或 Tree Backup），这也是 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 中 Off-policy Actor-Critic 面临方差爆炸的根源。
+单步最优贝尔曼方程 $`q^*(s,a) = \mathbb{E}_{R,S' \sim p(\cdot|s,a)}[R + \gamma \max_{a'} q^*(S', a')]`$ 的条件期望只对环境转移核求平均。只要把更新锚定在特定 $`(s,a)`$ 上，任意行为策略采集到的单步转移 $`(s,a,r,s')`$ 其后继分布都严格服从真实 $`p(r,s'|s,a)`$，且下步动作由 $`\max_{a'}`$ 确定性取优、与 $`\pi_b`$ 无关。
+
+一旦扩成多步异策略（$`n \ge 2`$ 的 Off-policy $`n`$-step TD），中间步动作受 $`\pi_b`$ 支配，就必须引入连乘重要性采样比率（或 Tree Backup），这也是 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 中 Off-policy Actor-Critic 面临方差爆炸的根源。
 
 **Q3：定理 1–3 要求 RM 衰减步长 $`\sum \alpha_t = \infty, \sum \alpha_t^2 < \infty`$，为何工程代码几乎都写固定小步长？**
 
@@ -384,7 +399,7 @@ RM 衰减步长假设环境完全稳态。在 $`\alpha_t = 1/t`$ 下，后期新
 
 **Q5：出现什么工程信号时必须放弃查表，转向函数逼近？**
 
-本章全部收敛定理都依赖「每个 $`(s,a)`$ 能被充分重复访问」。一旦状态包含连续物理量、图像或高维特征，表规模 $`|\mathcal{S}||\mathcal{A}|`$ 指数膨胀，多数线上请求命中未见过的冷状态，无法在相似状态间共享泛化信息。此时必须改用参数化逼近 $`\hat{q}(s,a;\mathbf{w})`$ 或策略梯度——而这也将打破 $`\ell_\infty`$ 压缩保护伞，进入 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的致命三要素与稳定化设计。
+本章全部收敛定理都依赖「每个 $`(s,a)`$ 能被充分重复访问」。一旦状态包含连续物理量、图像或高维特征，表规模 $`|\mathcal{S}||\mathcal{A}|`$ 指数膨胀，多数线上请求命中未见过的冷状态，无法在相似状态间共享泛化信息。此时必须改用参数化逼近 $`\hat{q}(s,a;\mathbf{w})`$ 或策略梯度——而这也将打破 $`\ell_\infty`$ 压缩保障，进入 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的致命三要素与稳定化设计。
 
 ### 6.2 无模型查表强化学习工程师自检清单
 

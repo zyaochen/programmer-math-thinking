@@ -6,20 +6,25 @@
 > - 为什么 256 位椭圆曲线公钥提供的安全强度等价于 3072 位 RSA，256 位安全档下 RSA 模数甚至膨胀为 ECC 的 30 倍；
 > - 为什么 RSA 明文即便与合数模数 $`N = pq`$ 不互素，$`m^{ed} \equiv m \pmod N`$ 依然对全部 $`N`$ 个余数成立，以及 CRT 凭什么把解密提速约 4 倍；
 > - 为什么 CRC-32 能 100% 拦截单比特、双比特与不超过 32 位的突发翻转，却可被攻击者在不知密钥的情况下利用线性同态精准伪造；
-> - 为什么 $`\mathrm{GF}(2^8)`$ 换用可约多项式 `0x101` 会瞬间制造 127 个零因子令解码崩溃，而单位阵直接叠在范德蒙德阵上会在 84 种掉盘组合里留下 3 个奇异陷阱；
+> - 为什么 $`\mathrm{GF}(2^8)`$ 换用可约多项式 0x101 会瞬间制造 127 个零因子令解码崩溃，而单位阵直接叠在范德蒙德阵上会在 84 种掉盘组合里留下 3 个奇异陷阱；
 > - 为什么对象存储从三副本切换为 RS(6, 3) 能把空间开销减半至 1.5 倍同时压低条带丢失率，却把单盘修复读放大抬升 6 倍，从而催生局部修复码（LRC）。
 >
 > 阅读路径与实证说明：第 1 章以三个工程反直觉切入同余、离散对数与有限域主线；第 2–3 章形式化群、环、有限域并推导五条核心定理；第 4 章用纯 Python 标准库给出六组复算；第 5–6 章剖析三组公开案例、一个示意算例与五组高频 Q&A。所有数值均经脚本实证复算，文中公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
-- **结论 1（逆元与 CRT 提速）**：同余环 $`\mathbb{Z}/n\mathbb{Z}`$ 中元素 $`a`$ 有乘法逆元当且仅当 $`\gcd(a, n) = 1`$，由扩展欧几里得在 $`O(\log n)`$ 步内求得 [[1]](https://shoup.net/ntb/)；中国剩余定理（CRT）建立环同构 $`\mathbb{Z}/pq\mathbb{Z} \cong \mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/q\mathbb{Z}`$，配合 Garner 算法把 $`k`$ 位 RSA 私钥模幂拆成两路 $`k/2`$ 位运算，教科书比特运算量稳定提速约 4.0 倍 [[6]](https://datatracker.ietf.org/doc/html/rfc8017)。
-- **结论 2（攻击复杂度决定位宽鸿沟）**：RSA 受亚指数级数域筛（GNFS）分解攻击，密钥随安全强度超线性膨胀；素域椭圆曲线群 $`E(\mathbb{F}_p)`$ 缺乏亚指数指数演算捷径，通用攻击停在 $`O(\sqrt{n})`$ 的 BSGS 与 Pollard $`\rho`$ [[2]](https://www.cs.umd.edu/~jkatz/imc.html) [[3]](https://toc.cryptobook.us/)，因此 128 位安全需 3072 位 RSA 但仅需 256 位 ECC（12 倍），256 位安全下差距扩至 30 倍 [[9]](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)。
-- **结论 3（多项式余数的线性双刃剑）**：CRC-32 在二进制多项式环 $`\mathrm{GF}(2)[x]`$ 上计算 $`M(x)x^{32} \bmod G(x)`$，可 100% 检出所有单比特、双比特（周期内）及长度 $`\le 32`$ 的突发误码 [[12]](https://datatracker.ietf.org/doc/html/rfc3385)；但严格线性关系 $`\mathrm{CRC}(M \oplus \Delta) = \mathrm{CRC}(M) \oplus \mathrm{CRC}_{\text{raw}}(\Delta)`$ 令其零抗篡改能力，绝不可当 MAC 使用。
-- **结论 4（不可约性消灭零因子）**：商环 $`\mathrm{GF}(2)[x]/(P(x))`$ 能否构成字节级有限域 $`\mathrm{GF}(2^8)`$，取决于 8 次多项式 $`P(x)`$ 是否不可约 [[1]](https://shoup.net/ntb/) [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)；AES 多项式 `0x11B` 使全部 255 个非零字节可逆且零因子为 0，而可约多项式 `0x101` 会令 127 个非零字节沦为零因子。
-- **结论 5（满秩构造与修复读权衡）**：系统 RS($`k, m`$) 要求 $`(k+m) \times k`$ 生成阵任取 $`k`$ 行均可逆；将单位阵直接叠在范德蒙德阵上在 RS(6, 3) 中会产生 3/84 组奇异子阵 [[13]](https://web.eecs.utk.edu/~jplank/plank/papers/CS-03-504.html)，改用经初等列变换纠偏的范德蒙德阵或柯西阵 $`C_{i,j} = (x_i \oplus y_j)^{-1}`$ 均可确保 84/84 全满秩。纠删码用更低冗余（1.18×–1.50×）换来 $`k\times`$ 单盘修复读放大，催生了局部修复码 LRC [[14]](https://www.usenix.org/conference/atc12/technical-sessions/presentation/huang)。
+- **结论 1（逆元与 CRT 提速）**：同余环 $`\mathbb{Z}/n\mathbb{Z}`$ 中元素 $`a`$ 有乘法逆元当且仅当 $`\gcd(a, n) = 1`$，由扩展欧几里得在 $`O(\log n)`$ 步内求得 [[1]](https://shoup.net/ntb/)。
+  - 中国剩余定理（CRT）建立环同构 $`\mathbb{Z}/pq\mathbb{Z} \cong \mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/q\mathbb{Z}`$，配合 Garner 算法把 $`k`$ 位 RSA 私钥模幂拆成两路 $`k/2`$ 位运算，教科书比特运算量稳定提速约 4.0 倍 [[6]](https://datatracker.ietf.org/doc/html/rfc8017)。
+- **结论 2（攻击复杂度决定位宽鸿沟）**：RSA 受亚指数级数域筛（GNFS）分解攻击，密钥随安全强度超线性膨胀；素域椭圆曲线群 $`E(\mathbb{F}_p)`$ 缺乏亚指数指数演算捷径，通用攻击停在 $`O(\sqrt{n})`$ 的 BSGS 与 Pollard $`\rho`$ [[2]](https://www.cs.umd.edu/~jkatz/imc.html) [[3]](https://toc.cryptobook.us/)。
+  - 因此 128 位安全需 3072 位 RSA 但仅需 256 位 ECC（12 倍），256 位安全下差距扩至 30 倍 [[9]](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)。
+- **结论 3（多项式余数的线性利弊）**：CRC-32 在二进制多项式环 $`\mathrm{GF}(2)[x]`$ 上计算 $`M(x)x^{32} \bmod G(x)`$，可 100% 检出所有单比特、双比特（周期内）及长度 $`\le 32`$ 的突发误码 [[12]](https://datatracker.ietf.org/doc/html/rfc3385)。
+  - 但严格线性关系 $`\mathrm{CRC}(M \oplus \Delta) = \mathrm{CRC}(M) \oplus \mathrm{CRC}_{\text{raw}}(\Delta)`$ 令其零抗篡改能力，绝不可当 MAC 使用。
+- **结论 4（不可约性消灭零因子）**：商环 $`\mathrm{GF}(2)[x]/(P(x))`$ 能否构成字节级有限域 $`\mathrm{GF}(2^8)`$，取决于 8 次多项式 $`P(x)`$ 是否不可约 [[1]](https://shoup.net/ntb/) [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)。
+  - AES 多项式 0x11B 使全部 255 个非零字节可逆且零因子为 0，而可约多项式 0x101 会令 127 个非零字节沦为零因子。
+- **结论 5（满秩构造与修复读权衡）**：系统 RS($`k, m`$) 要求 $`(k+m) \times k`$ 生成阵任取 $`k`$ 行均可逆；将单位阵直接叠在范德蒙德阵上在 RS(6, 3) 中会产生 3/84 组奇异子阵 [[13]](https://web.eecs.utk.edu/~jplank/plank/papers/CS-03-504.html)，改用经初等列变换纠偏的范德蒙德阵或柯西阵 $`C_{i,j} = (x_i \oplus y_j)^{-1}`$ 均可确保 84/84 全满秩。
+  - 纠删码用更低冗余（1.18×–1.50×）换来 $`k\times`$ 单盘修复读放大，催生了局部修复码 LRC [[14]](https://www.usenix.org/conference/atc12/technical-sessions/presentation/huang)。
 
-本篇处于「日常系统与算法工程」卷后半程，承接 [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md) 的离散哈希与 [MATH-24](./24-graph-theory-scheduling-and-network-flows.md) 的图论结构，将线性代数从实数域 $`\mathbb{R}`$（[MATH-03](./03-linear-algebra-operators-and-svd.md)）迁移到素域 $`\mathbb{F}_p`$ 与扩域 $`\mathrm{GF}(2^8)`$，并用零舍入误差的有限域运算对照 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的浮点精度陷阱。篇末的冗余与修复带宽权衡，将在下一篇 [MATH-26](./26-feedback-control-timeseries-and-scheduling.md) 转向闭环反馈控制与离散资源调度。
+本篇处于「日常系统与算法工程」卷后半程，承接 [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md) 的离散哈希与 [MATH-24](./24-graph-theory-scheduling-and-network-flows.md) 的图论结构，将线性代数从实数域 $`\mathbb{R}`$（[MATH-03](./03-linear-algebra-operators-and-svd.md)）迁移到素域 $`\mathbb{F}_p`$ 与扩域 $`\mathrm{GF}(2^8)`$，并用零舍入误差的有限域运算对照 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的浮点精度陷阱。篇末的冗余与修复带宽权衡，将在下一篇 [MATH-26](./26-feedback-control-timeseries-and-scheduling.md) 转向反馈控制与离散资源调度。
 
 ![整数同余到有限域：同套代数撑起公钥、校验与纠删码](assets/25-number-theory-finite-fields-and-coding/fig-01.svg)
 
@@ -52,7 +57,9 @@
 
 集群容量突破数十 PB 后，三副本（3.0× 空间）成本过高 [[15]](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/muralidhar)。线性代数思路很直接：把 6 块数据分片乘上 $`9 \times 6`$ 矩阵得到 9 块分片（1.5× 空间），掉任意 3 块盘后解 $`6 \times 6`$ 线性方程组即可复原。
 
-真正落地会连撞两堵墙：第一，实数或浮点运算有位宽膨胀与舍入误差，无法逐字节无损还原，必须把算术关进恰好 256 个元素的有限域 $`\mathrm{GF}(2^8)`$；第二，若模多项式误选可约多项式（如 `0x101`），域退化为含零因子的交换环导致一半字节无逆元；即便选对不可约多项式，若把单位阵直接叠在普通范德蒙德阵上，RS(6, 3) 的 $`\binom{9}{6} = 84`$ 种幸存组合里仍藏着 3 组不可逆奇异子阵，平时测试风平浪静，线上真坏到那 3 块盘时数据便永久丢失 [[13]](https://web.eecs.utk.edu/~jplank/plank/papers/CS-03-504.html)。
+真正落地会连撞两堵墙：第一，实数或浮点运算有位宽膨胀与舍入误差，无法逐字节无损还原，必须把算术关进恰好 256 个元素的有限域 $`\mathrm{GF}(2^8)`$。
+
+第二，若模多项式误选可约多项式（如 0x101），域退化为含零因子的交换环导致一半字节无逆元；即便选对不可约多项式，若把单位阵直接叠在普通范德蒙德阵上，RS(6, 3) 的 $`\binom{9}{6} = 84`$ 种幸存组合里仍藏着 3 组不可逆奇异子阵，平时测试风平浪静，线上真坏到那 3 块盘时数据便永久丢失 [[13]](https://web.eecs.utk.edu/~jplank/plank/papers/CS-03-504.html)。
 
 ---
 
@@ -118,7 +125,9 @@ $$
 \Delta = -16(4a^3 + 27b^2) \not\equiv 0 \pmod p
 $$
 
-两点 $`P = (x_1, y_1)`$ 与 $`Q = (x_2, y_2)`$ 的弦切群加法把实数几何斜率搬到模 $`p`$ 逆元上：若 $`P = \mathcal{O}`$ 则和为 $`Q`$；若 $`x_1 = x_2`$ 且 $`y_1 + y_2 \equiv 0 \pmod p`$ 则和为 $`\mathcal{O}`$；其余情形取割线斜率 $`\lambda \equiv (y_2 - y_1)(x_2 - x_1)^{-1} \pmod p`$（$`P \ne Q`$）或切线斜率 $`\lambda \equiv (3x_1^2 + a)(2y_1)^{-1} \pmod p`$（$`P = Q`$），合点 $`R = (x_3, y_3)`$ 满足：
+两点 $`P = (x_1, y_1)`$ 与 $`Q = (x_2, y_2)`$ 的弦切群加法把实数几何斜率搬到模 $`p`$ 逆元上：若 $`P = \mathcal{O}`$ 则和为 $`Q`$；若 $`x_1 = x_2`$ 且 $`y_1 + y_2 \equiv 0 \pmod p`$ 则和为 $`\mathcal{O}`$。
+
+其余情形取割线斜率 $`\lambda \equiv (y_2 - y_1)(x_2 - x_1)^{-1} \pmod p`$（$`P \ne Q`$）或切线斜率 $`\lambda \equiv (3x_1^2 + a)(2y_1)^{-1} \pmod p`$（$`P = Q`$），合点 $`R = (x_3, y_3)`$ 满足：
 
 $$
 x_3 \equiv \lambda^2 - x_1 - x_2 \pmod p, \qquad y_3 \equiv \lambda(x_1 - x_3) - y_1 \pmod p
@@ -134,8 +143,8 @@ $`(E(\mathbb{F}_p), +)`$ 构成有限阿贝尔群。选大素阶基点 $`G`$ 后
   $$
   M(x)\, x^r = Q(x)\, G(x) + R(x), \qquad \deg R < r
   $$
-  将余数 $`R(x)`$ 附在尾部组成码字 $`T(x) = M(x) x^r + R(x)`$，满足 $`G(x) \mid T(x)`$。IEEE 802.3 CRC-32 取 $`G(x)`$ 为 `0x104C11DB7`（反转 `0xEDB88320`），iSCSI Castagnoli CRC-32C 取 `0x11EDC6F41`（反转 `0x82F63B78`）[[12]](https://datatracker.ietf.org/doc/html/rfc3385)。
-- **有限域 $`\mathrm{GF}(2^8)`$**：对 8 次不可约多项式 $`P(x)`$ 取商环 $`\mathrm{GF}(2)[x]/(P(x))`$，全部次数小于 8 的余式恰好一一对应 256 个字节 `0x00`–`0xFF`。AES 标准（FIPS PUB 197）采用不可约多项式 [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)：
+  将余数 $`R(x)`$ 附在尾部组成码字 $`T(x) = M(x) x^r + R(x)`$，满足 $`G(x) \mid T(x)`$。IEEE 802.3 CRC-32 取 $`G(x)`$ 为 0x104C11DB7（反转 0xEDB88320），iSCSI Castagnoli CRC-32C 取 0x11EDC6F41（反转 0x82F63B78）[[12]](https://datatracker.ietf.org/doc/html/rfc3385)。
+- **有限域 $`\mathrm{GF}(2^8)`$**：对 8 次不可约多项式 $`P(x)`$ 取商环 $`\mathrm{GF}(2)[x]/(P(x))`$，全部次数小于 8 的余式恰好一一对应 256 个字节 0x00–0xFF。AES 标准（FIPS PUB 197）采用不可约多项式 [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)：
   $$
   P_{\mathrm{AES}}(x) = x^8 + x^4 + x^3 + x + 1 \quad (\texttt{0x11B})
   $$
@@ -221,7 +230,7 @@ $$
 
 证明：若 $`P(x) = A(x)B(x)`$ 可分解为更低次非零多项式，则 $`A, B`$ 在 $`R`$ 中非零但乘积为零，成为零因子且必无逆元；反之若 $`P(x)`$ 不可约，则任一非零余式 $`A(x)`$ 与 $`P(x)`$ 互素，由多项式扩展欧几里得存在 $`U(x)A(x) + V(x)P(x) = 1`$，即 $`U(x) \bmod P(x)`$ 为其唯一逆元。证毕。
 
-还需区分不可约与本原：AES 的 `0x11B` 不可约（保证成域）[[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)，但 `0x02`（即 $`x`$）的阶仅为 51，真正阶为 255 的乘法生成元是 `0x03`（即 $`x + 1`$），工程上以 `0x03` 建对数/指数表即可把域乘法化为查表加法。
+还需区分不可约与本原：AES 的 0x11B 不可约（保证成域）[[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf)，但 0x02（即 $`x`$）的阶仅为 51，真正阶为 255 的乘法生成元是 0x03（即 $`x + 1`$），工程上以 0x03 建对数/指数表即可把域乘法化为查表加法。
 
 ### 3.5 定理 5：柯西矩阵全子阵可逆性与 Plank 范德蒙德陷阱
 
@@ -285,14 +294,14 @@ ECDH 实测：Alice 取 $`a = 29`$ 经 4 次倍点、3 次点加得 $`A = (67, 1
 
 ### 4.4 $`\mathrm{GF}(2)[x]`$ 位级 CRC-32 检错边界与线性伪造实测
 
-零查表位级算法在测试向量 `b"123456789"` 上产出 IEEE CRC-32 = `0xCBF43926`（与 `zlib.crc32` 一致）与 iSCSI CRC-32C = `0xE3069283`。在 64 字节（512 比特）载荷上的四组测试结果如下：
+零查表位级算法在测试向量 `b"123456789"` 上产出 IEEE CRC-32 = 0xCBF43926（与 `zlib.crc32` 一致）与 iSCSI CRC-32C = 0xE3069283。在 64 字节（512 比特）载荷上的四组测试结果如下：
 - **单比特与双比特穷举**：512/512 单比特翻转全检出；100 组随机差分验证仿射线性后，512 个单比特伴随式两两互异，证明全部 $`\binom{512}{2} = 130,816`$ 组双比特翻转 130,816/130,816 全检出。
-- **突发错误拐点**：MSB 多项式除法随机注入 20,000 次长度 $`L \le 32`$ 突发错，检出 20,000/20,000；注入 33 比特整除图样 $`E(x) = G(x)\cdot x^{100}`$ 后，余数仍保持 `0x348644E6` 静默漏过。
-- **零密钥伪造**：原报文 `PAY:USER=0001;AMT=0010`（CRC `0xE859EB9B`）改为 `PAY:USER=0001;AMT=9999`，差分余数 `CRC_raw(Δ) = 0xC3DC46A9`，异或得 `0xE859EB9B ^ 0xC3DC46A9 = 0x2B85AD32`，与伪造报文真实 CRC 逐位一致。
+- **突发错误拐点**：MSB 多项式除法随机注入 20,000 次长度 $`L \le 32`$ 突发错，检出 20,000/20,000；注入 33 比特整除图样 $`E(x) = G(x)\cdot x^{100}`$ 后，余数仍保持 0x348644E6 静默漏过。
+- **零密钥伪造**：原报文 `PAY:USER=0001;AMT=0010`（CRC 0xE859EB9B）改为 `PAY:USER=0001;AMT=9999`，差分余数 $`\mathrm{CRC}_{\text{raw}}(\Delta) = \text{0xC3DC46A9}`$，异或得 0xE859EB9B ⊕ 0xC3DC46A9 = 0x2B85AD32，与伪造报文真实 CRC 逐位一致。
 
 ![CRC-32 靠多项式余数拦住 32 位突发，却对线性伪造失效](assets/25-number-theory-finite-fields-and-coding/fig-04.svg)
 
-### 4.5 $`\mathrm{GF}(2^8)`$ 不可约构造（`0x11B`）vs 可约零因子崩溃（`0x101`）
+### 4.5 $`\mathrm{GF}(2^8)`$ 不可约构造（0x11B）vs 可约零因子崩溃（0x101）
 
 以下零依赖函数完整实现了字节级有限域乘法：
 
@@ -316,14 +325,16 @@ def gf_mul(a: int, b: int, poly: int = AES_POLY) -> int:
 
 | 模多项式 | 因式分解性质 | 可逆非零元 | 零因子数 | 关键验算值 |
 |---|---|---|---|---|
-| `0x11B`（$`x^8+x^4+x^3+x+1`$） | 不可约（域） | 255 / 255 | 0 | `0x57 * 0x83 = 0xC1`、`inv(0x53) = 0xCA` [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf) |
-| `0x101`（$`x^8 + 1 = (x+1)^8`$） | 可约（交换环） | 128 / 255 | 127 / 255 | `0x03 * 0xFF = 0x00`（非零相乘归零） |
+| 0x11B（$`x^8+x^4+x^3+x+1`$） | 不可约（域） | 255 / 255 | 0 | 0x57 × 0x83 = 0xC1、inv(0x53) = 0xCA [[11]](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf) |
+| 0x101（$`x^8 + 1 = (x+1)^8`$） | 可约（交换环） | 128 / 255 | 127 / 255 | 0x03 × 0xFF = 0x00（非零相乘归零） |
 
-在 `0x11B` 下，实测 `ord(0x02) = 51`、`ord(0x03) = 255`，证实 `0x03` 才是该域乘法群的本原生成元。
+在 0x11B 下，实测 ord(0x02) = 51、ord(0x03) = 255，证实 0x03 才是该域乘法群的本原生成元。
 
 ### 4.6 RS(6, 3) 柯西编码、Plank 陷阱复现与存储权衡
 
-在 $`\mathrm{GF}(2^8)`$（`0x11B`）上穷举 RS(6, 3) 全部 $`\binom{9}{6} = 84`$ 种 6 盘幸存子阵：Plank (1997) 朴素叠放 $`[\mathbf{I}_6;\, \mathbf{V}]`$ 暴露出 3/84 组奇异子阵（首个不可逆保留集合为 `(0, 1, 4, 6, 7, 8)`）；换用柯西校验阵 $`[\mathbf{I}_6;\, \mathbf{C}]`$（首条校验行十六进制系数 `[0x7b, 0xd1, 0xcb, 0x52, 0x8d, 0xf6]`）后奇异数为 0/84。对 120 字节原文（6 分片 × 20 B）编码产出 9 分片，穷举抹除全部 84 种 3 分片丢失组合，有限域高斯消元均实现 84/84（100%）字节级无损复原。
+在 $`\mathrm{GF}(2^8)`$（0x11B）上穷举 RS(6, 3) 全部 $`\binom{9}{6} = 84`$ 种 6 盘幸存子阵：Plank (1997) 朴素叠放 $`[\mathbf{I}_6;\, \mathbf{V}]`$ 暴露出 3/84 组奇异子阵（首个不可逆保留集合为 (0, 1, 4, 6, 7, 8)）；换用柯西校验阵 $`[\mathbf{I}_6;\, \mathbf{C}]`$（首条校验行十六进制系数 [0x7b, 0xd1, 0xcb, 0x52, 0x8d, 0xf6]）后奇异数为 0/84。
+
+对 120 字节原文（6 分片 × 20 B）编码产出 9 分片，穷举抹除全部 84 种 3 分片丢失组合，有限域高斯消元均实现 84/84（100%）字节级无损复原。
 
 ![RS(6,3) 柯西生成阵任意删 3 行均满秩，84 种掉盘全恢复](assets/25-number-theory-finite-fields-and-coding/fig-05.svg)
 
@@ -348,11 +359,13 @@ RS(4, 2) 与 RS(6, 3) 同为 1.500× 空间，丢失率却比三副本高近 20 
 
 ### 5.1 【公开案例】TLS 1.3 与 X25519：互联网为何移除静态 RSA 密钥交换
 
-TLS 1.3（RFC 8446, 2018）彻底移除了静态 RSA 与静态 DH 密钥传输，所有基于公钥的密钥交换均采用临时 Diffie-Hellman（DHE 或 ECDHE）确保前向保密——即便长期私钥日后泄露，历史抓包密文依然无法解密 [[10]](https://datatracker.ietf.org/doc/html/rfc8446)；标准规定必选支持 secp256r1、推荐支持基于 Montgomery 曲线的 X25519（RFC 7748，素域 $`p = 2^{255} - 19`$），后者在主流实现中已成为首选 [[8]](https://datatracker.ietf.org/doc/html/rfc7748)。其素数紧邻 2 的幂次使模约简退化为位移乘 19 累加，Montgomery 阶梯仅运算横坐标且无私钥相关分支，易于恒定时间实现以抵御时序侧信道，同时以 256 位密钥达成 128 位安全强度，握手密钥交换报文与算力双双大幅瘦身。
+TLS 1.3（RFC 8446, 2018）彻底移除了静态 RSA 与静态 DH 密钥传输，所有基于公钥的密钥交换均采用临时 Diffie-Hellman（DHE 或 ECDHE）确保前向保密——即便长期私钥日后泄露，历史抓包密文依然无法解密 [[10]](https://datatracker.ietf.org/doc/html/rfc8446)。
+
+标准规定必选支持 secp256r1、推荐支持基于 Montgomery 曲线的 X25519（RFC 7748，素域 $`p = 2^{255} - 19`$），后者在主流实现中已成为首选 [[8]](https://datatracker.ietf.org/doc/html/rfc7748)。其素数紧邻 2 的幂次使模约简退化为位移乘 19 累加，Montgomery 阶梯仅运算横坐标且无私钥相关分支，易于恒定时间实现以抵御时序侧信道，同时以 256 位密钥达成 128 位安全强度，握手密钥交换报文与算力双双瘦身。
 
 ### 5.2 【公开案例】iSCSI CRC-32C 与硬件指令加速
 
-Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI 选定 Castagnoli CRC-32C（`0x1EDC6F41`）[[12]](https://datatracker.ietf.org/doc/html/rfc3385)：数据长度不超过 5,275 比特时最小汉明距离 $`d = 6`$（拦住全部 1–5 比特错），在长达 $`2^{31} - 1`$ 比特的大块上仍保持 $`d = 4`$。随后 x86 SSE4.2 与 ARMv8 将该多项式固化进硬件 `CRC32` 指令，成为分布式存储与 KV 引擎检测静默位翻转的标准防线。
+Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI 选定 Castagnoli CRC-32C（0x1EDC6F41）[[12]](https://datatracker.ietf.org/doc/html/rfc3385)：数据长度不超过 5,275 比特时最小汉明距离 $`d = 6`$（拦住全部 1–5 比特错），在长达 $`2^{31} - 1`$ 比特的大块上仍保持 $`d = 4`$。随后 x86 SSE4.2 与 ARMv8 将该多项式固化进硬件 CRC32 指令，成为分布式存储与 KV 引擎检测静默位翻转的标准防线。
 
 ### 5.3 【公开案例】HDFS、Facebook f4、Azure LRC 与 Backblaze Vaults
 
@@ -367,7 +380,8 @@ Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI �
 以下为按机制构造的示意算例。设某 AI 基础设施团队建设 100 PB 逻辑容量的预训练语料与权重检查点对象库：
 - **控制面与传输层（X25519 + Ed25519）**：全面用 256 位 ECC 替代 3072 位 RSA，维持 128 位安全强度的同时将密钥尺寸压低 12 倍并获得前向保密。
 - **硬件噪声防线（CRC-32C 隔离 MAC）**：每个 1 MiB 数据块落盘附带硬件指令计算的 CRC-32C 检测静默位翻转；防篡改与跨租户完整性签名全部交由 HMAC-SHA256 / Ed25519，杜绝线性伪造。
-- **冷温热分层冗余（3-副本 → RS(6, 3) → LRC(12, 2, 2)）**：训练热期最新 Checkpoint 保持 3-副本（零解码延迟）；归档 24 小时后的权重与语料转码为 RS(6, 3)（1.5× 空间，每 100 PB 逻辑数据较三副本省下 150 PB 裸盘）；冷归档切换为 LRC(12, 2, 2)（1.333× 空间），将单盘重建跨机架读取压回 6×，避免后台修复流量抢占 GPU 训练网络。
+- **冷温热分层冗余（3-副本 → RS(6, 3) → LRC(12, 2, 2)）**：训练热期最新 Checkpoint 保持 3-副本（零解码延迟）；归档 24 小时后的权重与语料转码为 RS(6, 3)（1.5× 空间，每 100 PB 逻辑数据较三副本省下 150 PB 裸盘）。
+  - 冷归档切换为 LRC(12, 2, 2)（1.333× 空间），将单盘重建跨机架读取压回 6×，避免后台修复流量抢占 GPU 训练网络。
 
 ---
 
@@ -387,7 +401,7 @@ Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI �
 
 ### Q4：既然 $`\mathrm{GF}(2^8)`$ 恰好 256 个元素，为什么不能用模 256 整数环 $`\mathbb{Z}/256\mathbb{Z}`$？
 
-因为 256 是合数，所有 128 个偶数均与 256 不互素且无逆元，其中 127 个非零偶数全为零因子（如 $`16 \times 16 \equiv 0 \pmod{256}`$）。有限域基本定理指出：$`q = p^r`$（$`r > 1`$）元有限域绝不同构于 $`\mathbb{Z}/p^r\mathbb{Z}`$，只能由 $`\mathbb{F}_p[x]`$ 模 $`r`$ 次不可约多项式构造 [[1]](https://shoup.net/ntb/)。这就是 AES 与 Reed-Solomon 必须引入 `0x11B` 多项式算术的根因。
+因为 256 是合数，所有 128 个偶数均与 256 不互素且无逆元，其中 127 个非零偶数全为零因子（如 $`16 \times 16 \equiv 0 \pmod{256}`$）。有限域基本定理指出：$`q = p^r`$（$`r > 1`$）元有限域绝不同构于 $`\mathbb{Z}/p^r\mathbb{Z}`$，只能由 $`\mathbb{F}_p[x]`$ 模 $`r`$ 次不可约多项式构造 [[1]](https://shoup.net/ntb/)。这就是 AES 与 Reed-Solomon 必须引入 0x11B 多项式算术的根因。
 
 ### Q5：既然 RS($`k, m`$) 越宽越省空间，为何线上很少见 RS(100, 10)？
 
@@ -401,7 +415,7 @@ Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI �
 | 2 | RSA 填充与回验 | 是否强制 OAEP/PSS 填充，且 CRT 签名后用公开指数 $`e`$ 做回验 | 裸幂签名遭同态伪造，或故障注入泄露素因子 |
 | 3 | 椭圆曲线规范 | 是否只用标准曲线（X25519 / P-256）并校验外部公钥点合法性 | 自造曲线参数或跳过点校验遭扭曲/小子群攻击 |
 | 4 | CRC 与 MAC 分离 | CRC-32/32C 是否严格限于物理噪声检错，防篡改全走 HMAC/AEAD | 拿 CRC 校验外部载荷被线性差分零密钥伪造 |
-| 5 | 有限域多项式 | $`\mathrm{GF}(2^8)`$ 实现是否锁定不可约多项式（如 `0x11B`）并测全 255 逆元 | 模多项式可约引入零因子导致解码偶发异常 |
+| 5 | 有限域多项式 | $`\mathrm{GF}(2^8)`$ 实现是否锁定不可约多项式（如 0x11B）并测全 255 逆元 | 模多项式可约引入零因子导致解码偶发异常 |
 | 6 | RS 满秩穷举 | 系统 RS($`k, m`$) 是否采用柯西阵或纠偏范德蒙德阵并做掉盘可逆测试 | 沿用朴素 $`[\mathbf{I}_k; \mathbf{V}]`$ 埋下奇异组合隐患 |
 | 7 | 修复带宽预算 | 条带宽度 $`k`$ 是否匹配机架故障域数量与单盘修复网络余量 | 盲目拉宽 $`k`$ 使单盘故障时修复流量打满交换机 |
 | 8 | 耐久度实算 | 是否按真实重建窗失效率 $`p`$ 核算条带丢失率而非仅看 $`m`$ | 用 RS(4, 2) 替三副本却未察觉丢失率上升近 20 倍 |
@@ -411,8 +425,8 @@ Sheinwald 等人在 RFC 3385 中对比多种 32 次多项式，最终为 iSCSI �
 ## 延伸阅读
 
 - **实数线性代数底座**：[MATH-03｜工程数学底座｜线性代数：线性算子、投影、特征谱与奇异值分解](./03-linear-algebra-operators-and-svd.md) 建立了矩阵满秩与线性求解的几何直觉，本篇将其迁移至无舍入误差的有限域 $`\mathrm{GF}(2^8)`$。
-- **浮点舍入与精确有限域对照**：[MATH-14｜现代AI架构与生成｜低精度算术与数值稳定性：BF16/FP8 误差界、在线 Softmax 与量化数学](./14-floating-point-precision-and-numerical-stability.md) 剖析了浮点误差累积，可与本篇字节闭环、零误差的有限域算术对照阅读。
-- **从静态代数编码迈向动态闭环控制**：下一篇 [MATH-26｜日常系统与算法工程｜反馈控制、时间序列与资源调度：EWMA、PID 阻尼、频域直觉与装箱优化](./26-feedback-control-timeseries-and-scheduling.md) 将收束「日常系统与算法工程」全卷，讨论扩缩容、拥塞控制与容器装箱的动力学与组合优化。
+- **浮点舍入与精确有限域对照**：[MATH-14｜现代AI架构与生成｜低精度算术与数值稳定性：BF16/FP8 误差界、在线 Softmax 与量化数学](./14-floating-point-precision-and-numerical-stability.md) 剖析了浮点误差累积，可与本篇字节内自封闭、零误差的有限域算术对照阅读。
+- **从静态代数编码迈向动态反馈控制**：下一篇 [MATH-26｜日常系统与算法工程｜反馈控制、时间序列与资源调度：EWMA、PID 阻尼、频域直觉与装箱优化](./26-feedback-control-timeseries-and-scheduling.md) 将收束「日常系统与算法工程」全卷，讨论扩缩容、拥塞控制与容器装箱的动力学与组合优化。
 
 ---
 

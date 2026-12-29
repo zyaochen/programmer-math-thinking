@@ -12,13 +12,15 @@
 
 ## 导读 · 先给结论
 
-- **结论 1（后悔分解与信息论下界）**：期望伪后悔满足 $`R_T = \sum_{a=1}^{K}\Delta_a \mathbb{E}[N_T(a)]`$；Lai 与 Robbins（1985）证明任何一致优良策略都受限于 $`\liminf_{T\to\infty}\frac{R_T}{\ln T} \ge \sum_{\Delta_a>0}\frac{\Delta_a}{D_{\mathrm{KL}}(\mu_a\|\mu^*)}`$ [[2]](https://doi.org/10.1016/0196-8858%2885%2990002-8)，把最优决策速度直接与 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度锁在一起。
+- **结论 1（后悔分解与信息论下界）**：期望伪后悔满足 $`R_T = \sum_{a=1}^{K}\Delta_a \mathbb{E}[N_T(a)]`$；Lai 与 Robbins（1985）证明任何一致优良策略都受限于 $`\liminf_{T\to\infty}\frac{R_T}{\ln T} \ge \sum_{\Delta_a>0}\frac{\Delta_a}{D_{\mathrm{KL}}(\mu_a\|\mu^*)}`$ [[2]](https://doi.org/10.1016/0196-8858%2885%2990002-8)。
+  - 这一极限将最优决策速度与 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度直接相连。
 - **结论 2（固定探索的线性代价）**：固定 $`\epsilon`$-greedy 必付 $`R_T \ge \frac{\epsilon}{K}(\sum_a \Delta_a)(T-K) = \Omega(T)`$ 线性代价；而衰减过快的 $`\epsilon_t=\min(1,5/t)`$ 在 5 臂 30 种子下标准差高达 136.39，存在锁死次优臂的高方差风险。
-- **结论 3（UCB1 与 Thompson 采样互补）**：由 Hoeffding 不等式 [[3]](https://doi.org/10.1080/01621459.1963.10500830) 导出的 UCB1 保证有限时间对数界 $`O(\sum \frac{\ln T}{\Delta_a})`$ [[4]](https://doi.org/10.1023/A:1013689704352) 且方差最低；Beta-Bernoulli Thompson Sampling [[6]](https://doi.org/10.1093/biomet/25.3-4.285) 在有限时间大幅降低后悔、抗延迟批量反馈 [[7]](https://proceedings.neurips.cc/paper/2011/hash/e53a0a2978c28872a4505bdb51db06dc-Abstract.html)，并渐近达到 Lai-Robbins 下界 [[8]](https://proceedings.mlr.press/v23/agrawal12.html) [[9]](https://arxiv.org/abs/1205.4217)。
+- **结论 3（UCB1 与 Thompson 采样互补）**：由 Hoeffding 不等式 [[3]](https://doi.org/10.1080/01621459.1963.10500830) 导出的 UCB1 保证有限时间对数界 $`O(\sum \frac{\ln T}{\Delta_a})`$ [[4]](https://doi.org/10.1023/A:1013689704352) 且方差最低。
+  - Beta-Bernoulli Thompson Sampling [[6]](https://doi.org/10.1093/biomet/25.3-4.285) 在有限时间大幅降低后悔、抗延迟批量反馈 [[7]](https://proceedings.neurips.cc/paper/2011/hash/e53a0a2978c28872a4505bdb51db06dc-Abstract.html)，并渐近达到 Lai-Robbins 下界 [[8]](https://proceedings.mlr.press/v23/agrawal12.html) [[9]](https://arxiv.org/abs/1205.4217)。
 - **结论 4（上下文特征突破全局上限）**：人群异质时，全局 Bandit 只能收敛到折中大众臂；LinUCB 维护脊回归置信椭球 [[10]](https://doi.org/10.1145/1772690.1772758) [[11]](https://proceedings.neurips.cc/paper/2011/hash/e1d5be1c7f2f456670de3d53c7b54f4a-Abstract.html)，在 Yahoo! 超过 3,300 万条新闻事件上取得 12.5% 点击率提升，本文 2 维实证相对提升 42.13%。
 - **结论 5（非平稳对抗必须随机化）**：分布突变下，确定性历史均值算法易被大样本旧均值锁死；EXP3 结合 Hedge 乘法权重 [[12]](https://doi.org/10.1006/jcss.1997.1504) 与重要性加权估计，对任意有界序列守住 $`O(\sqrt{TK\ln K})`$ 极小极大界 [[5]](https://doi.org/10.1137/S0097539701398375)。
 
-本篇是卷四「决策与强化学习对齐」的开篇：它承接 [MATH-05](./05-probability-bayes-and-heavy-tails.md) 的 Beta 共轭与重要性采样、[MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度以及 [MATH-15](./15-causal-inference-and-counterfactuals.md) 的静态 A/B 因果实验，将固定分流升级为自适应在线决策，也为下一章 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 引入状态转移与贝尔曼方程做好铺垫。
+本篇是卷五「决策与强化学习对齐」的开篇：它承接 [MATH-05](./05-probability-bayes-and-heavy-tails.md) 的 Beta 共轭与重要性采样、[MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度以及 [MATH-15](./15-causal-inference-and-counterfactuals.md) 的静态 A/B 因果实验，将固定分流升级为自适应在线决策，也为下一章 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 引入状态转移与贝尔曼方程做好铺垫。
 
 ![从静态 A/B 到在线决策，每步跃迁都在放宽环境假设](assets/16-bandits-online-learning-and-regret/fig-01.svg)
 
@@ -45,12 +47,12 @@
 
 一线最常写的切流策略是固定 $`\epsilon=0.10`$-greedy：90% 流量给当前最高均值臂，10% 均匀随机探索。即便跑到百万级请求、臂 0 已领先臂 4 整整 30 个百分点，它依然会把 2% 流量持续喂给转化率 20% 的劣臂，累积损失随 $`T`$ 线性增长。
 
-若直接改成快速衰减 $`\epsilon_t = \min(1, 5/t)`$，隐患又转向另一端：一旦真正最优的臂 0 在前 10 次恰好遭遇低谷、经验均值低于次优臂 1，待 $`t > 500`$ 后单臂探索概率跌破千分之二，臂 0 几乎丧失翻盘机会。第 4 章的 30 种子实测显示，衰减 $`5/t`$ 的标准差高达 136.39（大于其均值 101.26），说明这种拍脑袋的衰减速率极不稳定。
+若直接改成快速衰减 $`\epsilon_t = \min(1, 5/t)`$，隐患又转向另一端：一旦真正最优的臂 0 在前 10 次恰好遭遇低谷、经验均值低于次优臂 1，待 $`t > 500`$ 后单臂探索概率跌破千分之二，臂 0 几乎丧失翻盘机会。第 4 章的 30 种子实测显示，衰减 $`5/t`$ 的标准差高达 136.39（大于其均值 101.26），说明这种凭经验设定的衰减速率极不稳定。
 
 ### 1.3 动机算例三：忽略上下文异质性与假设平稳的两重盲区
 
 即便换上置信上界算法（UCB1），生产环境仍有两类高频失效：
-- **人群异质性**：若一半科技读者偏爱科技专题（点击率 0.75 vs 0.15）、一半体育读者偏好相反，而大众泛娱乐对两类人群均是 0.48，上下文无关算法只看全局边际均值 `[0.45, 0.45, 0.48]`，便会收敛到全站推泛娱乐，把两类读者的 0.75 个性化上限压低到 0.48 以下。
+- **人群异质性**：若一半科技读者偏爱科技专题（点击率 0.75 vs 0.15）、一半体育读者偏好相反，而大众泛娱乐对两类人群均是 0.48，上下文无关算法只看全局边际均值 [0.45, 0.45, 0.48]，便会收敛到全站推泛娱乐，把两类读者的 0.75 个性化上限压低到 0.48 以下。
 - **分布突变与对手操纵**：当某条臂在中期被拉取了大量低分，历史大样本均值会把它的置信半径压得极扁；一旦后期热点翻转令它重新成为全场最优，死守历史全量均值的 UCB1 便会彻底拒绝回头。
 
 从静态分流到随机老虎机、再到上下文路由与对抗在线学习，每一步都在放宽环境假设，同时换取严格可证的数学后悔界（见 fig-01）。
@@ -97,12 +99,15 @@ $$
 
 ![Thompson 采样靠 Beta 后验自然收窄，无须手工调探索系数](assets/16-bandits-online-learning-and-regret/fig-04.svg)
 
-图 fig-04 展示了 5 臂实证中 seed=0 的密度演化：早期 $`t=40`$ 时臂 0 呈宽胖的 $`\mathrm{Beta}(6,5)`$（均值 0.5455，标准差 0.1437），与其余臂大面积交叠；至 $`t=600`$ 时，最优臂 0 累计拉取 276 次收窄为尖峰 $`\mathrm{Beta}(142,136)`$（均值 0.5108，标准差 0.0299），次优臂 2（$`\mathrm{Beta}(48,73)`$，均值 0.3967）逐步错开，而劣臂 4 仅拉 16 次便停在 $`\mathrm{Beta}(4,14)`$（均值 0.2222），其右尾越过 0.5108 绿峰的概率几乎归零，算法无须任何手工超参便自然止损。
+图 fig-04 展示了 5 臂实证中 seed=0 的密度演化：早期 $`t=40`$ 时臂 0 呈宽胖的 $`\mathrm{Beta}(6,5)`$（均值 0.5455，标准差 0.1437），与其余臂大面积交叠。
+
+至 $`t=600`$ 时，最优臂 0 累计拉取 276 次收窄为尖峰 $`\mathrm{Beta}(142,136)`$（均值 0.5108，标准差 0.0299），次优臂 2（$`\mathrm{Beta}(48,73)`$，均值 0.3967）逐步错开，而劣臂 4 仅拉 16 次便停在 $`\mathrm{Beta}(4,14)`$（均值 0.2222），其右尾越过 0.5108 绿峰的概率几乎归零，算法无须任何手工超参便自然止损。
 
 ### 2.4 拓展几何：脊回归置信椭球与对抗单纯形
 
 放宽「无特征」与「平稳随机」两条假设后，几何对象随之升级（六类算法横向对照见 fig-05）：
-1. **上下文脊回归椭球（LinUCB）**：每轮观测特征 $`\mathbf{x}_{t,a}\in\mathbb{R}^d`$，假设 $`\mathbb{E}[X_t\mid\mathbf{x}_{t,a}] = \mathbf{x}_{t,a}^\top\boldsymbol{\theta}_a^*`$。一维置信区间升维为以脊回归估计 $`\hat{\boldsymbol{\theta}}_a`$ 为中心、设计矩阵 $`\mathbf{A}_a=\lambda\mathbf{I}_d+\sum\mathbf{x}\mathbf{x}^\top`$ 定义的置信椭球 $`\{\boldsymbol{\theta}: (\boldsymbol{\theta}-\hat{\boldsymbol{\theta}}_a)^\top\mathbf{A}_a(\boldsymbol{\theta}-\hat{\boldsymbol{\theta}}_a)\le \alpha^2\}`$，沿历史高频特征方向极窄（利用），沿冷启动新特征方向宽阔（定向探索）。
+1. **上下文脊回归椭球（LinUCB）**：每轮观测特征 $`\mathbf{x}_{t,a}\in\mathbb{R}^d`$，假设 $`\mathbb{E}[X_t\mid\mathbf{x}_{t,a}] = \mathbf{x}_{t,a}^\top\boldsymbol{\theta}_a^*`$。
+   - 一维置信区间升维为以脊回归估计 $`\hat{\boldsymbol{\theta}}_a`$ 为中心、设计矩阵 $`\mathbf{A}_a=\lambda\mathbf{I}_d+\sum\mathbf{x}\mathbf{x}^\top`$ 定义的置信椭球 $`\{\boldsymbol{\theta}: (\boldsymbol{\theta}-\hat{\boldsymbol{\theta}}_a)^\top\mathbf{A}_a(\boldsymbol{\theta}-\hat{\boldsymbol{\theta}}_a)\le \alpha^2\}`$，沿历史高频方向极窄（利用），沿冷启动新方向宽阔（定向探索）。
 2. **对抗概率单纯形（EXP3）**：抛弃所有概率分布前提，由对手指定任意有界奖励序列 $`r_t(a)\in[0,1]`$。决策器必须在概率单纯形 $`\Delta_{K-1}`$ 上维护动态分布 $`\mathbf{p}_t`$，按乘法权重平滑演化并保留均匀探索底座，防止被对手锁定。
 
 ![六类在线学习算法在后悔界、环境假设与工程代价上的边界](assets/16-bandits-online-learning-and-regret/fig-05.svg)
@@ -122,7 +127,9 @@ $$
 
 **证明**
 
-前 $`K`$ 轮各臂拉一次，期望伪后悔为 $`\sum_a \Delta_a`$。对 $`t > K`$，不论利用分支选中的经验最优臂 $`\hat{a}_t`$ 是否真正最优，探索分支均以概率 $`\epsilon/K`$ 选到每条臂 $`a`$，故每轮条件期望后悔满足 $`\mathbb{E}[\mu^*-\mu_{A_t}\mid\mathcal{H}_{t-1}] = (1-\epsilon)\Delta_{\hat{a}_t} + \frac{\epsilon}{K}\sum_a \Delta_a \ge \frac{\epsilon}{K}\sum_a \Delta_a`$。对 $`t=K+1,\dots,T`$ 取全期望求和并加上前 $`K`$ 轮即证。证毕。
+前 $`K`$ 轮各臂拉一次，期望伪后悔为 $`\sum_a \Delta_a`$。对 $`t > K`$，不论利用分支选中的经验最优臂 $`\hat{a}_t`$ 是否真正最优，探索分支均以概率 $`\epsilon/K`$ 选到每条臂 $`a`$。
+
+因此每轮条件期望后悔满足 $`\mathbb{E}[\mu^*-\mu_{A_t}\mid\mathcal{H}_{t-1}] = (1-\epsilon)\Delta_{\hat{a}_t} + \frac{\epsilon}{K}\sum_a \Delta_a \ge \frac{\epsilon}{K}\sum_a \Delta_a`$。对 $`t=K+1,\dots,T`$ 取全期望求和并加上前 $`K`$ 轮即证。证毕。
 
 即便利用分支百发百中，固定探索本身仍按常数斜率 $`\frac{\epsilon}{K}\sum_a \Delta_a`$ 持续累加损失。在本文 5 臂实证（$`\epsilon=0.10, \sum\Delta_a=0.65`$）中，斜率下界为 0.0130/步，5,000 步仅纯随机探索就注定损失 65.00 次转化。
 
@@ -143,9 +150,10 @@ $$
 
 采用反事实替代环境论证 [[15]](https://doi.org/10.1017/9781108571401)：
 
-1. **构造替代环境 $`\boldsymbol{\nu}'`$**：固定原环境 $`\boldsymbol{\nu}`$ 中的次优臂 $`a`$（$`\mu_a<\mu^*`$），保持其余臂不变，仅把臂 $`a`$ 均值拉高至 $`\mu'_a = \mu^*+\delta`$（$`\delta>0`$ 极小），令臂 $`a`$ 成为 $`\boldsymbol{\nu}'`$ 的唯一最优臂。
-2. **相对熵链式分解**：两个世界仅臂 $`a`$ 输出分布不同，因此策略诱导出的 $`T`$ 轮轨迹分布满足 $`D_{\mathrm{KL}}(\mathbb{P}_{\boldsymbol{\nu}}\|\mathbb{P}_{\boldsymbol{\nu}'}) = \mathbb{E}_{\boldsymbol{\nu}}[N_T(a)]\cdot D_{\mathrm{KL}}(\mu_a\|\mu^*+\delta)`$。
-3. **Bretagnolle-Huber 锁死误判下界**：令 $`E=\{N_T(a)\ge T/2\}`$，则原环境 $`R_T(\boldsymbol{\nu})\ge \Delta_a\frac{T}{2}\mathbb{P}_{\boldsymbol{\nu}}(E)`$，替代环境 $`R_T(\boldsymbol{\nu}')\ge \delta\frac{T}{2}\mathbb{P}_{\boldsymbol{\nu}'}(E^c)`$。代入 Bretagnolle-Huber 不等式 $`\mathbb{P}_{\boldsymbol{\nu}}(E)+\mathbb{P}_{\boldsymbol{\nu}'}(E^c)\ge \frac{1}{2}\exp(-D_{\mathrm{KL}}(\mathbb{P}_{\boldsymbol{\nu}}\|\mathbb{P}_{\boldsymbol{\nu}'}))`$ 并取对数：
+1. **构造替代环境 $`\boldsymbol{\nu}'`$**：固定原环境 $`\boldsymbol{\nu}`$ 中的次优臂 $`a`$（$`\mu_a<\mu^*`$），保持其余臂不变，把臂 $`a`$ 均值拉高至 $`\mu'_a = \mu^*+\delta`$（$`\delta>0`$ 极小），使臂 $`a`$ 成为 $`\boldsymbol{\nu}'`$ 唯一最优臂。
+2. **相对熵链式分解**：两个世界仅臂 $`a`$ 输出分布不同，因此 $`T`$ 轮轨迹分布满足 $`D_{\mathrm{KL}}(\mathbb{P}_{\boldsymbol{\nu}}\|\mathbb{P}_{\boldsymbol{\nu}'}) = \mathbb{E}_{\boldsymbol{\nu}}[N_T(a)]\cdot D_{\mathrm{KL}}(\mu_a\|\mu^*+\delta)`$。
+3. **Bretagnolle-Huber 锁死误判下界**：令 $`E=\{N_T(a)\ge T/2\}`$，则 $`R_T(\boldsymbol{\nu})\ge \Delta_a\frac{T}{2}\mathbb{P}_{\boldsymbol{\nu}}(E)`$ 且 $`R_T(\boldsymbol{\nu}')\ge \delta\frac{T}{2}\mathbb{P}_{\boldsymbol{\nu}'}(E^c)`$。
+   - 代入 Bretagnolle-Huber 不等式 $`\mathbb{P}_{\boldsymbol{\nu}}(E)+\mathbb{P}_{\boldsymbol{\nu}'}(E^c)\ge \frac{1}{2}\exp(-D_{\mathrm{KL}}(\mathbb{P}_{\boldsymbol{\nu}}\|\mathbb{P}_{\boldsymbol{\nu}'}))`$ 并取对数：
    $$
    \mathbb{E}_{\boldsymbol{\nu}}[N_T(a)]\cdot D_{\mathrm{KL}}(\mu_a\|\mu^*+\delta) \ge \ln\!\left(\frac{T}{4\bigl(R_T(\boldsymbol{\nu})/\Delta_a + R_T(\boldsymbol{\nu}')/\delta\bigr)}\right)
    $$
@@ -186,7 +194,9 @@ $$
 
 ### 3.4 上下文线性老虎机：LinUCB 脊回归置信椭球
 
-每轮观测上下文特征 $`\mathbf{x}_{t,a}\in\mathbb{R}^d`$ 时，LinUCB [[10]](https://doi.org/10.1145/1772690.1772758) 为每条臂维护正则化设计矩阵 $`\mathbf{A}_a = \lambda\mathbf{I}_d + \sum_{\tau<t,\, A_\tau=a}\mathbf{x}_{\tau,a}\mathbf{x}_{\tau,a}^\top`$ 与奖励投影 $`\mathbf{b}_a = \sum_{\tau<t,\, A_\tau=a} X_\tau \mathbf{x}_{\tau,a}`$，脊回归参数 $`\hat{\boldsymbol{\theta}}_a=\mathbf{A}_a^{-1}\mathbf{b}_a`$。
+每轮观测上下文特征 $`\mathbf{x}_{t,a}\in\mathbb{R}^d`$ 时，LinUCB [[10]](https://doi.org/10.1145/1772690.1772758) 为每条臂维护正则化设计矩阵 $`\mathbf{A}_a = \lambda\mathbf{I}_d + \sum_{\tau<t,\, A_\tau=a}\mathbf{x}_{\tau,a}\mathbf{x}_{\tau,a}^\top`$ 与奖励投影 $`\mathbf{b}_a = \sum_{\tau<t,\, A_\tau=a} X_\tau \mathbf{x}_{\tau,a}`$。
+
+对应的脊回归参数估计为 $`\hat{\boldsymbol{\theta}}_a=\mathbf{A}_a^{-1}\mathbf{b}_a`$。
 
 在亚高斯噪声线性模型下，Abbasi-Yadkori 等人（2011）用自归一化向量鞅尾界证明参数误差以高概率一致落在椭球 $`\|\hat{\boldsymbol{\theta}}_a-\boldsymbol{\theta}_a^*\|_{\mathbf{A}_a}\le \beta_t(\delta)`$ 内 [[11]](https://proceedings.neurips.cc/paper/2011/hash/e1d5be1c7f2f456670de3d53c7b54f4a-Abstract.html)。由加权柯西-施瓦茨不等式：
 
@@ -214,7 +224,9 @@ $$
 
 取 $`\eta=\sqrt{\frac{\ln K}{(e-2)T}}`$ 立即导出全信息界 $`O(\sqrt{T\ln K})`$。
 
-回到仅见所选臂奖励的部分反馈场景，Auer 等人（2002）提出 EXP3 [[5]](https://doi.org/10.1137/S0097539701398375)：先将权重分布与均匀探索混合为 $`p_t(a)=(1-\gamma)\frac{w_t(a)}{W_t}+\frac{\gamma}{K}`$，再构造重要性加权无偏估计器（承接 [MATH-05](./05-probability-bayes-and-heavy-tails.md)）$`\hat{r}_t(a)=\frac{r_t(a)}{p_t(a)}\mathbb{I}[A_t=a]`$（满足 $`\mathbb{E}[\hat{r}_t(a)]=r_t(a)`$ 与二阶矩和 $`\le \frac{K}{1-\gamma}`$），令 $`\eta=\gamma/K`$（恰好保证 $`\eta\hat{r}_t(a)\le 1`$），在 log 空间减最大值执行指数乘法更新 $`w_{t+1}(a)=w_t(a)\exp(\eta\hat{r}_t(a))`$（与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的 Safe Softmax 同源）。
+回到仅见所选臂奖励的部分反馈场景，Auer 等人（2002）提出 EXP3 [[5]](https://doi.org/10.1137/S0097539701398375)：先将权重分布与均匀探索混合为 $`p_t(a)=(1-\gamma)\frac{w_t(a)}{W_t}+\frac{\gamma}{K}`$，再构造重要性加权无偏估计器（承接 [MATH-05](./05-probability-bayes-and-heavy-tails.md)）$`\hat{r}_t(a)=\frac{r_t(a)}{p_t(a)}\mathbb{I}[A_t=a]`$（满足 $`\mathbb{E}[\hat{r}_t(a)]=r_t(a)`$ 与二阶矩和 $`\le \frac{K}{1-\gamma}`$）。
+
+令 $`\eta=\gamma/K`$（恰好保证 $`\eta\hat{r}_t(a)\le 1`$），在 log 空间减最大值执行指数乘法更新 $`w_{t+1}(a)=w_t(a)\exp(\eta\hat{r}_t(a))`$（与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的 Safe Softmax 同源）。
 
 **定理 4（EXP3 极小极大对抗后悔界，Auer et al. 2002）**
 取 $`\gamma=\min\!\bigl(1, \sqrt{\frac{K\ln K}{(e-1)T}}\bigr)`$、$`\eta=\gamma/K`$，则对任意有界对抗奖励序列有 [[5]](https://doi.org/10.1137/S0097539701398375) [[14]](https://doi.org/10.1561/2200000024)：
@@ -252,10 +264,10 @@ $$
 
 | 策略 | $`T=5000`$ 后悔（均值 ± 标准差） | $`T=5000`$ 最优臂占比 | $`T=5000`$ 五臂平均拉取次数 | $`T=20000`$ 后悔 | $`T=20000`$ 最优臂占比 |
 |---|---|---|---|---|---|
-| 固定 $`\epsilon=0.10`$-greedy | 111.26 ± 69.51 | 75.06% | `[3752.9, 905.7, 125.7, 112.8, 102.8]` | 313.24 | 86.99% |
-| 衰减 $`\epsilon_t=5/t`$ | 101.26 ± 136.39 | 65.27% | `[3263.4, 1503.3, 215.0, 9.1, 9.3]` | 192.28 | 81.68% |
-| UCB1 | 187.43 ± 21.12 | 61.03% | `[3051.6, 1060.4, 548.0, 223.9, 116.1]` | 363.71 | 78.62% |
-| Thompson Sampling | 56.46 ± 28.49 | 86.10% | `[4304.8, 463.9, 155.8, 49.7, 25.8]` | 75.15 | 95.43% |
+| 固定 $`\epsilon=0.10`$-greedy | 111.26 ± 69.51 | 75.06% | [3752.9, 905.7, 125.7, 112.8, 102.8] | 313.24 | 86.99% |
+| 衰减 $`\epsilon_t=5/t`$ | 101.26 ± 136.39 | 65.27% | [3263.4, 1503.3, 215.0, 9.1, 9.3] | 192.28 | 81.68% |
+| UCB1 | 187.43 ± 21.12 | 61.03% | [3051.6, 1060.4, 548.0, 223.9, 116.1] | 363.71 | 78.62% |
+| Thompson Sampling | 56.46 ± 28.49 | 86.10% | [4304.8, 463.9, 155.8, 49.7, 25.8] | 75.15 | 95.43% |
 
 四条核心规律一目了然：
 1. **Thompson Sampling 有限时间领跑**：$`T=5000`$ 时后悔仅 56.46，视界翻四倍至 $`T=20000`$ 时也只多涨 18.69（达 75.15，最优臂占比 95.43%），与理论对数增量 $`C_{\mathrm{LR}}\ln 4 = 26.25`$ 高度吻合。
@@ -275,7 +287,9 @@ $`N\le 10`$ 时半径甚至超过 1，再次印证了 Hoeffding 界在极小样�
 
 ### 4.3 实证三：4 臂盲对手三段式翻转——UCB1 死锁 vs EXP3 极小极大恢复
 
-构造 4 臂盲对手三段翻转环境（$`T=4000`$，20 种子平均）：阶段一（$`1\le t\le 250`$）均值 `[0.15, 0.10, 0.10, 0.90]`，阶段二（$`251\le t\le 1200`$）切至 `[0.42, 0.10, 0.10, 0.00]`，阶段三（$`1201\le t\le 4000`$）翻转为 `[0.75, 0.10, 0.10, 1.00]`。全周期 4 条静态单臂期望总收益为 `[2536.5, 400.0, 400.0, 3025.0]`（最佳固定臂为臂 3，3025.0；动态先知 3424.0）。使用标准理论参数的 EXP3（$`\gamma=0.0284, \eta=0.0071`$，理论极小极大界 390.45）对测 UCB1：
+构造 4 臂盲对手三段翻转环境（$`T=4000`$，20 种子平均）：阶段一（$`1\le t\le 250`$）均值 [0.15, 0.10, 0.10, 0.90]，阶段二（$`251\le t\le 1200`$）切至 [0.42, 0.10, 0.10, 0.00]，阶段三（$`1201\le t\le 4000`$）翻转为 [0.75, 0.10, 0.10, 1.00]。
+
+全周期 4 条静态单臂期望总收益为 [2536.5, 400.0, 400.0, 3025.0]（最佳固定臂为臂 3，3025.0；动态先知 3424.0）。使用标准理论参数的 EXP3（$`\gamma=0.0284, \eta=0.0071`$，理论极小极大界 390.45）对测 UCB1：
 
 | 算法 | 静态对抗后悔 $`R_T^{\mathrm{adv}}`$ | EXP3 理论极小极大上界 | 动态先知后悔 | 阶段三（后 2800 步）最优臂 3 占比 |
 |---|---|---|---|---|
@@ -286,7 +300,7 @@ $`N\le 10`$ 时半径甚至超过 1，再次印证了 Hoeffding 界在极小样�
 
 ### 4.4 实证四：2 维上下文 LinUCB vs 上下文无关 UCB1
 
-两类用户上下文 $`\mathbf{x}_t\in\mathbb{R}^2`$ 等概率围绕 `[0.90, 0.10]` 与 `[0.10, 0.90]` 加 $`\mathrm{Uniform}(-0.08, 0.08)`$ 扰动，3 条臂真参数分别为 $`[0.75, 0.15]^\top`$、$`[0.15, 0.75]^\top`$ 与 $`[0.48, 0.48]^\top`$。标准库用 2×2 闭式求逆实现 LinUCB（$`\lambda=1.0, \alpha=0.8`$）：
+两类用户上下文 $`\mathbf{x}_t\in\mathbb{R}^2`$ 等概率围绕 [0.90, 0.10] 与 [0.10, 0.90] 加 $`\mathrm{Uniform}(-0.08, 0.08)`$ 扰动，3 条臂真参数分别为 $`[0.75, 0.15]^\top`$、$`[0.15, 0.75]^\top`$ 与 $`[0.48, 0.48]^\top`$。标准库用 2×2 闭式求逆实现 LinUCB（$`\lambda=1.0, \alpha=0.8`$）：
 
 ```python
 def _inv_2x2(m: list[list[float]]) -> list[list[float]]:
@@ -320,13 +334,17 @@ Lihong Li、Wei Chu、John Langford 与 Robert E. Schapire（WWW 2010）将 Yaho
 
 ### 5.2 【公开案例】Chapelle & Li（NeurIPS 2011）Thompson Sampling 实证与延迟反馈
 
-尽管 Thompson 采样早于 UCB 近七十年提出 [[6]](https://doi.org/10.1093/biomet/25.3-4.285)，直到 Olivier Chapelle 与 Lihong Li（NeurIPS 2011）在合成数据、展示广告与新闻推荐基准上系统对测后，工业界才广泛将其设为默认基线 [[7]](https://proceedings.neurips.cc/paper/2011/hash/e53a0a2978c28872a4505bdb51db06dc-Abstract.html)。实证揭示两大核心工程优势：一是有限时间经验后悔持续优于或追平调优后的 UCB 且免精细调参；二是面对生产常见的十分钟至小时级批量日志延迟（如点击到下单转化滞后），确定性 UCB 会在延迟窗口内把全部并发请求死死砸向同一条臂，而 Thompson 采样每次独立后验抽样，天然按各臂胜率分散流量。次年 Agrawal 与 Goyal（COLT 2012）[[8]](https://proceedings.mlr.press/v23/agrawal12.html) 及 Kaufmann、Korda 与 Munos（ALT 2012）[[9]](https://arxiv.org/abs/1205.4217) 先后给出有限时间对数界与 Lai-Robbins 渐近最优证明，补齐了全部理论拼图。
+尽管 Thompson 采样早于 UCB 近七十年提出 [[6]](https://doi.org/10.1093/biomet/25.3-4.285)，直到 Olivier Chapelle 与 Lihong Li（NeurIPS 2011）在合成数据、展示广告与新闻推荐基准上系统对测后，工业界才广泛将其设为默认基线 [[7]](https://proceedings.neurips.cc/paper/2011/hash/e53a0a2978c28872a4505bdb51db06dc-Abstract.html)。
+
+实证揭示两大核心工程优势：一是有限时间经验后悔持续优于或追平调优后的 UCB 且免精细调参；二是面对生产常见的十分钟至小时级批量日志延迟（如点击到下单转化滞后），确定性 UCB 会在延迟窗口内把全部并发请求死死砸向同一条臂，而 Thompson 采样每次独立后验抽样，天然按各臂胜率分散流量。次年 Agrawal 与 Goyal（COLT 2012）[[8]](https://proceedings.mlr.press/v23/agrawal12.html) 及 Kaufmann、Korda 与 Munos（ALT 2012）[[9]](https://arxiv.org/abs/1205.4217) 先后给出有限时间对数界与 Lai-Robbins 渐近最优证明，补齐了全部理论拼图。
 
 ### 5.3 【示意】大语言模型线上多模型与 Prompt 路由网关
 
 以下为按机制构造的示意算例。设 AI 网关后端挂接 4 套模型与提示词组合（轻量快模型、中等推理模型、代码专精模型与高成本旗舰模型），每次请求抽取轻量上下文特征 $`\mathbf{x}_t`$（输入长度分桶、任务分类、是否含代码块），奖励定义为成本折算效用 $`r_t = \mathrm{quality}_t - \lambda_{\text{cost}}\cdot\mathrm{cost}_t \in [0,1]`$（质量来自采纳率或异步裁判模型打分）。
 
-该架构直接串联起本章四条机制：用 LinUCB 或线性 Thompson 采样按 $`\mathbf{x}_t`$ 分流异质请求，避免全局路由退化为「全发中等模型」；利用后验随机抽样承受秒级至分钟级的异步裁判反馈延迟，防止并发瞬间打满单一限流池；对脊回归矩阵 $`\mathbf{A}_a`$ 施加指数折扣遗忘（$`\mathbf{A}_a \leftarrow \gamma_{\text{disc}}\mathbf{A}_a + \mathbf{x}\mathbf{x}^\top`$）或保留 EXP3 风格探索底薪，防范模型版本静默更新引发的静态锁死；同时在每条日志中落盘当次选臂的真实抽样概率 $`p_t(A_t)`$，供离线逆倾向加权（IPS）无偏回放评估新路由策略。
+该架构直接串联起本章四条机制：用 LinUCB 或线性 Thompson 采样按 $`\mathbf{x}_t`$ 分流异质请求，避免全局路由退化为「全发中等模型」；利用后验随机抽样承受秒级至分钟级的异步裁判反馈延迟，防止并发瞬间打满单一限流池。
+
+同时，对脊回归矩阵 $`\mathbf{A}_a`$ 施加指数折扣遗忘（$`\mathbf{A}_a \leftarrow \gamma_{\text{disc}}\mathbf{A}_a + \mathbf{x}\mathbf{x}^\top`$）或保留 EXP3 风格探索底薪，防范模型版本静默更新引发的静态锁死；在每条日志中落盘当次选臂的真实抽样概率 $`p_t(A_t)`$，供离线逆倾向加权（IPS）无偏回放评估新路由策略。
 
 ---
 
@@ -361,7 +379,7 @@ Lihong Li、Wei Chu、John Langford 与 Robert E. Schapire（WWW 2010）将 Yaho
 | 序号 | 检查维度 | 必问自检问题 | 典型缺陷信号 |
 |---|---|---|---|
 | 1 | 目标对齐 | 本次上线要因果精准估值（A/B）还是窗口收益最大化（Bandit） | 用 Bandit 跑完直接拿朴素均值写结论，带入选择偏倚 |
-| 2 | 探索衰减 | 是否误用固定常数 $`\epsilon`$ 或拍脑袋的快速衰减 $`c/t`$ | 长周期线性失血，或部分批次永久锁死次优臂 |
+| 2 | 探索衰减 | 是否误用固定常数 $`\epsilon`$ 或凭经验设定的快速衰减 $`c/t`$ | 长周期线性失血，或部分批次永久锁死次优臂 |
 | 3 | 反馈延迟 | 奖励回流是实时单步，还是分钟/小时级批量延迟 | 延迟窗口内运行确定性 UCB，全部并发砸向单臂 |
 | 4 | 奖励尺度 | 奖励是否已可靠归一化到 $`[0,1]`$ 或具备亚高斯界 | 未截断的极端大单直接击穿 Hoeffding 置信界 |
 | 5 | 上下文异质 | 不同人群或请求类型的最优臂是否发生反转 | 丢弃特征用全局 Bandit，收敛到对所有人皆次优的臂 |

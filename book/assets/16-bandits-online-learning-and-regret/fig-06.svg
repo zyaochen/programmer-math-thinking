@@ -51,8 +51,8 @@
 <text x="466.6" y="207.0" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6D28D9">是（非平稳/对抗）</text>
 <rect x="581.9" y="196.5" width="107.8" height="20.5" rx="6" fill="#FCFBF7" stroke="#2563EB" stroke-width="1.1" opacity="0.96"/>
 <text x="635.8" y="210.8" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#2563EB">否（近似平稳）</text>
-<rect x="301.9" y="333.8" width="40.8" height="20.5" rx="6" fill="#FCFBF7" stroke="#DC2626" stroke-width="1.1" opacity="0.96"/>
-<text x="322.3" y="348.0" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#DC2626">避坑</text>
+<rect x="288.5" y="333.8" width="67.6" height="20.5" rx="6" fill="#FCFBF7" stroke="#DC2626" stroke-width="1.1" opacity="0.96"/>
+<text x="322.3" y="348.0" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#DC2626">常见误区</text>
 <rect x="567.5" y="334.2" width="107.8" height="20.5" rx="6" fill="#FCFBF7" stroke="#B45309" stroke-width="1.1" opacity="0.96"/>
 <text x="621.4" y="348.5" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#B45309">是（有上下文）</text>
 <rect x="697.7" y="337.2" width="107.8" height="20.5" rx="6" fill="#FCFBF7" stroke="#2563EB" stroke-width="1.1" opacity="0.96"/>

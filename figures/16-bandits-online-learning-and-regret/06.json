@@ -64,7 +64,7 @@
   "edges": [
     {"from": "n0", "to": "n1", "label": "是（非平稳/对抗）", "tone": "purple"},
     {"from": "n0", "to": "n2", "label": "否（近似平稳）", "tone": "blue"},
-    {"from": "n1", "to": "n7", "label": "避坑", "tone": "red"},
+    {"from": "n1", "to": "n7", "label": "常见误区", "tone": "red"},
     {"from": "n2", "to": "n3", "label": "是（有上下文）", "tone": "amber"},
     {"from": "n2", "to": "n4", "label": "否（无上下文）", "tone": "blue"},
     {"from": "n4", "to": "n5", "label": "是（延迟/批反馈）", "tone": "green"},

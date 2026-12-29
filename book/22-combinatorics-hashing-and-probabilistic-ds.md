@@ -16,7 +16,8 @@
 - **结论 1（平方根碰撞律）**：大小为 $`M`$ 的均匀空间中，样本数达 $`n \approx \sqrt{2M\ln 2} \approx 1.1774\sqrt{M}`$ 时碰撞概率即过半；风险由配对数 $`\binom{n}{2}`$ 主导，位宽加倍才能令安全承载量指数跃升 [[1]](https://www-cs-faculty.stanford.edu/~knuth/gkp.html) [[2]](https://doi.org/10.1017/CBO9780511813603)。
 - **结论 2（全域哈希抗对抗）**：任何固定公开哈希都存在把全部键撞入单桶的对抗输入；从 Carter-Wegman 全域哈希族随机抽参，可对任意不同键保证 $`\mathbb{P}(h(x)=h(y)) \le 1/m`$ [[3]](https://doi.org/10.1016/0022-0000%2879%2990044-8)。
 - **结论 3（Bloom 极值与下界）**：最优哈希数 $`k^* = (m/n)\ln 2`$ 恰好使位数组置位率等于 50%（单比特熵达 1 bit 最大值），但仍比信息论下界 $`\log_2(1/p)`$ 多占 $`1/\ln 2 \approx 1.4427`$ 倍空间 [[4]](https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/BloomFilterSurvey.pdf)，且经典近似严格低估真实假阳性率 [[6]](https://doi.org/10.1016/j.ipl.2008.05.018)。
-- **结论 4（取 min 与调和平均）**：Count-Min Sketch 利用非负流单边高估特性，以 $`d = \lceil \ln(1/\delta) \rceil`$ 行把单行 Markov 失效率 $`1/e`$ 压至 $`e^{-d} \le \delta`$ [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001)；HyperLogLog 以 $`m`$ 桶前导零最大值的调和平均阻断单桶离群爆炸，达成 $`1.04/\sqrt{m}`$ 相对标准误 [[9]](https://doi.org/10.46298/dmtcs.3545)。
+- **结论 4（取 min 与调和平均）**：Count-Min Sketch 利用非负流单边高估特性，以 $`d = \lceil \ln(1/\delta) \rceil`$ 行把单行 Markov 失效率 $`1/e`$ 压至 $`e^{-d} \le \delta`$ [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001)。
+  - HyperLogLog 以 $`m`$ 桶前导零最大值的调和平均阻断单桶离群爆炸，达成 $`1.04/\sqrt{m}`$ 相对标准误 [[9]](https://doi.org/10.46298/dmtcs.3545)。
 - **结论 5（虚拟节点方差律）**：一致性哈希环将扩容键迁移从模哈希的 $`(K-1)/K`$ 压至 $`1/K`$ [[11]](https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf)；每节点部署 $`V`$ 枚虚拟节点 [[12]](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)，在独立均匀落环模型下对应 $`V`$ 段 Dirichlet 弧长求和，可将负载变异系数精确压低至 $`\sqrt{(1-1/K)/(V(1+1/(KV)))} \approx 1/\sqrt{V}`$。
 
 本篇位于「日常系统与算法工程」卷，紧接 [MATH-21](./21-queueing-theory-and-performance.md) 的排队延迟建模，讨论数据规模超出内存精确存储时的空间与分布边界。篇中的 Markov 不等式与重尾离群行为呼应 [MATH-05](./05-probability-bayes-and-heavy-tails.md)，位阵最大熵与 $`\log_2(1/p)`$ 下界承接 [MATH-06](./06-information-theory-entropy-and-kl.md)，而本篇的“空间-误差权衡”将在下一章 [MATH-23](./23-complexity-recurrences-and-amortized-analysis.md) 延伸为 B+Tree 与 LSM-Tree 的读写放大权衡。
@@ -89,16 +90,20 @@ $$
 
 ### 2.3 四类核心结构的统一形式化载体
 
-- **Bloom Filter（布尔位向量）**：维护向量 $`\mathbf{b} \in \{0,1\}^m`$ 与 $`k`$ 个哈希 $`h_1,\dots,h_k`$ [[4]](https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/BloomFilterSurvey.pdf)。插入置位 $`b_{h_j(x)} \leftarrow 1`$；查询返回合取 $`\bigwedge_{j=1}^k b_{h_j(q)}`$。成员必返回真（零假阴性），非成员可能假阳性；同规格并集即按位或 $`\mathbf{b}_A \lor \mathbf{b}_B`$，构成 [MATH-01](./01-discrete-logic-and-invariants.md) 的并半格。
-- **Count-Min Sketch（线性投影整数矩阵）**：维护矩阵 $`\mathbf{C} \in \mathbb{Z}_{\ge 0}^{d \times w}`$，每行配备独立全域哈希 $`h_r : \mathcal{U} \to \{0,\dots,w-1\}`$ [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001)。对非负流事件 $`(x_t, c_t)`$ 累加 $`C_{r, h_r(x_t)} \leftarrow C_{r, h_r(x_t)} + c_t`$；查询输出跨行最小值 $`\hat{f}(x) = \min_{1 \le r \le d} C_{r, h_r(x)}`$。若将第 $`r`$ 行哈希写成稀疏指示矩阵 $`\mathbf{H}_r \in \{0,1\}^{w \times \lvert \mathcal{U} \rvert}`$，则 $`\mathbf{C}_{r,:}^\top = \mathbf{H}_r \mathbf{f}`$，跨节点合并只需矩阵逐格相加。
-- **HyperLogLog（几何极值寄存器向量）**：维护 $`m = 2^p`$ 个短整型寄存器 $`\mathbf{M} = (M_0,\dots,M_{m-1})`$ [[9]](https://doi.org/10.46298/dmtcs.3545)。对 64 位均匀哈希 $`h(x)`$ [[10]](https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/)，取高 $`p`$ 位定桶号 $`j`$，在低 $`64-p`$ 位上计算首个 `1` 的位置 $`\rho(w)`$（1 起计，即前导零数加 1），更新 $`M_j \leftarrow \max(M_j, \rho(w))`$，最终以调和平均输出：
+- **Bloom Filter（布尔位向量）**：维护向量 $`\mathbf{b} \in \{0,1\}^m`$ 与 $`k`$ 个哈希 $`h_1,\dots,h_k`$ [[4]](https://www.eecs.harvard.edu/~michaelm/NEWWORK/postscripts/BloomFilterSurvey.pdf)。插入置位 $`b_{h_j(x)} \leftarrow 1`$；查询返回合取 $`\bigwedge_{j=1}^k b_{h_j(q)}`$。
+  - 成员必返回真（零假阴性），非成员可能假阳性；同规格并集即按位或 $`\mathbf{b}_A \lor \mathbf{b}_B`$，构成 [MATH-01](./01-discrete-logic-and-invariants.md) 的并半格。
+- **Count-Min Sketch（线性投影整数矩阵）**：维护矩阵 $`\mathbf{C} \in \mathbb{Z}_{\ge 0}^{d \times w}`$，每行配备独立全域哈希 $`h_r : \mathcal{U} \to \{0,\dots,w-1\}`$ [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001)。对非负流事件 $`(x_t, c_t)`$ 累加 $`C_{r, h_r(x_t)} \leftarrow C_{r, h_r(x_t)} + c_t`$，查询输出跨行最小值 $`\hat{f}(x) = \min_{1 \le r \le d} C_{r, h_r(x)}`$。
+  - 将第 $`r`$ 行哈希写成稀疏指示矩阵 $`\mathbf{H}_r \in \{0,1\}^{w \times \lvert \mathcal{U} \rvert}`$，则 $`\mathbf{C}_{r,:}^\top = \mathbf{H}_r \mathbf{f}`$，跨节点合并只需矩阵逐格相加。
+- **HyperLogLog（几何极值寄存器向量）**：维护 $`m = 2^p`$ 个短整型寄存器 $`\mathbf{M} = (M_0,\dots,M_{m-1})`$ [[9]](https://doi.org/10.46298/dmtcs.3545)。
+  - 对 64 位均匀哈希 $`h(x)`$ [[10]](https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/)，取高 $`p`$ 位定桶号 $`j`$，在低 $`64-p`$ 位计算首个 1 的位置 $`\rho(w)`$（1 起计），更新 $`M_j \leftarrow \max(M_j, \rho(w))`$，以调和平均输出：
 
 $$
 \hat{E} = \alpha_m \, m^2 \left( \sum_{j=0}^{m-1} 2^{-M_j} \right)^{-1}
 $$
 
 跨节点并集逐桶取 $`\max(M_j^A, M_j^B)`$，同样满足并半格三律。
-- **一致性哈希环（圆周顺序统计量划分）**：将哈希值域归一化至单位圆周 $`[0, 1)`$，$`K`$ 台物理机各派生 $`V`$ 枚虚拟节点，形成 $`N = KV`$ 个排序分割点 $`0 \le u_{(1)} \le \dots \le u_{(N)} < 1`$ [[11]](https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf)。键 $`x`$ 顺时针落入首个不小于 $`h(x)`$ 的虚拟节点（末尾回绕），物理节点 $`i`$ 的键空间份额 $`S_i`$ 即其名下 $`V`$ 段逆时针相邻弧长之和。
+- **一致性哈希环（圆周顺序统计量划分）**：将哈希值域归一化至单位圆周 $`[0, 1)`$，$`K`$ 台物理机各派生 $`V`$ 枚虚拟节点，形成 $`N = KV`$ 个排序分割点 $`0 \le u_{(1)} \le \dots \le u_{(N)} < 1`$ [[11]](https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf)。
+  - 键 $`x`$ 顺时针落入首个不小于 $`h(x)`$ 的虚拟节点（末尾回绕），物理节点 $`i`$ 的键空间份额 $`S_i`$ 即其名下 $`V`$ 段逆时针相邻弧长之和。
 
 ---
 
@@ -144,7 +149,9 @@ $$
 p_{\text{classic}}(q) = (1 - q)^k = \exp\!\left(-\frac{m}{n}\,(\ln q)\ln(1 - q)\right)
 $$
 
-令 $`g(q) = -(\ln q)\ln(1-q)`$，求导 $`g'(q) = -\frac{\ln(1-q)}{q} + \frac{\ln q}{1-q} = 0`$ 由对称性唯一解得 $`q^* = 1/2`$，即位数组恰好半满时达到极小值，对应 $`k^* = (m/n)\ln 2`$。从 [MATH-06](./06-information-theory-entropy-and-kl.md) 看，单比特服从 $`\mathrm{Bernoulli}(1-q)`$，唯独在 $`q = 1/2`$ 时香农熵 $`H(q) = 1`$ bit 达到最大；$`k`$ 过小导致大量空闲 0，$`k`$ 过大把位阵填成一片 1，两者都折损信息密度。另一方面，任何用 $`m`$ 比特编码 $`n`$ 元子集且允许对全集放行至多 $`p(\lvert \mathcal{U} \rvert - n)`$ 个误报的静态结构，每个比特串至多覆盖 $`\binom{n + p(\lvert \mathcal{U} \rvert - n)}{n}`$ 个集合；按鸽巢原理，当 $`\lvert \mathcal{U} \rvert \gg n`$ 时必有
+令 $`g(q) = -(\ln q)\ln(1-q)`$，求导 $`g'(q) = -\frac{\ln(1-q)}{q} + \frac{\ln q}{1-q} = 0`$ 由对称性唯一解得 $`q^* = 1/2`$，即位数组恰好半满时达到极小值，对应 $`k^* = (m/n)\ln 2`$。从 [MATH-06](./06-information-theory-entropy-and-kl.md) 看，单比特服从 $`\mathrm{Bernoulli}(1-q)`$，唯独在 $`q = 1/2`$ 时香农熵 $`H(q) = 1`$ bit 达到最大；$`k`$ 过小导致大量空闲 0，$`k`$ 过大把位阵填成一片 1，两者都折损信息密度。
+
+另一方面，任何用 $`m`$ 比特编码 $`n`$ 元子集且允许对全集放行至多 $`p(\lvert \mathcal{U} \rvert - n)`$ 个误报的静态结构，每个比特串至多覆盖 $`\binom{n + p(\lvert \mathcal{U} \rvert - n)}{n}`$ 个集合；按鸽巢原理，当 $`\lvert \mathcal{U} \rvert \gg n`$ 时必有
 
 $$
 m \ge \log_2 \frac{\binom{\lvert \mathcal{U} \rvert}{n}}{\binom{n + p(\lvert \mathcal{U} \rvert - n)}{n}} \approx n \log_2\frac{1}{p}
@@ -196,9 +203,13 @@ $$
 
 其中有限桶去偏常数为 $`\alpha_{16}=0.673,\; \alpha_{32}=0.697,\; \alpha_{64}=0.709`$，对 $`m \ge 128`$ 取 $`\alpha_m \approx 0.7213/(1 + 1.079/m)`$。
 
-直觉与推导主干：单桶剩余比特串中首个 `1` 的位置 $`\rho`$ 服从几何分布 $`\mathbb{P}(\rho = k) = 2^{-k}`$；经历 $`n`$ 次独立抽取后，极值 $`M`$ 满足 $`\mathbb{P}(M \le k) = (1 - 2^{-k})^n \approx \exp(-n \cdot 2^{-k})`$，落在 $`\log_2 n`$ 附近。单桶方差过大，因此分流至 $`m`$ 个子流做随机平均。聚合 $`m`$ 个桶的 $`2^{M_j}`$ 时，三种均值表现迥异：算术平均会被单一偶然高前导零桶按 $`2^{M_j}`$ 指数级拉爆；几何平均（LogLog）压回对数尺度后 RSE 仍为 $`1.30/\sqrt{m}`$；调和平均先取倒数 $`2^{-M_j}`$ 再平均求倒数，把极端大值贡献压到接近 0，通过泊松化与 Mellin 变换将常数从 1.30 进一步压低至 $`\sqrt{3\ln 2 - 1} \approx 1.04`$。
+直觉与推导主干：单桶剩余比特串中首个 1 的位置 $`\rho`$ 服从几何分布 $`\mathbb{P}(\rho = k) = 2^{-k}`$；经历 $`n`$ 次独立抽取后，极值 $`M`$ 满足 $`\mathbb{P}(M \le k) = (1 - 2^{-k})^n \approx \exp(-n \cdot 2^{-k})`$，落在 $`\log_2 n`$ 附近。单桶方差过大，因此分流至 $`m`$ 个子流做随机平均。
 
-内存上，Redis 取 $`p = 14`$（$`m = 16,384`$ 桶）配 64 位哈希，剩余 50 位最大极值 51 仅需 6 比特寄存器，寄存器本体固定占 $`16,384 \times 6 / 8 = 12,288`$ 字节（12 KiB，含 16 字节 `hllhdr` 头部共 12,304 字节）[[18]](https://github.com/redis/redis/blob/7.4.0/src/hyperloglog.c)，理论 RSE 为 0.8125%（官方文档口径 0.81% [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/)）。当 $`\hat{E} \le \frac{5}{2}m`$ 且空桶数 $`V > 0`$ 时，切换至球入箱反解的 Linear Counting $`\hat{E}_{\text{LC}} = m\ln(m/V)`$ 消除小基数正偏。图 5 刻画了误差随 $`p`$ 的衰减规律。
+聚合 $`m`$ 个桶的 $`2^{M_j}`$ 时，三种均值表现迥异：算术平均会被单一偶然高前导零桶按 $`2^{M_j}`$ 指数级拉爆；几何平均（LogLog）压回对数尺度后 RSE 仍为 $`1.30/\sqrt{m}`$；调和平均先取倒数 $`2^{-M_j}`$ 再平均求倒数，把极端大值贡献压到接近 0，通过泊松化与 Mellin 变换将常数从 1.30 进一步压低至 $`\sqrt{3\ln 2 - 1} \approx 1.04`$。
+
+内存上，Redis 取 $`p = 14`$（$`m = 16,384`$ 桶）配 64 位哈希，剩余 50 位最大极值 51 仅需 6 比特寄存器，寄存器本体固定占 $`16,384 \times 6 / 8 = 12,288`$ 字节（12 KiB，含 16 字节 `hllhdr` 头部共 12,304 字节）[[18]](https://github.com/redis/redis/blob/7.4.0/src/hyperloglog.c)，理论 RSE 为 0.8125%（官方文档口径 0.81% [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/)）。
+
+当 $`\hat{E} \le \frac{5}{2}m`$ 且空桶数 $`V > 0`$ 时，切换至球入箱反解的 Linear Counting $`\hat{E}_{\text{LC}} = m\ln(m/V)`$ 消除小基数正偏。图 5 刻画了误差随 $`p`$ 的衰减规律。
 
 ![HyperLogLog 误差按 1.04/√m 衰减，12 KiB 压至 0.81%](assets/22-combinatorics-hashing-and-probabilistic-ds/fig-05.svg)
 
@@ -339,11 +350,15 @@ Fay Chang 等人在 Google Bigtable（OSDI 2006）第 6 节记录了为局部性
 
 ### 5.3 【公开案例】Google HyperLogLog++ 与 Redis 12 KiB 亿级去重
 
-Stefan Heule 等人在 EDBT 2013 发表 HyperLogLog++ [[10]](https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/)，以 64 位哈希、稀疏表示与经验偏置修正解决了原版 32 位哈希在十亿基数撞上限及小基数耗内存的问题。Redis 的 `PFADD`/`PFCOUNT`/`PFMERGE` [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/) 融合了 64 位哈希与稀疏/稠密双编码 [[18]](https://github.com/redis/redis/blob/7.4.0/src/hyperloglog.c)：稠密态固定 16,384 个 6 比特寄存器（寄存器本体 12 KiB，加 16 字节头部共 12,304 字节），支持 $`2^{64}`$ 级基数且标准误 0.81% [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/)，跨日或跨分片合并只需逐桶取 max。
+Stefan Heule 等人在 EDBT 2013 发表 HyperLogLog++ [[10]](https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/)，以 64 位哈希、稀疏表示与经验偏置修正解决了原版 32 位哈希在十亿基数撞上限及小基数耗内存的问题。
+
+Redis 的 `PFADD`/`PFCOUNT`/`PFMERGE` [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/) 融合了 64 位哈希与稀疏/稠密双编码 [[18]](https://github.com/redis/redis/blob/7.4.0/src/hyperloglog.c)：稠密态固定 16,384 个 6 比特寄存器（寄存器本体 12 KiB，加 16 字节头部共 12,304 字节），支持 $`2^{64}`$ 级基数且标准误 0.81% [[16]](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/)，跨日或跨分片合并只需逐桶取最大值。
 
 ### 5.4 【公开案例】Amazon Dynamo 虚拟节点与 LLM 预训练语料去重
 
-Giuseppe DeCandia 等人在 Amazon Dynamo（SOSP 2007）中用一致性哈希加每机多枚虚拟节点（tokens）平滑负载与故障恢复流量，并按物理机硬件规格分配不同 token 数实现异构加权 [[12]](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)。在前沿 AI 领域，Katherine Lee 等人（ACL 2022）研究了 C4 等语言模型预训练语料中的重复文本 [[17]](https://arxiv.org/abs/2107.06499)——例如 C4 中一条 61 词句子重复超过 60,000 次，导致模型无提示输出中超过 1% 为逐字背诵，且超过 4% 验证集存在训练-测试重叠。他们结合精确子串与基于随机哈希签名的近似文档去重（MinHash）清洗语料后，模型逐字背诵率降至原来的十分之一，且以更少训练步数获得持平或更优准确度。正是随机哈希降维把 PB 级语料 $`O(N^2)`$ 文本比对压缩成了可执行的线性流水线。
+Giuseppe DeCandia 等人在 Amazon Dynamo（SOSP 2007）中用一致性哈希加每机多枚虚拟节点（tokens）平滑负载与故障恢复流量，并按物理机硬件规格分配不同 token 数实现异构加权 [[12]](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)。
+
+在前沿 AI 领域，Katherine Lee 等人（ACL 2022）研究了 C4 等语言模型预训练语料中的重复文本 [[17]](https://arxiv.org/abs/2107.06499)——例如 C4 中一条 61 词句子重复超过 60,000 次，导致模型无提示输出中超过 1% 为逐字背诵，且超过 4% 验证集存在训练-测试重叠。他们结合精确子串与基于随机哈希签名的近似文档去重（MinHash）清洗语料后，模型逐字背诵率降至原来的十分之一，且以更少训练步数获得持平或更优准确度，把 PB 级语料 $`O(N^2)`$ 比对压成线性流水线。
 
 ### 5.5 【示意】高并发网关三层概率防御组合
 
@@ -369,7 +384,9 @@ Bose 纠偏差值按 $`O(1/m)`$ 衰减 [[6]](https://doi.org/10.1016/j.ipl.2008.
 
 ### Q3：Count-Min Sketch 能否支持负权重更新（撤销/扣减）？
 
-要区分净频次是否仍非负。因 Count-Min Sketch 是线性草图（$`C_{r,b} = \sum_{h_r(j)=b} f_j`$），若流中虽有负增量（如撤销/扣减），但任意键在查询时的净计数仍满足 $`f_j \ge 0`$（严格旋转门模型），单边高估与取 min 界依然成立；只有当部分键的净计数本身可能为负（一般旋转门模型）时，碰撞噪声才会把某些桶压到真值以下、使取 min 失效，此时才需按 Cormode 与 Muthukrishnan 原文 [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001) 定理 2 切换为跨行取中位数（median）估计器，或改用带随机正负号的 Count Sketch，代价是放弃“零低估”的单边承诺。
+要区分净频次是否仍非负。因 Count-Min Sketch 是线性草图（$`C_{r,b} = \sum_{h_r(j)=b} f_j`$），若流中虽有负增量（如撤销/扣减），但任意键在查询时的净计数仍满足 $`f_j \ge 0`$（严格旋转门模型），单边高估与取 min 界依然成立。
+
+只有当部分键的净计数本身可能为负（一般旋转门模型）时，碰撞噪声才会把某些桶压到真值以下、使取 min 失效。此时需按 Cormode 与 Muthukrishnan 原文 [[8]](https://doi.org/10.1016/j.jalgor.2003.12.001) 定理 2 切换为跨行取中位数（median）估计器，或改用带随机正负号的 Count Sketch，代价是放弃“零低估”的单边承诺。
 
 ### Q4：为什么 HyperLogLog 能无损算并集，却很难准确算交集？
 
@@ -386,10 +403,10 @@ Bose 纠偏差值按 $`O(1/m)`$ 衰减 [[6]](https://doi.org/10.1016/j.ipl.2008.
 | 1 | 碰撞阈值 | 是否按 $`\sqrt{2pM}`$ 而非 $`n/M`$ 评估 ID/短链/截断哈希位宽 | 32 位哈希跑过 1 万条就开始偶发撞键 |
 | 2 | 哈希抗对抗 | 对外暴露的哈希表或草图是否使用随机种子或强哈希 | 固定取模遭遇结构化键倾斜或 Hash Flooding |
 | 3 | Bloom 置位率 | 是否监控位阵置位率（警戒线 > 55%），而非放任超载 | 写入超预估 2 倍后误报率迅速恶化 |
-| 4 | 单边误差契约 | 业务是否仅容忍假阳性/高估，且命中分支有精确兜底 | 把 Bloom 误用于不允许误杀的直接拒绝路径 |
+| 4 | 单边误差边界 | 业务是否仅容忍假阳性/高估，且命中分支有精确复核 | 把 Bloom 误用于不允许误杀的直接拒绝路径 |
 | 5 | CMS 流符号 | 输入流是否严格非负；含负增量是否已切中位数或 Count Sketch | 热点频次被负噪音拉低漏检 |
 | 6 | HLL 精度与交集 | 是否用 64 位哈希、开 Linear Counting，且禁用容斥算小交集 | 亿级流用 32 位哈希撞顶或交集估出负值 |
-| 7 | 跨节点合并 | 多分片合并的草图是否严格统一哈希种子、位宽与行数 | 种子不一致导致 `OR`/`+`/`max` 合并静默错乱 |
+| 7 | 跨节点合并 | 多分片合并的草图是否严格统一哈希种子、位宽与行数 | 种子不一致导致按位或/相加/取最大合并静默错乱 |
 | 8 | 虚拟节点数 $`V`$ | 一致性哈希环是否按 $`1/\sqrt{V}`$ 评估负载 CV（建议 $`V \ge 100`$） | $`V = 1`$ 上线导致单台缓存节点扛 3 倍流量 |
 
 ---

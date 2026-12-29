@@ -4,19 +4,23 @@
 >
 > 🎯 **这篇解决什么问题**：
 > - 为什么 $`O(n^2)`$ 插入排序在几十个元素内比 $`O(n\log n)`$ 归并排序更快，线性顺序扫描在近千个元素内也能击败 $`O(\log n)`$ 指针二叉搜索树；
-> - 为什么分治递推 $`T(n) = aT(n/b) + f(n)`$ 的三种主定理情形本质上只看递归树各层工作量的几何公比，以及 Strassen $`O(n^{2.807})`$ 为何直到矩阵逼近 $`1024 \times 1024`$ 才在算术步数上反超朴素 $`O(n^3)`$；
+> - 为什么分治递推 $`T(n) = aT(n/b) + f(n)`$ 的三种主定理情形直接由递归树各层工作量的几何公比决定，以及 Strassen $`O(n^{2.807})`$ 为何直到矩阵逼近 $`1024 \times 1024`$ 才在算术步数上反超朴素 $`O(n^3)`$；
 > - 为什么动态数组扩容时选 2 倍、1.5 倍还是 1.25 倍会直接影响分配器能否复用旧内存（临界点恰好是黄金比例 $`\phi \approx 1.618`$），而「半满即缩容」为何会让交替压栈退化到每步 $`\Theta(n)`$ 抖动；
-> - 为什么 Redis 有序集合把跳表晋升概率定死在 `0.25` 而非 `0.5`，以及为什么 B+Tree、Leveled LSM 与 Size-Tiered LSM 在读放大、写放大和空间放大之间永远无法三全其美。
+> - 为什么 Redis 有序集合把跳表晋升概率定死在 0.25 而非 0.5，以及为什么 B+Tree、Leveled LSM 与 Size-Tiered LSM 在读放大、写放大和空间放大之间永远无法三全其美。
 >
 > 阅读路径与实证说明：第 1 章从四个工程反直觉切入计算模型与代价度量；第 2 章建立渐近记号、递归树、势能空间与块 I/O 形式化框架；第 3 章严格推导主定理、Tarjan 势能守恒定理、跳表最优概率与 RUM 放大公式；第 4 章用纯 Python 标准库给出六组精确数值验算；第 5–6 章剖析主流语言运行时、Redis 与 RocksDB 公开案例、AI 向量检索示意及直觉 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
 - **结论 1（计算模型先于大 O）**：渐近记号 $`O/\Omega/\Theta`$ 隐藏了乘性常数与低阶项 [[1]](https://www-cs-faculty.stanford.edu/~knuth/taocp.html)；在 L1 缓存顺序访问与 DRAM 随机指针跳转存在近百倍延迟差的硬件上，低阶算法只在超过精确拐点后才胜出（本文算例中顺序扫描与指针 BST 的拐点在 $`n = 881`$）。
-- **结论 2（主定理即几何级数公比）**：分治递推 $`T(n) = aT(n/b) + f(n)`$ 展开成递归树后，相邻两层工作量之比为 $`r = a/b^d`$ [[2]](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/) [[3]](https://jeffe.cs.illinois.edu/teaching/algorithms/)；$`r > 1`$ 由叶层主导，$`r = 1`$ 各层均等乘以树高 $`\log_b n`$，$`r < 1`$ 由根层主导。非均衡划分（如中位数的中位数 $`T(n/5)+T(7n/10)+n`$）由 Akra-Bazzi 方法接管。
-- **结论 3（势能法守恒与滞回防抖）**：Tarjan 势能法令 $`\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1})`$，只要 $`\Phi(D_i) \ge \Phi(D_0)`$，摊还代价之和即严格封顶真实总代价 [[4]](https://www.cs.cmu.edu/~sleator/papers/amortized-efficiency.pdf)。按因子 $`g > 1`$ 扩容的动态数组每步摊还上限为 $`(2g-1)/(g-1)`$；引入缩容时必须设置滞回区（如 $`1/4`$ 阈值），否则 $`1/2`$ 阈值会在边界触发每步 $`\Theta(n)`$ 拷贝抖动。
-- **结论 4（跳表 `p = 0.25` 的数学密码）**：跳表查找比较系数为 $`1/(p\ln(1/p))`$，理论极小值在 $`p^* = 1/e \approx 0.3679`$ [[9]](https://drum.lib.umd.edu/handle/1903/544)；`p = 0.25` 与 `p = 0.50` 给出完全相同的查找系数 $`2/\ln 2 \approx 2.8854`$（距理论最优仅高 6.15%），却把每节点期望指针数从 2.00 压到 1.33，这正是 Redis 选定 `ZSKIPLIST_P = 0.25` 的数学根源 [[10]](https://github.com/redis/redis/blob/unstable/src/t_zset.c)。
-- **结论 5（块 I/O 与 RUM 帕累托边界）**：一旦数据超出内存 $`M`$，复杂度单位必须从 CPU 指令切换到大小为 $`B`$ 的外存块传输 [[11]](https://www.ittc.ku.edu/~jsv/Papers/Vit.IO_book.pdf)。B+Tree 通过高扇出把冷读压到 $`O(\log_B N)`$ 却承受整页随机写放大 [[12]](https://github.com/postgres/postgres/blob/master/src/backend/access/nbtree/README)；LSM-Tree 把随机写转为顺序归并 [[13]](https://www.cs.umb.edu/~poneil/lsmtree.pdf)，但受 RUM 猜想约束，读（R）、写（U）、空间（M）三项开销无法同时归零 [[14]](https://cs-people.bu.edu/mathan/publications/edbt16-athanassoulis.pdf)。
+- **结论 2（主定理即几何级数公比）**：分治递推 $`T(n) = aT(n/b) + f(n)`$ 展开成递归树后，相邻两层工作量之比为 $`r = a/b^d`$ [[2]](https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/) [[3]](https://jeffe.cs.illinois.edu/teaching/algorithms/)；$`r > 1`$ 由叶层主导，$`r = 1`$ 各层均等乘以树高 $`\log_b n`$，$`r < 1`$ 由根层主导。
+  - 非均衡划分（如中位数的中位数 $`T(n/5)+T(7n/10)+n`$）由 Akra-Bazzi 方法接管。
+- **结论 3（势能法守恒与滞回防抖）**：Tarjan 势能法令 $`\hat{c}_i = c_i + \Phi(D_i) - \Phi(D_{i-1})`$，只要 $`\Phi(D_i) \ge \Phi(D_0)`$，摊还代价之和即严格封顶真实总代价 [[4]](https://www.cs.cmu.edu/~sleator/papers/amortized-efficiency.pdf)。
+  - 按因子 $`g > 1`$ 扩容的动态数组每步摊还上限为 $`(2g-1)/(g-1)`$；引入缩容时必须设置滞回区（如 $`1/4`$ 阈值），否则 $`1/2`$ 阈值会在边界触发每步 $`\Theta(n)`$ 拷贝抖动。
+- **结论 4（跳表 $`p = 0.25`$ 的数学密码）**：跳表查找比较系数为 $`1/(p\ln(1/p))`$，理论极小值在 $`p^* = 1/e \approx 0.3679`$ [[9]](https://drum.lib.umd.edu/handle/1903/544)。
+  - $`p = 0.25`$ 与 $`p = 0.50`$ 给出完全相同的查找系数 $`2/\ln 2 \approx 2.8854`$（距理论最优仅高 6.15%），却把每节点期望指针数从 2.00 压到 1.33，这正是 Redis 选定 `ZSKIPLIST_P = 0.25` 的数学根源 [[10]](https://github.com/redis/redis/blob/unstable/src/t_zset.c)。
+- **结论 5（块 I/O 与 RUM 帕累托边界）**：一旦数据超出内存 $`M`$，复杂度单位必须从 CPU 指令切换到大小为 $`B`$ 的外存块传输 [[11]](https://www.ittc.ku.edu/~jsv/Papers/Vit.IO_book.pdf)。
+  - B+Tree 通过高扇出把冷读压到 $`O(\log_B N)`$ 却承受整页随机写放大 [[12]](https://github.com/postgres/postgres/blob/master/src/backend/access/nbtree/README)；LSM-Tree 把随机写转为顺序归并 [[13]](https://www.cs.umb.edu/~poneil/lsmtree.pdf)，但受 RUM 猜想约束，读（R）、写（U）、空间（M）三项开销无法同时归零 [[14]](https://cs-people.bu.edu/mathan/publications/edbt16-athanassoulis.pdf)。
 
 本篇位于全书「日常系统与算法工程」模块的中枢位置：上一篇 [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md) 剖析了哈希碰撞与 Bloom Filter 的空间-误差权衡（其中 Bloom Filter 将直接在本篇成为 LSM-Tree 压缩读放大的关键杠杆）；本篇进一步建立时间复杂度、递推拆解、势能守恒与块 I/O 权衡体系，为下一篇 [MATH-24](./24-graph-theory-scheduling-and-network-flows.md) 的图遍历、最短路与网络流复杂度证明铺平道路。
 
@@ -150,7 +154,7 @@ $$
 \hat{c}_i \triangleq c_i + \Phi(D_i) - \Phi(D_{i-1}).
 $$
 
-势能法具有极强的物理直觉：数据结构越接近触发重型重构（例如动态数组越接近满载、二进制计数器低位连续 `1` 越多、LSM-Tree L0 累积的文件越多），势能 $`\Phi(D_i)`$ 就越高；平时廉价操作把一小份能量存进势能池（$`\Delta\Phi > 0`$），昂贵操作发生时势能瞬间大幅跌落（$`\Delta\Phi \ll 0`$），正好抵消当步的实际尖峰 $`c_i`$。
+势能法具有极强的物理直觉：数据结构越接近触发重型重构（例如动态数组越接近满载、二进制计数器低位连续 1 越多、LSM-Tree L0 累积的文件越多），势能 $`\Phi(D_i)`$ 就越高；平时廉价操作把一小份能量存进势能池（$`\Delta\Phi > 0`$），昂贵操作发生时势能瞬间大幅跌落（$`\Delta\Phi \ll 0`$），正好抵消当步的实际尖峰 $`c_i`$。
 
 ### 2.4 随机化层高与块 I/O 外存模型
 
@@ -220,7 +224,7 @@ $$
 
 把定理 2 应用到三个标志性结构，能直接导出紧闭式解：
 
-应用 A：二进制计数器（精确恒等式）。从 0 开始对二进制数连续执行 $`N`$ 次加 1，单次进位最多翻转 $`\lfloor\log_2 N\rfloor + 1`$ 位。取势能 $`\Phi(D_i) = s_2(i)`$（当前二进制表示中 `1` 的个数）。若第 $`i`$ 次递增把尾部连续 $`t_i`$ 个 `1` 翻成 `0` 并把前一位 `0` 翻成 `1`，则实际翻转位数 $`c_i = t_i + 1`$，势能变化 $`\Delta\Phi_i = 1 - t_i`$，两项相加后 $`t_i`$ 精确抵消：
+应用 A：二进制计数器（精确恒等式）。从 0 开始对二进制数连续执行 $`N`$ 次加 1，单次进位最多翻转 $`\lfloor\log_2 N\rfloor + 1`$ 位。取势能 $`\Phi(D_i) = s_2(i)`$（当前二进制表示中 1 的个数）。若第 $`i`$ 次递增把尾部连续 $`t_i`$ 个 1 翻成 0 并把前一位 0 翻成 1，则实际翻转位数 $`c_i = t_i + 1`$，势能变化 $`\Delta\Phi_i = 1 - t_i`$，两项相加后 $`t_i`$ 精确抵消：
 
 $$
 \hat{c}_i = (t_i + 1) + (1 - t_i) = 2.
@@ -246,7 +250,9 @@ $$
 
 这条闭式公式把不同增长因子的时间-空间权衡完全定量化：取 $`g = 2`$ 时 $`\hat{c}_i = 3`$（扩容后峰值内存浪费 50%）；取 $`g = 1.5`$ 时 $`\hat{c}_i = 4`$（峰值浪费 33.3%）；取 $`g = 1.25`$ 时 $`\hat{c}_i = 6`$（峰值浪费 20%）；取 $`g = 1.125`$ 时 $`\hat{c}_i = 10`$（峰值浪费 11.1%）。
 
-应用 C：黄金比例 $`\phi`$ 内存复用门槛与 $`1/4`$ 缩容双侧势能。为何 Meta `FBVector` 与 MSVC 刻意放弃 $`g = 2`$ 而改用 $`g = 1.5`$ [[5]](https://github.com/facebook/folly/blob/main/folly/docs/FBVector.md)？假设向量每次扩容都向连续地址堆申请新块并释放旧块。第 $`k`$ 次扩容需要新块大小 $`C g^k`$，而此前所有已释放且不再活跃的连续旧块总和为 $`C(1 + g + \dots + g^{k-2}) = C\frac{g^{k-1} - 1}{g - 1}`$（第 $`k-1`$ 块在拷贝完成前仍需保留，无法复用）。要使前面累积释放的连续旧区域最终能装下新块，必须满足：
+应用 C：黄金比例 $`\phi`$ 内存复用门槛与 $`1/4`$ 缩容双侧势能。为何 Meta `FBVector` 与 MSVC 刻意放弃 $`g = 2`$ 而改用 $`g = 1.5`$ [[5]](https://github.com/facebook/folly/blob/main/folly/docs/FBVector.md)？假设向量每次扩容都向连续地址堆申请新块并释放旧块。
+
+第 $`k`$ 次扩容需要新块大小 $`C g^k`$，而此前所有已释放且不再活跃的连续旧块总和为 $`C(1 + g + \dots + g^{k-2}) = C\frac{g^{k-1} - 1}{g - 1}`$（第 $`k-1`$ 块在拷贝完成前仍需保留，无法复用）。要使前面累积释放的连续旧区域最终能装下新块，必须满足：
 
 $$
 \frac{g^{k-1} - 1}{g - 1} \ge g^k \quad (\text{对足够大 } k) \iff \frac{1}{g(g - 1)} > 1 \iff g^2 - g - 1 < 0 \iff g < \phi = \frac{1 + \sqrt{5}}{2} \approx 1.618034.
@@ -290,14 +296,16 @@ $$
 g(1/4) = -\frac{1}{4}\ln\!\left(\frac{1}{4}\right) = \frac{2\ln 2}{4} = \frac{\ln 2}{2} = -\frac{1}{2}\ln\!\left(\frac{1}{2}\right) = g(1/2).
 $$
 
-这一巧合直接解释了工业界为何偏爱 `p = 0.25`：它在查找比较次数上与 `p = 0.50` 完全打平（且仅比理论最优 `1/e` 高出 6.15%），却把每节点期望前向指针数从 $`\frac{1}{1-0.5} = 2.00`$ 砍到 $`\frac{1}{1-0.25} = 1.3333`$，立省三分之一指针内存。
+这一巧合直接解释了工业界为何偏爱 $`p = 0.25`$：它在查找比较次数上与 $`p = 0.50`$ 完全打平（且仅比理论最优 $`1/e`$ 高出 6.15%），却把每节点期望前向指针数从 $`\frac{1}{1-0.5} = 2.00`$ 砍到 $`\frac{1}{1-0.25} = 1.3333`$，立省三分之一指针内存。
 
 ### 3.4 定理 4：B+Tree 树高与 LSM-Tree 三项放大的解析模型
 
 设外存存储 $`N`$ 条键值对，单条记录大小为 $`E`$ 字节，内部索引项（分隔键加页指针）大小为 $`K_p`$ 字节，磁盘页大小为 $`P`$ 字节。
 
 B+Tree 指标 [[11]](https://www.ittc.ku.edu/~jsv/Papers/Vit.IO_book.pdf) [[12]](https://github.com/postgres/postgres/blob/master/src/backend/access/nbtree/README)：
-随机均匀插入下，B-Tree 页分裂稳态平均填充率收敛于 $`\ln 2 \approx 0.6931`$（Andrew Yao 于 1978 年证明），因此空间放大均值约为 $`\mathrm{SA}_{\text{B+}} \approx 1/\ln 2 \approx 1.4427\times`$（最坏半满为 $`2.0\times`$）。有效内部扇出 $`F_{\text{eff}} = \lfloor (P / K_p)\ln 2 \rfloor`$，有效叶页容量 $`L_{\text{eff}} = \lfloor (P / E)\ln 2 \rfloor`$，叶页总数 $`N_{\text{leaf}} = \lceil N / L_{\text{eff}} \rceil`$，树高为：
+随机均匀插入下，B-Tree 页分裂稳态平均填充率收敛于 $`\ln 2 \approx 0.6931`$（Andrew Yao 于 1978 年证明），因此空间放大均值约为 $`\mathrm{SA}_{\text{B+}} \approx 1/\ln 2 \approx 1.4427\times`$（最坏半满为 $`2.0\times`$）。
+
+有效内部扇出 $`F_{\text{eff}} = \lfloor (P / K_p)\ln 2 \rfloor`$，有效叶页容量 $`L_{\text{eff}} = \lfloor (P / E)\ln 2 \rfloor`$，叶页总数 $`N_{\text{leaf}} = \lceil N / L_{\text{eff}} \rceil`$，树高为：
 
 $$
 h = 1 + \left\lceil \log_{F_{\text{eff}}} N_{\text{leaf}} \right\rceil.
@@ -308,21 +316,27 @@ $$
 LSM-Tree（Leveled vs Size-Tiered）指标 [[13]](https://www.cs.umb.edu/~poneil/lsmtree.pdf) [[16]](https://arxiv.org/abs/1812.07527)：
 设内存 MemTable 刷盘基准大小为 $`M_0`$，层间容量放大倍率为 $`T \ge 2`$，总数据量 $`D = N \cdot E`$ 分布于 $`L = \lceil \log_T(D / M_0) \rceil`$ 层磁盘有序表（SSTable）：
 
-- **Leveled LSM（如 RocksDB 默认策略）**：每层 $`i \in \{1, \dots, L\}`$ 仅维护 1 个键范围互不重叠的全局有序段（Sorted Run）。当第 $`i-1`$ 层满载并向第 $`i`$ 层合并时，最坏需重写容量为其 $`T`$ 倍的下层重叠区间，因此一条数据从 L0 沉到底层 $`L`$ 的最坏字节写放大为 $`\mathrm{WA}_{\text{lev}} \approx T \cdot L`$（均匀键分布重叠下均值为 $`\frac{T+1}{2} L`$）。各层总容量（含 $`M_0`$ 与 $`L`$ 层有序表）呈几何级数 $`M_0(1 + T + \dots + T^L)`$，最底层独占主体，空间放大上界极低：
+- **Leveled LSM（如 RocksDB 默认策略）**：每层 $`i \in \{1, \dots, L\}`$ 仅维护 1 个键范围互不重叠的全局有序段（Sorted Run）。
+  - 第 $`i-1`$ 层满载并向第 $`i`$ 层合并时，最坏需重写容量为其 $`T`$ 倍的下层重叠区间，因此一条数据从 L0 沉到底层 $`L`$ 的最坏字节写放大为 $`\mathrm{WA}_{\text{lev}} \approx T \cdot L`$（均匀键分布重叠下均值为 $`\frac{T+1}{2} L`$）。
+  - 各层总容量（含 $`M_0`$ 与 $`L`$ 层有序表）呈几何级数 $`M_0(1 + T + \dots + T^L)`$，最底层独占主体，空间放大上界极低：
 
 $$
 \mathrm{SA}_{\text{lev}} = \frac{\sum_{i=0}^{L} T^i}{T^L} < \frac{T}{T - 1}.
 $$
 
-当 $`T = 10`$ 时，$`\mathrm{SA}_{\text{lev}} \approx 10/9 = 1.111\times`$。点查时在无 Bloom Filter 情况下至多探查 $`L`$ 层；若为每个 SSTable 配置每键 $`b`$ 比特的均匀 Bloom Filter（回顾 [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md)，最优假阳性率 $`p_{\text{bf}} = e^{-b(\ln 2)^2}`$），期望点查 I/O 骤降至 $`1 + L \cdot p_{\text{bf}}`$。Dayan 等人（Monkey，SIGMOD 2017）进一步利用拉格朗日乘子证明：将更多 Bloom 比特倾斜分配给较小的上层、给最大的底层分配较少比特，能把最坏空查（key 不存在）额外 I/O 从 $`L \cdot e^{-b(\ln 2)^2}`$ 压到 $`\frac{T^{T/(T-1)}}{T-1} e^{-b(\ln 2)^2}`$（所有层均配置过滤器时），直接消去层数因子 $`L`$ [[17]](https://cs-people.bu.edu/mathan/publications/sigmod17-dayan.pdf)。
+当 $`T = 10`$ 时，$`\mathrm{SA}_{\text{lev}} \approx 10/9 = 1.111\times`$。点查时在无 Bloom Filter 情况下至多探查 $`L`$ 层；若为每个 SSTable 配置每键 $`b`$ 比特的均匀 Bloom Filter（回顾 [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md)，最优假阳性率 $`p_{\text{bf}} = e^{-b(\ln 2)^2}`$），期望点查 I/O 骤降至 $`1 + L \cdot p_{\text{bf}}`$。
 
-- **Size-Tiered LSM（如 Cassandra STCS / RocksDB Universal）**：允许每层堆积最多 $`T - 1`$ 个彼此重叠的有序段，攒满后再一次性归并推入下一层。每条数据在每一层只被顺写一次，写放大锐减至 $`\mathrm{WA}_{\text{tier}} \approx L`$；但代价立竿见影——无过滤点查需探测 $`(T-1)L`$ 个有序段，带均匀 Bloom Filter 需 $`1 + (T-1)L \cdot p_{\text{bf}}`$ 次 I/O，且大合并期间需要高达 $`T\times`$（或稳态约 $`2\times`$）的临时冗余空间。
+Dayan 等人（Monkey，SIGMOD 2017）进一步利用拉格朗日乘子证明：将更多 Bloom 比特倾斜分配给较小的上层、给最大的底层分配较少比特，能把最坏空查（key 不存在）额外 I/O 从 $`L \cdot e^{-b(\ln 2)^2}`$ 压到 $`\frac{T^{T/(T-1)}}{T-1} e^{-b(\ln 2)^2}`$（所有层均配置过滤器时），直接消去层数因子 $`L`$ [[17]](https://cs-people.bu.edu/mathan/publications/sigmod17-dayan.pdf)。
+
+- **Size-Tiered LSM（如 Cassandra STCS / RocksDB Universal）**：允许每层堆积最多 $`T - 1`$ 个彼此重叠的有序段，攒满后再一次性归并推入下一层，每条数据在每一层只被顺写一次，写放大锐减至 $`\mathrm{WA}_{\text{tier}} \approx L`$。
+  - 代价在于无过滤点查需探测 $`(T-1)L`$ 个有序段，带均匀 Bloom Filter 需 $`1 + (T-1)L \cdot p_{\text{bf}}`$ 次 I/O，且大合并期间需要高达 $`T\times`$（或稳态约 $`2\times`$）的临时冗余空间。
 
 RUM 猜想（Read-Update-Memory Conjecture） [[14]](https://cs-people.bu.edu/mathan/publications/edbt16-athanassoulis.pdf)：Athanassoulis 等人在 EDBT 2016 将上述现象提炼为一个统一边界——任何存取方法都在读开销（R）、更新开销（U）与内存/存储开销（M）三轴之间受制于守恒式权衡，压低其中任意两项几乎必然抬高第三项：
 - B+Tree 压低了 R，牺牲了随机 U 与页内碎片 M；
 - Leveled LSM 压低了 M 与带 Bloom 时的 R，牺牲了后台合并 U；
 - Size-Tiered LSM 把 U 压到最低，却推高了 R 与合并峰值 M；
-- Bε-Tree 将内部节点（大小 $`B`$）的扇出压到 $`B^{\varepsilon}`$、其余 $`B - B^{\varepsilon}`$ 空间用作节点内写缓冲区（$`\varepsilon \in (0,1]`$），满刷时向单个子节点至少下推 $`(B - B^{\varepsilon})/B^{\varepsilon} \approx B^{1-\varepsilon}`$ 条消息，将批处理写放大降低 $`B^{1-\varepsilon}`$ 量级，把 B+Tree（$`\varepsilon = 1`$）与缓冲仓库树（Buffered Repository Tree，$`\varepsilon \to 0`$）连成了一条连续光谱 [[18]](https://www.usenix.org/system/files/login/articles/login_oct15_05_bender.pdf)。
+- Bε-Tree 将内部节点（大小 $`B`$）的扇出压到 $`B^{\varepsilon}`$、其余 $`B - B^{\varepsilon}`$ 空间用作节点内写缓冲区（$`\varepsilon \in (0,1]`$），满刷时向单个子节点至少下推 $`(B - B^{\varepsilon})/B^{\varepsilon} \approx B^{1-\varepsilon}`$ 条消息。
+  - 批处理写放大因此降低 $`B^{1-\varepsilon}`$ 量级，把 B+Tree（$`\varepsilon = 1`$）与缓冲仓库树（Buffered Repository Tree，$`\varepsilon \to 0`$）连成一条连续光谱 [[18]](https://www.usenix.org/system/files/login/articles/login_oct15_05_bender.pdf)。
 
 ---
 
@@ -372,7 +386,9 @@ RUM 猜想（Read-Update-Memory Conjecture） [[14]](https://cs-people.bu.edu/ma
 | 512 | 10 | 4,608 | 268,173,312 | 280,902,385 | 1.0475× | 1,023 |
 | 1,024 | 11 | 10,240 | 2,146,435,072 | 1,971,035,287 | 0.9183× | 2,047 |
 
-在 $`n = 512`$ 时，Strassen 的总标量运算次数仍比朴素乘法多 4.75%；直到 $`n = 1,024`$ 才首次以 0.9183 倍实现反超。此外，对 Akra-Bazzi 不对称递推 BFPRT（$`T(n) = T(\lfloor n/5 \rfloor) + T(\lfloor 7n/10 \rfloor) + n`$，边界 $`n \le 10`$ 时 $`T(n) = n`$）递推至 $`n = 10^6`$：由于 $`1/5 + 7/10 = 0.9 < 1`$，临界指数 $`p < 1`$，线性合并项主导整棵树，实测比值 $`T(n)/n`$ 在 $`n = 10^2, 10^3, 10^4, 10^5, 10^6`$ 处依次为 4.0800、5.8650、7.1247、7.9960 与 8.6138，严格受限于理论渐近上界 $`1 / (1 - 0.9) = 10`$。
+在 $`n = 512`$ 时，Strassen 的总标量运算次数仍比朴素乘法多 4.75%；直到 $`n = 1,024`$ 才首次以 0.9183 倍实现反超。
+
+此外，对 Akra-Bazzi 不对称递推 BFPRT（$`T(n) = T(\lfloor n/5 \rfloor) + T(\lfloor 7n/10 \rfloor) + n`$，边界 $`n \le 10`$ 时 $`T(n) = n`$）递推至 $`n = 10^6`$：由于 $`1/5 + 7/10 = 0.9 < 1`$，临界指数 $`p < 1`$，线性合并项主导整棵树，实测比值 $`T(n)/n`$ 在 $`n = 10^2, 10^3, 10^4, 10^5, 10^6`$ 处依次为 4.0800、5.8650、7.1247、7.9960 与 8.6138，严格受限于理论渐近上界 $`1 / (1 - 0.9) = 10`$。
 
 ### 4.3 摊还势能验证：二进制计数器、四档增长因子与缩容抖动
 
@@ -387,7 +403,7 @@ RUM 猜想（Read-Update-Memory Conjecture） [[14]](https://cs-people.bu.edu/ma
 | 1.50 | 29 | 276,492 | 2.7649 | [2.00, 3.00] | 4.00 | 33.33% | 是 |
 | 2.00 | 18 | 131,071 | 1.3107 | [1.00, 2.00] | 3.00 | 50.00% | 否 |
 
-四档实测均摊拷贝全部精确落入理论锯齿带 $`[1/(g-1),\, g/(g-1)]`$（之所以落在区间内部而非下界，是因为 $`N = 100,000`$ 并非精确的扩容前夕点）。对 $`g = 2.0`$ 从 $`i = 1`$ 到 1,024 逐一检验 $`\Phi_i = 2i - m_i`$，全部 1,024 步满足 $`\Phi_i \ge 0`$ 且 $`\hat{c}_i \le 3`$。
+四档实测均摊拷贝全部精确落入理论锯齿带 $`[1/(g-1),\, g/(g-1)]`$（落在区间内部而不是下界，因为 $`N = 100,000`$ 刚好不在扩容前夕点）。对 $`g = 2.0`$ 从 $`i = 1`$ 到 1,024 逐一检验 $`\Phi_i = 2i - m_i`$，全部 1,024 步满足 $`\Phi_i \ge 0`$ 且 $`\hat{c}_i \le 3`$。
 
 缩容抖动反例 vs 1/4 滞回修复：从满载边界 $`n = m = 256`$ 出发，交替执行 200 次 `push` 与 `pop`：
 - **1/2 立即缩容**：每一步都触发重分配，共扩容/缩容 200 次，总工作量 51,400，单步均值 257.00（即 $`\Theta(n)`$）；
@@ -448,7 +464,7 @@ RUM 猜想（Read-Update-Memory Conjecture） [[14]](https://cs-people.bu.edu/ma
 
 ![调大 LSM 层倍率 T 会压低分片写放大，却推高分层写或无过滤读](assets/23-complexity-recurrences-and-amortized-analysis/fig-05.svg)
 
-图 5 与上表直观呈现了 RUM 守恒约束：增大 $`T`$ 能让 Leveled 的空间放大一路压到 1.032×、层数降到 2 层，但写放大反手攀升至 64×（已达 B+Tree 4 KiB 随机写放大的两倍）；而在 Tiered 策略下，增大 $`T`$ 把写放大压到了惊人的 2×，代价却是无过滤读放大飙向 62 次、合并峰值空间膨胀到 32 倍。
+图 5 与上表直观呈现了 RUM 守恒约束：增大 $`T`$ 能让 Leveled 的空间放大一路压到 1.032×、层数降到 2 层，但写放大反手攀升至 64×（已达 B+Tree 4 KiB 随机写放大的两倍）；而在 Tiered 策略下，增大 $`T`$ 把写放大压到了 2×，代价却是无过滤读放大飙向 62 次、合并峰值空间膨胀到 32 倍。
 
 ---
 
@@ -458,25 +474,30 @@ RUM 猜想（Read-Update-Memory Conjecture） [[14]](https://cs-people.bu.edu/ma
 
 表面上都是「几何扩容、均摊 $`O(1)`$」，四大主流语言与核心库在增长因子 $`g`$ 和缩容策略上却给出了各具针对性的数学解法：
 
-1. **Meta Folly `FBVector` 与 MSVC（$`g = 1.5`$）vs GCC `libstdc++` / LLVM `libc++`（$`g = 2.0`$）**：Folly 官方设计文档明确证明了第 3.2 节的黄金比例不等式——凡是满足 $`g \ge \phi \approx 1.618`$ 的扩容序列，新块永远大于历史上全部已释放旧块之和，分配器无法复用早前的连续空洞 [[5]](https://github.com/facebook/folly/blob/main/folly/docs/FBVector.md)。因此 `FBVector` 与 MSVC `std::vector` 放弃 2 倍扩容而采用 1.5 倍，用每步多付 1 单位摊还代价（$`\hat{c}`$ 从 3 升至 4）换取分配器复用能力与峰值浪费从 50% 降到 33.3%。
-2. **Go `runtime/slice.go` 的平滑分段退火**：Go 1.18 引入了以 `threshold = 256` 为界的平滑分段扩容策略（后于 Go 1.22 抽离为独立的 `nextslicecap` 函数）——小切片（`oldCap < 256`）直接 2 倍扩容以减少初始重分配次数；超过 256 后改为 `newcap += (newcap + 3 * 256) >> 2`，随着容量增大平滑过渡到 1.25 倍 [[6]](https://github.com/golang/go/blob/master/src/runtime/slice.go)。这相当于把小规模的拷贝敏感区与大规模的内存浪费敏感区拆开治理，既保留 $`O(1)`$ 摊还，又避免了大数组动辄多占一倍堆内存。
-3. **CPython `Objects/listobject.c`（$`g \approx 1.125`$）**：Python 列表对象在 `list_resize` 中按 `new_allocated = ((size_t)newsize + (newsize >> 3) + 6) & ~(size_t)3` 计算新容量，大列表渐近增长因子约 $`9/8 = 1.125`$ [[7]](https://github.com/python/cpython/blob/main/Objects/listobject.c)。因为 Python 列表只存指针（拷贝 8 字节指针成本低），而解释器进程往往同时存活海量列表，把峰值空间浪费压到 11.1% 远比少做几次指针 `memcpy` 划算。
-4. **Rust `std::vec::Vec` 的显式缩容契约**：Rust 标准库文档保证 `push` 均摊 $`O(1)`$，但特意规定 `pop` 与 `clear` 绝不自动缩容，仅在调用方主动调用 `shrink_to_fit` 或 `shrink_to` 时释放多余容量 [[8]](https://doc.rust-lang.org/std/vec/struct.Vec.html)。这在接口设计层面彻底根除了边界往复导致的 $`\Theta(n)`$ 缩容抖动。
+1. **Meta Folly `FBVector` 与 MSVC（$`g = 1.5`$）vs GCC `libstdc++` / LLVM `libc++`（$`g = 2.0`$）**：Folly 官方设计文档明确证明了第 3.2 节的黄金比例不等式——凡是满足 $`g \ge \phi \approx 1.618`$ 的扩容序列，新块永远大于历史上全部已释放旧块之和，分配器无法复用早前的连续空洞 [[5]](https://github.com/facebook/folly/blob/main/folly/docs/FBVector.md)。
+   - 因此 `FBVector` 与 MSVC `std::vector` 放弃 2 倍扩容而采用 1.5 倍，用每步多付 1 单位摊还代价（$`\hat{c}`$ 从 3 升至 4）换取分配器复用能力，同时把峰值浪费从 50% 降到 33.3%。
+2. **Go `runtime/slice.go` 的平滑分段退火**：Go 1.18 引入了以 `threshold = 256` 为界的平滑分段扩容策略（后于 Go 1.22 抽离为独立的 `nextslicecap` 函数）——小切片（`oldCap < 256`）直接 2 倍扩容以减少初始重分配次数 [[6]](https://github.com/golang/go/blob/master/src/runtime/slice.go)。
+   - 超过 256 后改为 `newcap += (newcap + 3 * 256) >> 2`，随容量增大平滑过渡到 1.25 倍，既保留 $`O(1)`$ 摊还，又避免大数组动辄多占一倍堆内存。
+3. **CPython `Objects/listobject.c`（$`g \approx 1.125`$）**：Python 列表对象在 `list_resize` 中按 `new_allocated = ((size_t)newsize + (newsize >> 3) + 6) & ~(size_t)3` 计算新容量，大列表渐近增长因子约 $`9/8 = 1.125`$ [[7]](https://github.com/python/cpython/blob/main/Objects/listobject.c)。
+   - Python 列表只存指针（拷贝 8 字节指针成本低），解释器进程往往同时存活海量列表，把峰值空间浪费压到 11.1% 比少做几次指针 `memcpy` 划算。
+4. **Rust `std::vec::Vec` 的显式缩容设计**：Rust 标准库文档保证 `push` 均摊 $`O(1)`$，同时明确 `pop` 与 `clear` 绝不自动缩容，仅在调用方主动调用 `shrink_to_fit` 或 `shrink_to` 时释放多余容量 [[8]](https://doc.rust-lang.org/std/vec/struct.Vec.html)，在接口层根除边界往复导致的 $`\Theta(n)`$ 缩容抖动。
 
-### 5.2 【公开案例】Redis 有序集合为何用 `p = 0.25` 跳表替代红黑树
+### 5.2 【公开案例】Redis 有序集合为何用 p = 0.25 跳表替代红黑树
 
 Redis 的有序集合（Sorted Set，支撑排行榜、延迟队列与范围分页）在 `src/t_zset.c` 中选择了跳表而非红黑树或 AVL 树，并在 `src/server.h` 中将参数硬编码为 `ZSKIPLIST_P = 0.25` 与 `ZSKIPLIST_MAXLEVEL = 32` [[10]](https://github.com/redis/redis/blob/unstable/src/t_zset.c)。
 
 这两个常量背后有三条严密的数学理由：
 - **容量上限刚好匹配 64 位地址空间**：当 $`p = 1/4`$ 时，达到第 32 层需要 $`(1/0.25)^{32} = 4^{32} = 2^{64}`$ 个节点，源码注释直白写明「对 $`2^{64}`$ 个元素已经足够」；
-- **指针内存节省三分之一且不损比较次数**：如定理 3 与第 4.4 节所示，$`p = 0.25`$ 与 $`p = 0.50`$ 的渐近查找比较系数严格同为 2.8854（仅比理论极值 $`1/e`$ 高 6.15%），却把每个节点的前向指针数组从平均 2.00 项压到 1.3333 项，在以内存成本为核心瓶颈的 KV 缓存中收益立竿见影；
-- **范围扫描与工程简洁性**：跳表底层本身就是有序双向链表，执行 `ZRANGE` 只需定位起点后沿第 1 层顺序扫过，无需红黑树中序遍历的回溯指针；同时跳表节点变更仅影响局部前驱指针，免去了复杂的旋转平衡代码。
+- **指针内存节省三分之一且不损比较次数**：如定理 3 与第 4.4 节所示，$`p = 0.25`$ 与 $`p = 0.50`$ 的渐近查找比较系数严格同为 2.8854（仅比理论极值 $`1/e`$ 高 6.15%），却把每节点前向指针数组从平均 2.00 项压到 1.3333 项；
+- **范围扫描与工程简洁性**：跳表底层是有序双向链表，执行 `ZRANGE` 只需定位起点后沿第 1 层顺序扫过，无需红黑树中序遍历回溯指针，节点变更也仅影响局部前驱指针。
 
 ### 5.3 【公开案例】MySQL/RocksDB 对比 InnoDB 的 RUM 实战与 Monkey 优化
 
 2017 年 Siying Dong 等人在 CIDR 2017 发表了关于 RocksDB 空间放大优化的经典工业报告 [[15]](https://www.cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf)。研究团队针对 Flash SSD 在大规模 OLTP 场景中「容量先于 IOPS 触顶」的现实约束，系统性把 RocksDB（MyRocks）与 MySQL 默认的 B+Tree 引擎 InnoDB 放到 TPC-C、LinkBench 及线上生产库中对照：
-- **空间放大减半**：B+Tree 引擎因页内碎片（平均约 69% 填充率）、页对齐与固定页压缩困难，长期运行后空间开销居高不下；而 RocksDB 通过 Leveled Compaction（$`T = 10`$ 下理论空间放大 $`\approx 1.111\times`$）叠加动态层大小调整（Dynamic Level Size，让最底层始终贴紧实际数据规模，避免上层未满时比例失调），在 TPC-C、LinkBench 与生产库实测中将存储占用压到 InnoDB 的一半以下，同时保持了与之持平甚至更优的 OLTP 吞吐 [[15]](https://www.cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf)。
-- **读放大用少量内存换回**：RocksDB 为每个 SSTable 挂接常驻内存的 Bloom Filter，把多层的磁盘点查过滤掉 99% 以上。随后学术界与工业界又沿着 Dayan 等人 Monkey 论文的拉格朗日最优分配思路演进——把有限的 Bloom 内存更多倾斜给容量仅为总数据 1%–10% 的上层 SSTable，用极小的内存增量抹掉最坏空查对层数 $`L`$ 的线性依赖 [[17]](https://cs-people.bu.edu/mathan/publications/sigmod17-dayan.pdf)。
+- **空间放大减半**：B+Tree 引擎因页内碎片（平均约 69% 填充率）、页对齐与固定页压缩困难，长期运行后空间开销居高不下。
+  - RocksDB 通过 Leveled Compaction（$`T = 10`$ 下理论空间放大 $`\approx 1.111\times`$）叠加动态层大小调整（Dynamic Level Size），在 TPC-C、LinkBench 与生产库实测中将存储占用压到 InnoDB 的一半以下，同时保持持平甚至更优的 OLTP 吞吐 [[15]](https://www.cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf)。
+- **读放大用少量内存换回**：RocksDB 为每个 SSTable 挂接常驻内存的 Bloom Filter，把多层的磁盘点查过滤掉 99% 以上。
+  - 随后沿着 Dayan 等人 Monkey 论文的拉格朗日最优分配思路，把有限的 Bloom 内存更多倾斜给容量仅占总数据 1%–10% 的上层 SSTable，用极小内存增量抹掉最坏空查对层数 $`L`$ 的线性依赖 [[17]](https://cs-people.bu.edu/mathan/publications/sigmod17-dayan.pdf)。
 
 ![B+Tree 与两类 LSM 在读、写、空间三轴各有取舍](assets/23-complexity-recurrences-and-amortized-analysis/fig-06.svg)
 
@@ -487,9 +508,12 @@ Redis 的有序集合（Sorted Set，支撑排行榜、延迟队列与范围分�
 以下为按机制构造的示意算例。设想一个面向代码与知识库的实时大模型 RAG 检索平台，需维护 $`10^8`$ 条文档切片（每条含元数据、原文摘要与压缩向量），同时面临两股截然不同的流量：后台知识库持续高频流式入库更新（写密集），前端大模型推理请求按元数据过滤并做低延迟点查与近似近邻召回（读延迟敏感）。
 
 直接用本章四套数学工具拆解系统设计：
-1. **外存主索引按 RUM 选型**：若直接把高频更新的文档元数据和倒排贴表塞进 16 KiB 页的 B+Tree，每条 128 B 更新都会引发 128 倍整页随机写放大，迅速打满 SSD 擦写带宽；改用 $`T = 10`$ 的 Leveled LSM 存储元数据与正文，将空间放大压在 1.11× 附近，并配置每键 10 bit 的非均匀 Bloom Filter（Monkey 思路），使前端按文档 ID 精确拉取上下文的磁盘点查维持在 1.02 次 I/O 左右。
-2. **后台 Compaction 与摊还延迟解耦**：LSM-Tree 的顺序写均摊代价低，但突发的大层 Compaction 会瞬间抢占 SSD 带宽并拉高前端 P99 延迟（[MATH-21](./21-queueing-theory-and-performance.md) 讨论过突发服务方差如何放大排队尾部）。工程上用势能法思路把后台合并拆成细粒度子任务并用令牌桶限速（Pacing），相当于强制把势能泄洪均匀分摊到日常时间片中，防止尖峰穿透 SLA。
-3. **内存向量缓冲区采用滞回扩缩容**：增量向量缓存池在批量入库时按 1.5 倍几何扩容（小于黄金比例 $`\phi`$，便于堆内存复用且控制峰值浪费在 33% 以内）；当离线索引构建完成释放旧批次时，仅在占用率跌破 25% 且经过冷静窗口后才触发缩容，避免高峰期在容量阈值边缘来回抖动。
+1. **外存主索引按 RUM 选型**：若把高频更新的文档元数据和倒排贴表直接塞进 16 KiB 页的 B+Tree，每条 128 B 更新都会引发 128 倍整页随机写放大，迅速打满 SSD 擦写带宽。
+   - 改用 $`T = 10`$ 的 Leveled LSM 存储元数据与正文，将空间放大压在 1.11× 附近，并配置每键 10 bit 的非均匀 Bloom Filter（Monkey 思路），使前端按文档 ID 精确拉取上下文的磁盘点查维持在 1.02 次 I/O 左右。
+2. **后台 Compaction 与摊还延迟解耦**：LSM-Tree 的顺序写均摊代价低，但突发的大层 Compaction 会瞬间抢占 SSD 带宽并拉高前端 P99 延迟（[MATH-21](./21-queueing-theory-and-performance.md) 讨论过突发服务方差如何放大排队尾部）。
+   - 工程上用势能法思路把后台合并拆成细粒度子任务并用令牌桶限速（Pacing），把势能泄洪均匀分摊到日常时间片中，防止尖峰穿透 SLA。
+3. **内存向量缓冲区采用滞回扩缩容**：增量向量缓存池在批量入库时按 1.5 倍几何扩容（小于黄金比例 $`\phi`$，便于堆内存复用且控制峰值浪费在 33% 以内）。
+   - 当离线索引构建完成释放旧批次时，仅在占用率跌破 25% 且经过冷静窗口后才触发缩容，避免高峰期在容量阈值边缘来回抖动。
 
 ---
 
@@ -503,19 +527,25 @@ Redis 的有序集合（Sorted Set，支撑排行榜、延迟队列与范围分�
 
 **Q2：既然摊还代价已经是 $`O(1)`$，为什么高实时服务还要在扩容或 LSM Compaction 时担心 P99 延迟？**
 
-摊还分析封顶的是序列总和 $`\sum c_i`$，并不承诺单步延迟 $`c_i`$ 有常数上界。当动态数组在 $`10^7`$ 规模触发一次扩容拷贝，或 LSM-Tree 在 L0 文件堆积过多触发写停顿（Write Stall）时，单次请求的延迟仍可能高达几十毫秒，直接击穿微服务的 P99 尾延迟目标。若业务要求严格单步最坏 $`O(1)`$，就需要把一次性搬迁拆成增量迁移（如 Redis 字典的渐进式 rehash：每次请求顺手搬移一两个桶），用「去摊还（De-amortization）」换取确定性尾延迟。
+摊还分析封顶的是序列总和 $`\sum c_i`$，并不承诺单步延迟 $`c_i`$ 有常数上界。当动态数组在 $`10^7`$ 规模触发一次扩容拷贝，或 LSM-Tree 在 L0 文件堆积过多触发写停顿（Write Stall）时，单次请求的延迟仍可能高达几十毫秒，直接击穿微服务的 P99 尾延迟目标。
+
+若业务要求严格单步最坏 $`O(1)`$，就需要把一次性搬迁拆成增量迁移（如 Redis 字典的渐进式 rehash：每次请求顺手搬移一两个桶），用「去摊还（De-amortization）」换取确定性尾延迟。
 
 **Q3：既然 B+Tree 的 16 KiB 页随机写放大高达 128×，为什么绝大多数核心关系数据库（PostgreSQL、InnoDB）仍以 B+Tree 为默认索引？**
 
-因为真实 OLTP 业务并非纯均匀随机单条写：第一，Buffer Pool 会把热门页留在内存中合并数十甚至数百次修改后再异步刷脏，实际落盘写放大远低于最坏值 $`P/E`$；第二，B+Tree 叶子页内天然按键严格有序且无多版本重叠段，范围扫描（`BETWEEN`、`ORDER BY ... LIMIT`）只需顺序扫过相邻叶页，而 LSM-Tree 做短范围扫描时往往要同时合并多层 SSTable（Bloom Filter 无法加速任意范围扫描，除非额外引入前缀过滤器）；第三，关系数据库需要高并发的细粒度行锁与事务隔离，Lehman-Yao B-Tree 经过数十年工程打磨已极其成熟 [[12]](https://github.com/postgres/postgres/blob/master/src/backend/access/nbtree/README)。
+真实 OLTP 业务极少是纯均匀随机单条写：第一，Buffer Pool 会把热门页留在内存中合并数十甚至数百次修改后再异步刷脏，实际落盘写放大远低于最坏值 $`P/E`$。
+
+第二，B+Tree 叶子页内天然按键严格有序且无多版本重叠段，范围扫描（`BETWEEN`、`ORDER BY ... LIMIT`）只需顺序扫过相邻叶页，而 LSM-Tree 做短范围扫描时往往要同时合并多层 SSTable（Bloom Filter 无法加速任意范围扫描，除非额外引入前缀过滤器）。第三，关系数据库需要高并发的细粒度行锁与事务隔离，Lehman-Yao B-Tree 经过数十年工程打磨已极其成熟 [[12]](https://github.com/postgres/postgres/blob/master/src/backend/access/nbtree/README)。
 
 **Q4：主定理里 $`T(n) = 2T(n/2) + n\log n`$ 为什么能直接套情形 2 得到 $`\Theta(n\log^2 n)`$，而 $`T(n) = 2T(n/2) + n/\log n`$ 却不行？**
 
-因为扩展版主定理情形 2 要求合并项 $`f(n) = \Theta(n^{\log_b a} \log^k n)`$ 中的指数 $`k \ge 0`$。对 $`n\log n`$，$`k = 1 \ge 0`$，逐层求和 $`\sum_{m=1}^{\log n} m = \Theta(\log^2 n)`$ 成立；而对 $`n/\log n`$，$`k = -1`$，逐层求和落在了调和级数 $`\sum_{m=1}^{\log n} \frac{1}{m} = \Theta(\ln\log n)`$ 上，既不像 $`k \ge 0`$ 那样多乘一个 $`\log n`$，也不像情形 1 那样存在多项式衰减 $`n^{-\varepsilon}`$。遇到 $`k < 0`$ 或非多项式差距时，直接画递归树求和或套 Akra-Bazzi 积分最稳妥。
+因为扩展版主定理情形 2 要求合并项 $`f(n) = \Theta(n^{\log_b a} \log^k n)`$ 中的指数 $`k \ge 0`$。对 $`n\log n`$，$`k = 1 \ge 0`$，逐层求和 $`\sum_{m=1}^{\log n} m = \Theta(\log^2 n)`$ 成立。
+
+而对 $`n/\log n`$，$`k = -1`$，逐层求和落在调和级数 $`\sum_{m=1}^{\log n} \frac{1}{m} = \Theta(\ln\log n)`$ 上，既不像 $`k \ge 0`$ 那样多乘一个 $`\log n`$，也不像情形 1 那样存在多项式衰减 $`n^{-\varepsilon}`$。遇到 $`k < 0`$ 或非多项式差距时，直接画递归树求和或套 Akra-Bazzi 积分最稳妥。
 
 **Q5：外存排序和索引都强调高扇出 $`M/B`$ 或 $`B`$，那把 B+Tree 页大小从 4 KiB 无脑调大到 256 KiB 是不是总能更快？**
 
-恰恰相反，页大小本身存在倒 U 形拐点。把页调大到 256 KiB 虽能把树高再压低半层，但会同时恶化三件事：单条随机更新的写放大 $`P/E`$ 膨胀 64 倍；点查读取一条 128 B 记录被迫从 SSD 搬回 256 KiB（读带宽浪费）；页内二分查找与页级锁争用加剧，且半满页浪费的绝对字节数成倍放大。因此主流数据库大多将页大小锁在 4 KiB、8 KiB（PostgreSQL）或 16 KiB（InnoDB）的甜蜜区。
+页大小本身存在倒 U 形拐点，调大反而会变慢。把页调大到 256 KiB 虽能把树高再压低半层，但会同时恶化三件事：单条随机更新的写放大 $`P/E`$ 膨胀 64 倍；点查读取一条 128 B 记录被迫从 SSD 搬回 256 KiB（读带宽浪费）；页内二分查找与页级锁争用加剧，且半满页浪费的绝对字节数成倍放大。因此主流数据库大多将页大小锁在 4 KiB、8 KiB（PostgreSQL）或 16 KiB（InnoDB）的区间。
 
 ### 6.2 工程师复杂度与存储权衡自检清单
 
@@ -526,7 +556,7 @@ Redis 的有序集合（Sorted Set，支撑排行榜、延迟队列与范围分�
 | 3 | 摊还与尾部 | 业务能否容忍均摊背后的单步扩容/合并毛刺 | 未做渐进迁移导致 P99 周期性尖峰 |
 | 4 | 扩容因子 | 动态容器增长因子是否权衡了拷贝、浪费与内存复用 | 大缓冲区 2 倍扩容触发 OOM 或堆碎片 |
 | 5 | 缩容滞回 | 支持缩容的容器是否在扩容点与缩容点间留够滞回带 | 半满即缩容导致边界交替请求退化为 $`\Theta(n)`$ |
-| 6 | 随机结构 | 跳表/哈希参数是否核对过指针内存与期望比较次数 | 盲选 `p = 0.5` 多耗 50% 指针内存 |
+| 6 | 随机结构 | 跳表/哈希参数是否核对过指针内存与期望比较次数 | 盲选 $`p = 0.5`$ 多耗 50% 指针内存 |
 | 7 | 外存扇入 | 外部排序与批处理是否用满 $`M/B`$ 路归并扇入 | 2 路外排反复全盘读写拖慢十倍 |
 | 8 | RUM 权衡 | 索引选型是否对齐读/写/空间主矛盾并配齐 Bloom 预算 | 写多读少用无缓冲 B+Tree，或 LSM 漏配 Bloom |
 

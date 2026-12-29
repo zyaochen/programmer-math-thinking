@@ -3,9 +3,9 @@
 > **一句话**：把方程求解改写为迭代 $`x_{k+1} = T(x_k)`$ 后，决定系统必然收敛还是发散失控的数学开关只有一个——算子 $`T`$ 在某个完备度量空间与匹配范数下，是否满足严格压缩条件 $`d(T(x), T(y)) \le \gamma d(x, y)`$（$`\gamma \in [0, 1)`$）。
 >
 > 🎯 **这篇解决什么问题**：
-> - 为什么计算器输入任意实数反复按 `cos` 键都会锁死在 0.739085，而线性迭代 $`x_{k+1} = 1.2 x_k - 0.2`$ 离解仅差 0.05 却会逐轮逃逸；
+> - 为什么计算器输入任意实数反复按 cos 键都会锁死在 0.739085，而线性迭代 $`x_{k+1} = 1.2 x_k - 0.2`$ 离解仅差 0.05 却会逐轮逃逸；
 > - 为什么 Google PageRank 必须加入阻尼因子 $`d = 0.85`$，从而在十亿级网页图上仅跑几十轮就能锁定唯一排序；
-> - 为什么矩阵范数 $`\|\mathbf{M}\|_\infty = 4.5 > 1`$ 不代表线性迭代 $`\mathbf{x}_{k+1} = \mathbf{M}\mathbf{x}_k + \mathbf{b}`$ 必然发散，真正充要的判据为何是谱半径 $`\rho(\mathbf{M}) < 1`$；
+> - 为什么矩阵范数 $`\|\mathbf{M}\|_\infty = 4.5 > 1`$ 时线性迭代 $`\mathbf{x}_{k+1} = \mathbf{M}\mathbf{x}_k + \mathbf{b}`$ 仍可能收敛，真正充要的判据为何是谱半径 $`\rho(\mathbf{M}) < 1`$；
 > - 为什么强化学习中「最优价值依赖下一步最优价值」的贝尔曼最优方程不会陷入死循环，且只需在 $`\ell_\infty`$ 范数下三步即可证出值迭代必然收敛到唯一最优值 $`\mathbf{v}^*`$。
 >
 > 阅读路径与实证说明：第 1 章以三个跨领域现象引出不动点视角；第 2–3 章建立完备度量空间、蛛网几何、谱半径判据与 Banach 不动点定理完整证明，并严格推导贝尔曼期望与最优算子的 $`\ell_\infty`$ 压缩性；第 4 章用纯 Python 标准库给出五组数值实证；第 5–6 章剖析公开案例、构造分布式反馈震荡示意，并以直觉 Q&A 与自检表收口。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
@@ -14,9 +14,10 @@
 
 - **结论 1（Banach 压缩映射的四个确定性红利）**：在完备度量空间 $`(\mathcal{X}, d)`$ 上，只要自映射 $`T: \mathcal{X} \to \mathcal{X}`$ 满足统一压缩率 $`\gamma \in [0, 1)`$，Banach 不动点定理一次性担保存在性、唯一性、任意初值出发的 $`\gamma^k`$ 几何收敛速度，以及可直接计算的先验与后验误差界 [[1]](https://doi.org/10.4064/fm-3-1-133-181) [[4]](https://www.wiley.com/en-us/Introductory+Functional+Analysis+with+Applications-p-9780471504597)。
 - **结论 2（完备性与严格小于 1 缺一不可）**：把压缩条件放宽为 $`d(T(x), T(y)) < d(x, y)`$（缺少统一上界 $`\gamma < 1`$），或去掉完备性（如有理数域 $`\mathbb{Q}`$ 逼近 $`\sqrt{2}`$ 的柯西列），不动点存在性都会失效 [[5]](https://books.google.com/books?id=kwqzPAAACAAJ)。
-- **结论 3（线性迭代的充要判据是谱半径而非单一范数）**：线性迭代 $`\mathbf{x}_{k+1} = \mathbf{M}\mathbf{x}_k + \mathbf{b}`$ 对任意初值收敛的充要条件是谱半径 $`\rho(\mathbf{M}) < 1`$ [[6]](https://doi.org/10.1007/978-3-642-05156-2) [[7]](https://doi.org/10.1137/1.9780898718003)。非正规阵即便 $`\|\mathbf{M}\|_\infty = 4.5 > 1`$，只要 $`\rho(\mathbf{M}) = 0.5 < 1`$，仍存在适配范数使其严格压缩并在短暂抬升后指数衰减 [[16]](https://doi.org/10.1017/CBO9781139020411)。
-- **结论 4（PageRank 与 Bellman 算子共享同一套压缩结构）**：PageRank 靠阻尼因子 $`d = 0.85`$ 在概率单纯形的 $`\ell_1`$ 范数下成为 $`d`$-压缩 [[8]](https://doi.org/10.1016/S0169-7552%2898%2900110-X) [[9]](https://doi.org/10.1515/9781400830329)；贝尔曼期望算子 $`\mathcal{T}^\pi`$ 与最优算子 $`\mathcal{T}^*`$ 靠折现因子 $`\gamma \in [0, 1)`$ 在 $`\ell_\infty`$ 范数下成为 $`\gamma`$-压缩 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[10]](https://doi.org/10.1002/9780470316887)。
-- **结论 5（后验误差界远紧于先验界，隐式网络同样受压缩契约约束）**：实测中 Banach 后验界可比先验界紧出三到七个数量级；前沿深度平衡模型（DEQ）一旦失去局部压缩或单调性约束，前向求根器即出现训练失稳 [[13]](https://arxiv.org/abs/1909.01377) [[14]](https://arxiv.org/abs/2006.08591)。
+- **结论 3（线性迭代的充要判据是谱半径而非单一范数）**：线性迭代 $`\mathbf{x}_{k+1} = \mathbf{M}\mathbf{x}_k + \mathbf{b}`$ 对任意初值收敛的充要条件是谱半径 $`\rho(\mathbf{M}) < 1`$ [[6]](https://doi.org/10.1007/978-3-642-05156-2) [[7]](https://doi.org/10.1137/1.9780898718003)。
+  - 非正规阵即便 $`\|\mathbf{M}\|_\infty = 4.5 > 1`$，只要 $`\rho(\mathbf{M}) = 0.5 < 1`$，仍存在适配范数使其严格压缩并在短暂抬升后指数衰减 [[16]](https://doi.org/10.1017/CBO9781139020411)。
+- **结论 4（PageRank 与 Bellman 算子共享压缩结构）**：PageRank 靠阻尼 $`d = 0.85`$ 在概率单纯形 $`\ell_1`$ 下成 $`d`$-压缩 [[8]](https://doi.org/10.1016/S0169-7552%2898%2900110-X) [[9]](https://doi.org/10.1515/9781400830329)；Bellman 算子 $`\mathcal{T}^\pi, \mathcal{T}^*`$ 靠折现 $`\gamma \in [0, 1)`$ 在 $`\ell_\infty`$ 下成 $`\gamma`$-压缩 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[10]](https://doi.org/10.1002/9780470316887)。
+- **结论 5（后验误差界远紧于先验界，隐式网络同样受压缩条件约束）**：实测中 Banach 后验界可比先验界紧出三到七个数量级；前沿深度平衡模型（DEQ）一旦失去局部压缩或单调性约束，前向求根器即出现训练失稳 [[13]](https://arxiv.org/abs/1909.01377) [[14]](https://arxiv.org/abs/2006.08591)。
 
 本篇位于全书「收敛与优化（Convergence & Optimization）」维度中段：承接 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的确定性凸优化，将收敛分析升维至一般度量空间与非线性算子，既为 [MATH-10](./10-stochastic-approximation-and-modern-optimizers.md) 的含噪随机逼近提供确定性骨架，又深度吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 3 章与附录 C 的证明框架 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，直通 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 的动态规划算法。
 
@@ -24,7 +25,7 @@
 
 | 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
 |---|---|---|---|
-| 第 1 章 | 看似无关的迭代为何共享收敛开关 | 迭代动力学、阻尼、递归方程 | `cos` 求根、PageRank、RL 价值估计 |
+| 第 1 章 | 看似无关的迭代为何共享收敛开关 | 迭代动力学、阻尼、递归方程 | cos 求根、PageRank、RL 价值估计 |
 | 第 2 章 | 如何定义完备空间、压缩与范数匹配 | 度量空间、柯西列、蛛网图、谱半径 | 识别非正规阵假警报、选对收敛范数 |
 | 第 3 章 | Banach 与 Bellman 压缩如何严密证出 | 三角不等式、Gelfand 公式、$`\max`$ 非扩张 | 先验/后验停机界、$`\mathcal{T}^*`$ 唯一最优解 |
 | 第 4 章 | 五组核心机制的精确数值边界是什么 | 1D/牛顿、4 节点图、3×3 阵、4 状态 MDP | 实证后验界紧度、有理数非完备反例 |
@@ -35,13 +36,13 @@
 
 ## 第 1 章 · 动机与直觉：为什么同一个迭代循环，换个系数就会彻底失控
 
-工程与算法代码里最常见的一类求解骨架往往只有三行：选一个初值 `x`，反复执行 `x = step(x)`，直到前后两步变化小于阈值 `eps`。求平方根、解稀疏线性方程、算网页排序、估计强化学习状态价值乃至推理隐式深度网络，底层都是同一个不动点循环。工程师真正关心的三个问题是：循环必然停机吗，换初值会不会停到另一个解上，以及迭代过慢或发散时该改哪个参数。
+工程与算法代码里最常见的一类求解骨架往往只有三行：选一个初值 $`x`$，反复执行 `x = step(x)`，直到前后两步变化小于阈值 eps。求平方根、解稀疏线性方程、算网页排序、估计强化学习状态价值乃至推理隐式深度网络，底层都是同一个不动点循环。工程师真正关心的三个问题是：循环必然停机吗，换初值会不会停到另一个解上，以及迭代过慢或发散时该改哪个参数。
 
-### 1.1 动机算例一：计算器反复按 `cos` 与一步逃逸的线性迭代
+### 1.1 动机算例一：计算器反复按 cos 与一步逃逸的线性迭代
 
-在弧度制计算器上任输一个实数（0、1 或 -100），连续按 `cos` 键：从 0 出发的轨迹为 `0 -> 1 -> 0.540302 -> 0.857553 -> 0.654290 -> 0.793480`，大约 30 步后屏幕锁死在 0.739085（Dottie 数），满足 $`\cos(x^*) = x^*`$。换任何一个初始实数，最终都汇聚到这同一个数。
+在弧度制计算器上任输一个实数（0、1 或 -100），连续按 cos 键：从 0 出发的轨迹为 0 -> 1 -> 0.540302 -> 0.857553 -> 0.654290 -> 0.793480，大约 30 步后屏幕锁死在 0.739085（Dottie 数），满足 $`\cos(x^*) = x^*`$。换任何一个初始实数，最终都汇聚到这同一个数。
 
-对比结构简单得多的线性映射 $`f_2(x) = 1.2 x - 0.2`$。它显然有精确解 $`x^* = 1.0`$。可只要初值 $`x_0 = 1.05`$（离真解仅差 0.05），跑十步就一路逃逸：`1.05 -> 1.06 -> 1.072 -> ... -> 1.309587`，每步偏差精确放大 1.2 倍。同样存在精确解，仅仅因为交点斜率绝对值从 $`\sin(x^*) \approx 0.674 < 1`$ 跨过 1 变成 1.2，结果就从全局锁定反转为指数发散。
+对比结构简单得多的线性映射 $`f_2(x) = 1.2 x - 0.2`$。它显然有精确解 $`x^* = 1.0`$。可只要初值 $`x_0 = 1.05`$（离真解仅差 0.05），跑十步就一路逃逸：1.05 -> 1.06 -> 1.072 -> ... -> 1.309587，每步偏差精确放大 1.2 倍。同样存在精确解，仅仅因为交点斜率绝对值从 $`\sin(x^*) \approx 0.674 < 1`$ 跨过 1 变成 1.2，结果就从全局锁定反转为指数发散。
 
 ### 1.2 动机算例二：十亿网页的 PageRank 为何硬加阻尼 0.85
 
@@ -96,7 +97,8 @@ $$
 
 求根方程 $`g(x) = 0`$ 可改写为 $`x = x - \alpha g(x)`$，线性方程 $`\mathbf{A}\mathbf{x} = \mathbf{b}`$ 可按分裂改写为 $`\mathbf{x} = \mathbf{M}\mathbf{x} + \mathbf{b}'`$，微分方程初值问题可化为积分不动点方程 [[4]](https://www.wiley.com/en-us/Introductory+Functional+Analysis+with+Applications-p-9780471504597)，因此不动点是迭代计算的通用标准型。使用定义 3 时必须守住两条硬边界：
 
-1. **必须存在统一常数 $`\gamma < 1`$**：仅要求 $`d(T(x), T(y)) < d(x, y)`$（弱压缩）不够。反例：在完备空间 $`\mathbb{R}`$ 上取 $`T(x) = \ln(1 + e^x)`$，导数 $`T'(x) = \frac{e^x}{1 + e^x} \in (0, 1)`$，故处处严格缩短距离；但因 $`\ln(1 + e^x) > x`$ 恒成立，方程无解——症结在于 $`x \to +\infty`$ 时斜率逼近 1，不存在小于 1 的统一上界。
+1. **必须存在统一常数 $`\gamma < 1`$**：仅要求 $`d(T(x), T(y)) < d(x, y)`$（弱压缩）不够。
+   - 反例：完备空间 $`\mathbb{R}`$ 上 $`T(x) = \ln(1 + e^x)`$ 导数 $`T'(x) = \frac{e^x}{1 + e^x} \in (0, 1)`$ 处处缩短距离，但因 $`T(x) > x`$ 恒成立且 $`x \to +\infty`$ 时斜率逼近 1，方程无解。
 2. **必须是自映射 $`T(\mathcal{X}) \subseteq \mathcal{X}`$**：闭区间 $`[0, 1]`$ 上 $`\cos([0, 1]) \subseteq [0.5403, 1] \subseteq [0, 1]`$ 且 $`|\sin(x)| \le \sin(1) \approx 0.8415 < 1`$，两条缺一不可。
 
 ### 2.3 一维蛛网几何：斜率与 45 度线的较量
@@ -124,7 +126,9 @@ $$
 \rho(\mathbf{M}) = \max_{1 \le i \le n} |\lambda_i(\mathbf{M})|
 $$
 
-上例两个特征值均为 0.5，故 $`\rho(\mathbf{M}) = 0.5 < 1`$。对任意诱导范数都有 $`\rho(\mathbf{M}) \le \|\mathbf{M}\|`$，且 Householder 引理保证对任意 $`\varepsilon > 0`$ 存在适配范数 $`\|\cdot\|_*`$ 使 $`\|\mathbf{M}\|_* \le \rho(\mathbf{M}) + \varepsilon`$ [[16]](https://doi.org/10.1017/CBO9781139020411)。例如取缩放阵 $`\mathbf{D} = \mathrm{diag}(1, 16)`$ 定义 $`\|\mathbf{x}\|_* = \|\mathbf{D}\mathbf{x}\|_\infty`$，立得 $`\|\mathbf{D}\mathbf{M}\mathbf{D}^{-1}\|_\infty = 0.5 + 4/16 = 0.75 < 1`$，还原出严格压缩本质。
+上例两个特征值均为 0.5，故 $`\rho(\mathbf{M}) = 0.5 < 1`$。对任意诱导范数都有 $`\rho(\mathbf{M}) \le \|\mathbf{M}\|`$，且 Householder 引理保证对任意 $`\varepsilon > 0`$ 存在适配范数 $`\|\cdot\|_*`$ 使 $`\|\mathbf{M}\|_* \le \rho(\mathbf{M}) + \varepsilon`$ [[16]](https://doi.org/10.1017/CBO9781139020411)。
+
+例如取缩放阵 $`\mathbf{D} = \mathrm{diag}(1, 16)`$ 定义 $`\|\mathbf{x}\|_* = \|\mathbf{D}\mathbf{x}\|_\infty`$，立得 $`\|\mathbf{D}\mathbf{M}\mathbf{D}^{-1}\|_\infty = 0.5 + 4/16 = 0.75 < 1`$，还原出严格压缩本质。
 
 ![四类典型迭代算子对照：范数选错就会漏判真正的压缩性](assets/09-fixed-points-and-contraction-mapping/fig-04.svg)
 
@@ -201,7 +205,9 @@ $$
 
 对结论 1，令 $`\gamma = \frac{1 + |f'(x^*)|}{2} < 1`$，由 $`f'`$ 连续性存在 $`\delta > 0`$ 使 $`I`$ 上处处有 $`|f'(x)| \le \gamma`$。由中值定理，$`|f(x) - f(y)| \le \gamma |x - y|`$，且取 $`y = x^*`$ 得 $`f(I) \subseteq I`$，套用定理 1 即证。
 
-对结论 2，因 $`g \in C^2`$，将 $`g(x^*) = 0`$ 在 $`x_k`$ 处作带拉格朗日余项的二阶泰勒展开（记 $`e_k = x_k - x^*`$）：$`0 = g(x^*) = g(x_k) - g'(x_k) e_k + \frac{1}{2} g''(\xi_k) e_k^2`$（$`\xi_k`$ 介于 $`x_k`$ 与 $`x^*`$ 之间）。两边除以 $`g'(x_k)`$ 并移项，结合 $`e_{k+1} = x_{k+1} - x^* = e_k - \frac{g(x_k)}{g'(x_k)}`$，直接得 $`e_{k+1} = \frac{g''(\xi_k)}{2 g'(x_k)} e_k^2`$。两边取绝对值并除以 $`e_k^2`$，令 $`k \to \infty`$ 由 $`g', g''`$ 连续性即得证。证毕。
+对结论 2，因 $`g \in C^2`$，将 $`g(x^*) = 0`$ 在 $`x_k`$ 处作带拉格朗日余项的二阶泰勒展开（记 $`e_k = x_k - x^*`$）：$`0 = g(x^*) = g(x_k) - g'(x_k) e_k + \frac{1}{2} g''(\xi_k) e_k^2`$（$`\xi_k`$ 介于 $`x_k`$ 与 $`x^*`$ 之间）。
+
+两边除以 $`g'(x_k)`$ 并移项，结合 $`e_{k+1} = x_{k+1} - x^* = e_k - \frac{g(x_k)}{g'(x_k)}`$，直接得 $`e_{k+1} = \frac{g''(\xi_k)}{2 g'(x_k)} e_k^2`$。两边取绝对值并除以 $`e_k^2`$，令 $`k \to \infty`$ 由 $`g', g''`$ 连续性即得证。证毕。
 
 二次收敛的直觉极为鲜明：误差一旦小于 0.1，每多算一步有效数字位就翻倍（1 → 2 → 4 → 8 → 16 位）。若 $`x^*`$ 为重根（$`g'(x^*) = 0`$），$`T_N'(x^*)`$ 不再归零，牛顿法退化回线性收敛。
 
@@ -215,7 +221,9 @@ $$
 
 先证结论 1 必要性：若误差 $`\mathbf{e}_k = \mathbf{M}^k \mathbf{e}_0 \to \mathbf{0}`$ 对一切 $`\mathbf{e}_0`$ 成立，取任意特征对 $`(\lambda, \mathbf{v})`$ 令 $`\mathbf{e}_0 = \mathbf{v}`$，则 $`\lambda^k \mathbf{v} \to \mathbf{0}`$，必有 $`|\lambda| < 1`$，故 $`\rho(\mathbf{M}) < 1`$。
 
-再证充分性：若 $`\rho(\mathbf{M}) < 1`$，取 $`\varepsilon = \frac{1 - \rho(\mathbf{M})}{2}`$。将 $`\mathbf{M}`$ 做舒尔三角化并用对角缩放阵压小非对角元 [[16]](https://doi.org/10.1017/CBO9781139020411)，可构造诱导范数 $`\|\cdot\|_*`$ 使 $`\|\mathbf{M}\|_* \le \rho(\mathbf{M}) + \varepsilon < 1`$。同时特征值 1 不在谱中，$`\mathbf{I} - \mathbf{M}`$ 可逆（逆阵等于收敛的 Neumann 级数 $`\sum_{k=0}^\infty \mathbf{M}^k`$）。由定理 1 得线性映射在 $`(\mathbb{R}^n, \|\cdot\|_*)`$ 上唯一收敛，且由 Gelfand 公式 $`\rho(\mathbf{M}) = \lim_{k\to\infty} \|\mathbf{M}^k\|^{1/k}`$，渐近衰减率精确等于 $`\rho(\mathbf{M})`$。
+再证充分性：若 $`\rho(\mathbf{M}) < 1`$，取 $`\varepsilon = \frac{1 - \rho(\mathbf{M})}{2}`$。将 $`\mathbf{M}`$ 做舒尔三角化并用对角缩放阵压小非对角元 [[16]](https://doi.org/10.1017/CBO9781139020411)，可构造诱导范数 $`\|\cdot\|_*`$ 使 $`\|\mathbf{M}\|_* \le \rho(\mathbf{M}) + \varepsilon < 1`$。
+
+同时特征值 1 不在谱中，$`\mathbf{I} - \mathbf{M}`$ 可逆（逆阵等于收敛的 Neumann 级数 $`\sum_{k=0}^\infty \mathbf{M}^k`$）。由定理 1 得线性映射在 $`(\mathbb{R}^n, \|\cdot\|_*)`$ 上唯一收敛，且由 Gelfand 公式 $`\rho(\mathbf{M}) = \lim_{k\to\infty} \|\mathbf{M}^k\|^{1/k}`$，渐近衰减率精确等于 $`\rho(\mathbf{M})`$。
 
 再证结论 2：对任意 $`\mathbf{r} \in \Delta_n`$，$`T_{\mathrm{PR}}(\mathbf{r})`$ 非负且分量和为 $`d + (1 - d) = 1`$，故为闭单纯形自映射。由列随机性 $`\sum_i H_{ij} = 1`$：
 
@@ -240,13 +248,17 @@ $$
 **定理 4（Bellman 算子的 $`\ell_\infty`$ 压缩与最优值唯一存在定理）**
 当 $`\gamma \in [0, 1)`$ 时，在完备空间 $`(\mathbb{R}^{|\mathcal{S}|}, \|\cdot\|_\infty)`$ 上 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[10]](https://doi.org/10.1002/9780470316887)：
 
-1. **严格 $`\gamma`$-压缩**：对任意 $`\mathbf{u}, \mathbf{v} \in \mathbb{R}^{|\mathcal{S}|}`$，有 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$ 与 $`\|\mathcal{T}^*(\mathbf{u}) - \mathcal{T}^*(\mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$；
-2. **存在唯一与值迭代收敛**：$`\mathcal{T}^\pi`$ 有唯一不动点 $`\mathbf{v}_\pi = (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\mathbf{r}_\pi`$；$`\mathcal{T}^*`$ 有唯一不动点 $`\mathbf{v}^*`$，且从任意 $`\mathbf{v}^{(0)}`$ 出发的值迭代 $`\mathbf{v}^{(k+1)} = \mathcal{T}^*(\mathbf{v}^{(k)})`$ 满足 $`\|\mathbf{v}^{(k)} - \mathbf{v}^*\|_\infty \le \gamma^k \|\mathbf{v}^{(0)} - \mathbf{v}^*\|_\infty`$；
-3. **单调性与贪心最优策略**：两算子均逐分量保序单调（$`\mathbf{u} \le \mathbf{v} \implies \mathcal{T}^* \mathbf{u} \le \mathcal{T}^* \mathbf{v}`$）；由 $`\mathbf{v}^*`$ 提取的逐状态贪心策略 $`\pi^*`$ 满足 $`\mathbf{v}_{\pi^*} = \mathbf{v}^* \ge \mathbf{v}_\pi`$ 对一切策略成立。
+1. **严格 $`\gamma`$-压缩**：对任意 $`\mathbf{u}, \mathbf{v} \in \mathbb{R}^{|\mathcal{S}|}`$，$`\mathcal{T}^\pi`$ 与 $`\mathcal{T}^*`$ 均满足压缩界。
+   - 即 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$ 与 $`\|\mathcal{T}^*(\mathbf{u}) - \mathcal{T}^*(\mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$。
+2. **存在唯一与值迭代收敛**：$`\mathcal{T}^\pi`$ 有唯一不动点 $`\mathbf{v}_\pi = (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1}\mathbf{r}_\pi`$，$`\mathcal{T}^*`$ 有唯一不动点 $`\mathbf{v}^*`$。
+   - 任意初值 $`\mathbf{v}^{(0)}`$ 出发的值迭代 $`\mathbf{v}^{(k+1)} = \mathcal{T}^*(\mathbf{v}^{(k)})`$ 满足 $`\|\mathbf{v}^{(k)} - \mathbf{v}^*\|_\infty \le \gamma^k \|\mathbf{v}^{(0)} - \mathbf{v}^*\|_\infty`$。
+3. **单调性与贪心最优策略**：两算子逐分量保序单调（$`\mathbf{u} \le \mathbf{v} \implies \mathcal{T}^* \mathbf{u} \le \mathcal{T}^* \mathbf{v}`$）；由 $`\mathbf{v}^*`$ 提取的贪心策略 $`\pi^*`$ 满足 $`\mathbf{v}_{\pi^*} = \mathbf{v}^* \ge \mathbf{v}_\pi`$。
 
 **证明**
 
-对线性算子 $`\mathcal{T}^\pi`$，因 $`\mathbf{P}_\pi`$ 非负且行和恒为 1，有 $`\|\mathbf{P}_\pi\|_\infty = 1`$，立得 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{v})\|_\infty = \gamma \|\mathbf{P}_\pi(\mathbf{u} - \mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$，同时推知 $`\rho(\gamma\mathbf{P}_\pi) \le \gamma < 1`$ 故 $`\mathbf{I} - \gamma\mathbf{P}_\pi`$ 必可逆。
+对线性算子 $`\mathcal{T}^\pi`$，因 $`\mathbf{P}_\pi`$ 非负且行和恒为 1，有 $`\|\mathbf{P}_\pi\|_\infty = 1`$，立得 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{v})\|_\infty = \gamma \|\mathbf{P}_\pi(\mathbf{u} - \mathbf{v})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{v}\|_\infty`$。
+
+由此同时推知 $`\rho(\gamma\mathbf{P}_\pi) \le \gamma < 1`$，故 $`\mathbf{I} - \gamma\mathbf{P}_\pi`$ 必可逆。
 
 对非线性算子 $`\mathcal{T}^*`$，先证 $`\max`$ 非扩张引理：$`|\max_a f(a) - \max_a g(a)| \le \max_a |f(a) - g(a)|`$。不妨设 $`\max_a f(a) \ge \max_a g(a)`$ 并取 $`a_f^* = \arg\max_a f(a)`$，则 $`0 \le \max_a f(a) - \max_a g(a) = f(a_f^*) - \max_a g(a) \le f(a_f^*) - g(a_f^*) \le \max_a |f(a) - g(a)|`$，对称情形同理。
 
@@ -269,7 +281,7 @@ $$
 
 由此确证不存在任何策略在任一状态上超越 $`\mathbf{v}^*`$ [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[12]](https://doi.org/10.1214/aoms/1177700285)。证毕。
 
-这一推导把第 1.3 节的悬念一举打通：贝尔曼最优方程既无循环论证，也不惧任意初值，完整的值迭代与策略迭代算法族将在 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 继续展开。
+这一推导直接回答了第 1.3 节的问题：贝尔曼最优方程既无循环论证，也不惧任意初值，完整的值迭代与策略迭代算法族将在 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 继续展开。
 
 ---
 
@@ -373,7 +385,9 @@ def bellman_optimality_step(v, P, R, gamma=0.9):
 
 ![Bellman 与 PageRank 实测误差全程压在 γ^k 理论包络下](assets/09-fixed-points-and-contraction-mapping/fig-05.svg)
 
-图 fig-05 凸显两类算子的衰减差异：Bellman 零初值误差紧贴红虚线 $`0.9^k`$ 下滑（转移阵行和恒 1 使常数偏移恰好按 0.9 收缩），而 PageRank 差向量分量和为零，由更小的次主特征值主导而远快于 $`0.85^k`$。最终唯一最优值为 $`\mathbf{v}^* = (35.759135,\; 37.349913,\; 40.107257,\; 40.665669)^\top`$（高于均匀策略的 $`(33.062905,\; 35.211747,\; 37.639033,\; 38.496895)^\top`$），最优策略为 $`\pi^* = (a_1, a_1, a_1, a_0)`$——在 $`s_3`$ 自动放弃高即时奖励 6.2 改选稳健动作 $`a_0`$ 以免被打回起点。
+图 fig-05 凸显两类算子的衰减差异：Bellman 零初值误差紧贴红虚线 $`0.9^k`$ 下滑（转移阵行和恒 1 使常数偏移恰好按 0.9 收缩），而 PageRank 差向量分量和为零，由更小的次主特征值主导而远快于 $`0.85^k`$。
+
+最终唯一最优值为 $`\mathbf{v}^* = (35.759135,\; 37.349913,\; 40.107257,\; 40.665669)^\top`$（高于均匀策略的 $`(33.062905,\; 35.211747,\; 37.639033,\; 38.496895)^\top`$），最优策略为 $`\pi^* = (a_1, a_1, a_1, a_0)`$——在 $`s_3`$ 自动放弃高即时奖励 6.2 改选稳健动作 $`a_0`$ 以免被打回起点。
 
 ### 4.5 实验五：非完备空间反例——有理数域 $`\mathbb{Q}`$ 里的柯西列
 
@@ -396,11 +410,15 @@ def bellman_optimality_step(v, P, R, gamma=0.9):
 
 ### 5.1 【公开案例】Banach (1922) 到 Shiyu Zhao (2025)：百年统一的收敛骨架
 
-1922 年，Stefan Banach 在博士论文发表稿中，为统一求解积分方程与微分方程存在唯一性问题，首次把压缩映射抽象为不依赖维度和微积分的度量空间公理定理 [[1]](https://doi.org/10.4064/fm-3-1-133-181)。随后 Bellman（1957）建立动态规划 [[11]](https://books.google.com/books?id=fyVtp3EMxasC)，Blackwell（1965）与 Puterman（1994）系统地用 Banach 定理夯实了折现 MDP 理论 [[12]](https://doi.org/10.1214/aoms/1177700285) [[10]](https://doi.org/10.1002/9780470316887)。赵世钰在 2025 年 Springer 教材《Mathematical Foundations of Reinforcement Learning》第 3 章 3.3.3 节与附录 C 中，将值迭代直接界定为对贝尔曼最优算子 $`\mathcal{T}^*`$ 执行 Banach 迭代的必然推论 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，使有模型动态规划与后续含噪 TD 学习被归入同一条不动点主线。
+1922 年，Stefan Banach 在博士论文发表稿中，为统一求解积分方程与微分方程存在唯一性问题，首次把压缩映射抽象为不依赖维度和微积分的度量空间公理定理 [[1]](https://doi.org/10.4064/fm-3-1-133-181)。随后 Bellman（1957）建立动态规划 [[11]](https://books.google.com/books?id=fyVtp3EMxasC)，Blackwell（1965）与 Puterman（1994）系统地用 Banach 定理夯实了折现 MDP 理论 [[12]](https://doi.org/10.1214/aoms/1177700285) [[10]](https://doi.org/10.1002/9780470316887)。
+
+赵世钰在 2025 年 Springer 教材《Mathematical Foundations of Reinforcement Learning》第 3 章 3.3.3 节与附录 C 中，将值迭代直接界定为对贝尔曼最优算子 $`\mathcal{T}^*`$ 执行 Banach 迭代的必然推论 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，使有模型动态规划与后续含噪 TD 学习被归入同一条不动点主线。
 
 ### 5.2 【公开案例】PageRank 阻尼因子 0.85 的谱边界权衡
 
-Brin 与 Page（1998）在早期 Google 架构论文中采用阻尼因子 $`d = 0.85`$ [[8]](https://doi.org/10.1016/S0169-7552%2898%2900110-X)。Langville 与 Meyer（2006）对谷歌矩阵 $`\mathbf{G} = d\mathbf{S} + (1 - d)\frac{1}{n}\mathbf{1}\mathbf{1}^\top`$ 的谱分析揭示了其严格数学作用：最大特征值精确为 1，次主特征值模长满足 $`|\lambda_2(\mathbf{G})| \le d`$ [[9]](https://doi.org/10.1515/9781400830329)。因此 $`d`$ 同时控制两端的拉锯：$`d`$ 越接近 1，网页链接结构保真度越高，但达到 $`10^{-6}`$ 相对精度所需迭代轮数从 $`d = 0.85`$ 时的约 86 步拉长到 $`d = 0.99`$ 时的约 1,375 步，条件数也按 $`1/(1 - d)`$ 同步恶化。0.85 由此成为信号保真度与 Banach 压缩步数之间的精确平衡点。
+Brin 与 Page（1998）在早期 Google 架构论文中采用阻尼因子 $`d = 0.85`$ [[8]](https://doi.org/10.1016/S0169-7552%2898%2900110-X)。Langville 与 Meyer（2006）对谷歌矩阵 $`\mathbf{G} = d\mathbf{S} + (1 - d)\frac{1}{n}\mathbf{1}\mathbf{1}^\top`$ 的谱分析揭示了其严格数学作用：最大特征值精确为 1，次主特征值模长满足 $`|\lambda_2(\mathbf{G})| \le d`$ [[9]](https://doi.org/10.1515/9781400830329)。
+
+因此 $`d`$ 同时控制两端的拉锯：$`d`$ 越接近 1，网页链接结构保真度越高，但达到 $`10^{-6}`$ 相对精度所需迭代轮数从 $`d = 0.85`$ 时的约 86 步拉长到 $`d = 0.99`$ 时的约 1,375 步，条件数也按 $`1/(1 - d)`$ 同步恶化。0.85 由此成为信号保真度与 Banach 压缩步数之间的精确平衡点。
 
 ### 5.3 【公开案例】深度平衡模型 DEQ 与单调算子平衡网络 MON
 
@@ -410,7 +428,7 @@ $$
 \frac{\partial \mathcal{L}}{\partial \boldsymbol{\theta}} = \frac{\partial \mathcal{L}}{\partial \mathbf{z}^*} \left(\mathbf{I} - \frac{\partial f_{\boldsymbol{\theta}}(\mathbf{z}^*, \mathbf{x})}{\partial \mathbf{z}^*}\right)^{-1} \frac{\partial f_{\boldsymbol{\theta}}(\mathbf{z}^*, \mathbf{x})}{\partial \boldsymbol{\theta}}
 $$
 
-反向传播化为解另一个线性不动点方程，从而以 $`O(1)`$ 常数显存模拟无限深度。但自由参数化的 $`f_{\boldsymbol{\theta}}`$ 在训练中常出现雅可比谱半径逼近或越过 1，导致求根不收敛或解不唯一。针对此痛点，Winston 与 Kolter（NeurIPS 2020）提出单调算子平衡网络（MON）[[14]](https://arxiv.org/abs/2006.08591)，从权重参数化层面强制构造强单调算子，结构化锁死了平衡点的全局存在唯一性与算子分裂迭代的必然收敛。
+反向传播化为解另一个线性不动点方程，从而以 $`O(1)`$ 常数显存模拟无限深度。但自由参数化的 $`f_{\boldsymbol{\theta}}`$ 在训练中常出现雅可比谱半径逼近或越过 1，导致求根不收敛或解不唯一。针对这一失稳问题，Winston 与 Kolter（NeurIPS 2020）提出单调算子平衡网络（MON）[[14]](https://arxiv.org/abs/2006.08591)，从权重参数化层面强制构造强单调算子，结构化锁死了平衡点的全局存在唯一性与算子分裂迭代的必然收敛。
 
 ### 5.4 【示意】微服务容量均衡器的循环依赖震荡
 
@@ -420,7 +438,9 @@ $$
 \mathbf{M} = \begin{pmatrix} 0 & -0.6 & -0.6 \\ -0.6 & 0 & -0.6 \\ -0.6 & -0.6 & 0 \end{pmatrix}
 $$
 
-单看每个元素绝对值 0.6 都小于 1，团队容易误以为稳定；但全 1 向量满足 $`\mathbf{M}\mathbf{1} = -1.2\,\mathbf{1}`$，谱半径 $`\rho(\mathbf{M}) = 1.2 > 1`$，扰动按 $`(-1.2)^k`$ 剧烈交替震荡。引入欠松弛阻尼算子 $`T_\omega(\mathbf{x}) = (1 - \omega)\mathbf{x} + \omega(\mathbf{M}\mathbf{x} + \mathbf{b})`$ 后，不动点完全不变，而特征值从 $`\{-1.2, 0.6, 0.6\}`$ 变为 $`1 - \omega + \omega\lambda`$；取 $`\omega = 0.5`$ 即得新特征值 $`\{-0.1, 0.8, 0.8\}`$，谱半径压回 0.8，系统在不改稳态目标的前提下恢复收敛。
+单看每个元素绝对值 0.6 都小于 1，团队容易误以为稳定；但全 1 向量满足 $`\mathbf{M}\mathbf{1} = -1.2\,\mathbf{1}`$，谱半径 $`\rho(\mathbf{M}) = 1.2 > 1`$，扰动按 $`(-1.2)^k`$ 剧烈交替震荡。
+
+引入欠松弛阻尼算子 $`T_\omega(\mathbf{x}) = (1 - \omega)\mathbf{x} + \omega(\mathbf{M}\mathbf{x} + \mathbf{b})`$ 后，不动点完全不变，而特征值从 $`\{-1.2, 0.6, 0.6\}`$ 变为 $`1 - \omega + \omega\lambda`$；取 $`\omega = 0.5`$ 即得新特征值 $`\{-0.1, 0.8, 0.8\}`$，谱半径压回 0.8，系统在不改稳态目标的前提下恢复收敛。
 
 ---
 
@@ -465,7 +485,7 @@ $$
 | 3. 谱半径复核 | 常见范数大于 1 时，是否确认了 $`\rho(\mathbf{M}) < 1`$？ | 检查特征值模长，勿因非正规阵首步抬头误判 |
 | 4. 阻尼与松弛 | 谱半径逼近或超过 1 时，能否引入欠松弛？ | 改写为 $`(1-\omega)\mathbf{x} + \omega T(\mathbf{x})`$ 或加阻尼 $`d<1`$ |
 | 5. 后验界停机 | 停机阈值是否乘入了 $`\frac{1-\gamma}{\gamma}`$ 缩放系数？ | 按 $`\lVert x_k - x_{k-1}\rVert < \frac{1-\gamma}{\gamma}\varepsilon`$ 判停 |
-| 6. 数值精度天花板 | 容差是否低于当前浮点格式机器精度？ | FP64 容差不低于 $`10^{-14}`$，FP32 不低于 $`10^{-6}`$ |
+| 6. 数值精度极限 | 容差是否低于当前浮点格式机器精度？ | FP64 容差不低于 $`10^{-14}`$，FP32 不低于 $`10^{-6}`$ |
 | 7. 加速路线匹配 | 线性收敛偏慢时，算子是否具备可微或策略结构？ | 光滑求根换牛顿 / Anderson 加速，Bellman 换策略迭代 |
 | 8. 含噪场景切换 | 算子输出是否含蒙特卡洛采样噪声？ | 切入衰减步长 Robbins-Monro 更新，而非直接覆写 |
 
@@ -474,6 +494,7 @@ $$
 ## 延伸阅读
 
 - **前置稀疏与线性求解**：[MATH-04｜工程数学底座｜数值线性代数与稀疏矩阵：条件数、迭代求解与图拉普拉斯](./04-numerical-linear-algebra-and-sparsity.md) 详述条件数与预处理共轭梯度，与本篇定理 3 互补。
+- **离散负反馈控制与相位稳定性**：[MATH-26｜日常系统与算法工程｜反馈控制、时间序列与资源调度：EWMA、PID 阻尼、频域直觉与装箱优化](./26-feedback-control-timeseries-and-scheduling.md) 将本篇的欠松弛阻尼与谱半径收敛延伸至离散负反馈控制与相位稳定性。
 - **前置凸优化步长界**：[MATH-08｜优化与随机逼近｜凸优化、对偶与曲率：梯度几何、KKT 条件与病态山谷](./08-convex-optimization-duality-and-curvature.md) 的 $`\eta < 2/L`$ 阈值实质上即令梯度步映射成为 $`\ell_2`$ 压缩。
 - **后继随机逼近与优化器**：[MATH-10｜优化与随机逼近｜随机逼近与现代优化器：从 Robbins-Monro、SGD 到 AdamW 与 Muon](./10-stochastic-approximation-and-modern-optimizers.md) 将不动点迭代推广至含噪求根。
 - **后继动态规划与函数逼近**：[MATH-17｜决策与强化学习对齐｜MDP 与贝尔曼方程：状态值矩阵解、最优方程与值迭代/策略迭代](./17-mdp-bellman-equations-and-dp.md) 与 [MATH-19｜决策与强化学习对齐｜函数逼近、策略梯度与 Actor-Critic：DQN、REINFORCE、Baseline 与重要性采样](./19-function-approximation-policy-gradient-and-ac.md) 展开 Bellman 算子在查表与函数逼近下的完整理论。

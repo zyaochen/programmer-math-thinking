@@ -3,7 +3,7 @@
 > **一句话**：类型检查是编译期构造证明，有界模型检测是有限状态空间上的穷举图搜索，交互定理证明则把对无限输入的归纳论证交给小型可信内核机械验算；三者分层把程序正确性从「测过几个样例」推进到「数学上排除整类缺陷」。
 >
 > 🎯 **这篇解决什么问题**：
-> - 为什么结构体里塞 4 个 `bool` 标志位会平白造出 12 个非法状态，而改用和类型可在编译期将非法组合压成 0；
+> - 为什么结构体里塞 4 个 bool 标志位会平白造出 12 个非法状态，而改用和类型可在编译期将非法组合压成 0；
 > - 为什么通过全部单测的并发扣款代码会在特定 6 步交错下把账户余额打成 -20，而加上双锁又会在 2 步内陷入死锁；
 > - 为什么 AWS 用 TLA+ 在 DynamoDB 中挖出长达 35 步的最短丢数据反例，以及只查 Safety 为何会在锁管理器上漏掉活性缺陷；
 > - 为什么多节点协议状态空间按 $`k^N`$ 指数增长，对称约简为何能把 12 节点的 1,677 万态压成 455 态，以及 Lean 4 与 AlphaProof 为何能在不信任大模型推理过程的前提下保证证明正确。
@@ -33,17 +33,19 @@
 
 ---
 
-## 第 1 章 · 动机与直觉：为什么测试覆盖率拉满，线上依然会爆竞态和非法状态
+## 第 1 章 · 动机与直觉：为什么测试覆盖率达到 100%，线上依然会爆竞态和非法状态
 
 [MATH-01](./01-discrete-logic-and-invariants.md) 剖析了单线程算术前提失真引发的溢出；进入数据结构建模与多线程并发协议后，缺陷不再藏在单一边界值里，而是藏在组合爆炸的状态空间与调度交错中。
 
 ### 1.1 动机算例一：四个布尔标志造出十二个幽灵状态
 
-网络连接只有 4 个互斥阶段：`Idle`、`Connecting`、`Connected`、`Closed`。若用 4 个独立字段 `(is_idle, is_connecting, is_connected, is_closed)` 编码，结构体值域是笛卡尔积 $`\mathrm{Bool}^4`$，共有 $`2^4 = 16`$ 种组合，其中仅 4 种合法，其余 12 种（75.0%）全是非法态（1 个全假、6 个两真、4 个三真、1 个全真）。任一异步回调漏清旧标志，对象就滑入「既已连接又已关闭」的矛盾态。再叠加 `Option<T>` 与 `Option<E>`，3 个标志配两个可选载荷在 $`|T|=10, |E|=5`$ 时即膨胀至 528 态，其中 511 态（96.78%）非法，逼出满屏防御性 `if`。
+网络连接只有 4 个互斥阶段：Idle、Connecting、Connected、Closed。若用 4 个独立字段 `(is_idle, is_connecting, is_connected, is_closed)` 编码，结构体值域是笛卡尔积 $`\mathrm{Bool}^4`$，共有 $`2^4 = 16`$ 种组合，其中仅 4 种合法，其余 12 种（75.0%）全是非法态（1 个全假、6 个两真、4 个三真、1 个全真）。
+
+任一异步回调漏清旧标志，对象就滑入「既已连接又已关闭」的矛盾态。再叠加 `Option<T>` 与 `Option<E>`，3 个标志配两个可选载荷在 $`|T|=10, |E|=5`$ 时即膨胀至 528 态，其中 511 态（96.78%）非法，逼出满屏防御性 if 判断。
 
 ### 1.2 动机算例二：二十行并发扣款里的六步透支与两步死锁
 
-共享账户初值 100，双线程 `T0`、`T1` 各扣 60。无锁的「先读、再判、后扣（Check-Then-Act）」在单线程测试里全部通过，但在并发交错下，两条线程可先后读到 100 并通过检查，各扣 60 后余额变成 -20，仅 6 步击穿 `bal >= 0` 不变量。若改给双账户互转加细粒度锁——`T0` 先锁 A 后锁 B，`T1` 先锁 B 后锁 A——余额守恒在全部 13 个可达态上 100% 成立，却只需 2 步就会互锁僵死。只盯「坏事没发生」，完全看不见「好事再也不会发生」。
+共享账户初值 100，双线程 T0、T1 各扣 60。无锁的「先读、再判、后扣（Check-Then-Act）」在单线程测试里全部通过，但在并发交错下，两条线程可先后读到 100 并通过检查，各扣 60 后余额变成 -20，仅 6 步击穿 `bal >= 0` 不变量。若改给双账户互转加细粒度锁——T0 先锁 A 后锁 B，T1 先锁 B 后锁 A——余额守恒在全部 13 个可达态上 100% 成立，却只需 2 步就会互锁僵死。只盯「坏事没发生」，完全看不见「好事再也不会发生」。
 
 ### 1.3 动机算例三：人脑审不出的三十五步分布式反例
 
@@ -59,7 +61,7 @@
 
 数学证明的三条基本路径对应着截然不同的计算含义：
 
-1. **直接证明**：假定 $`P`$，按推理规则步步推出 $`Q`$，对应从输入 `P` 算出输出 `Q` 的纯函数。
+1. **直接证明**：假定 $`P`$，按推理规则步步推出 $`Q`$，对应从输入 $`P`$ 算出输出 $`Q`$ 的纯函数。
 2. **经典反证法**：假定 $`\neg P`$ 导出矛盾 $`\bot`$，再借双重否定消去律 $`\neg\neg P \implies P`$（等价于排中律 $`P \lor \neg P`$）断言 $`P`$ 为真。
 3. **构造性证明（直觉主义逻辑）**：断言存在对象时必须给出可执行算法，把满足性质的见证（Witness）真正算出来。
 
@@ -82,7 +84,7 @@ Haskell Curry（1934）与 William A. Howard（1969 稿 / 1980 发表）[[2]](ht
 |---|---|
 | 蕴含引入 / 假言推理（$`A \to B`$） | 函数抽象 $`\lambda x:A.\, e`$ / 函数应用 $`f(a)`$ |
 | 合取引入 / 消去（$`A \land B`$） | 积类型配对 $`(a, b)`$ / 投影 `fst`, `snd` |
-| 析取引入 / 分情况消去（$`A \lor B`$） | 和类型注入 `Inl`, `Inr` / 穷尽模式匹配 `match` |
+| 析取引入 / 分情况消去（$`A \lor B`$） | 和类型注入 `Inl`, `Inr` / 穷尽模式匹配 match |
 | 爆炸原理（$`\bot \to A`$） | 空类型消去 `absurd : Never -> A` |
 
 同构同样贯通计算动态：程序求值的 $`\beta`$-归约 $`(\lambda x:A.\, e)\, v \longrightarrow_\beta e[x := v]`$，恰好对应逻辑证明中的切消去（Cut Elimination / Proof Normalization）[[1]](https://doi.org/10.1145/2699407)。
@@ -99,7 +101,7 @@ Haskell Curry（1934）与 William A. Howard（1969 稿 / 1980 发表）[[2]](ht
 
 ### 2.3 代数数据类型（ADT）与基数算术
 
-以 $`|T|`$ 记有限类型 $`T`$ 的合法值基数，全部数据结构构造严格服从集合代数律：$`|0| = 0`$（`Never`）、$`|1| = 1`$（`Unit`）、$`|\mathrm{Bool}| = 2`$、和类型 $`|A + B| = |A| + |B|`$、积类型 $`|A \times B| = |A| \cdot |B|`$、指数类型 $`|A \to B| = |B|^{|A|}`$。由此派生三条高频同构：
+以 $`|T|`$ 记有限类型 $`T`$ 的合法值基数，全部数据结构构造严格服从集合代数律：$`|0| = 0`$（Never）、$`|1| = 1`$（Unit）、$`|\mathrm{Bool}| = 2`$、和类型 $`|A + B| = |A| + |B|`$、积类型 $`|A \times B| = |A| \cdot |B|`$、指数类型 $`|A \to B| = |B|^{|A|}`$。由此派生三条高频同构：
 
 1. **分配律**：$`A \times (B + C) \cong (A \times B) + (A \times C)`$，可将枚举各分支共享的公共字段提取到外层而不改变状态空间；
 2. **柯里化同构**：$`((A \times B) \to C) \cong (A \to (B \to C))`$，基数满足 $`|C|^{|A|\cdot|B|} = (|C|^{|B|})^{|A|}`$；
@@ -111,7 +113,9 @@ $$
 \eta_{\text{illegal}} = 1 - \frac{|\mathcal{V}|}{|\mathcal{T}|}
 $$
 
-Yaron Minsky 倡导的工程准则「**使非法状态不可表示（Make Illegal States Unrepresentable）**」[[4]](https://doi.org/10.1145/2018396.2018413)，在数学上就是通过和类型令 $`|\mathcal{T}| = |\mathcal{V}|`$、使 $`\eta_{\text{illegal}} = 0`$。用 $`n`$ 个布尔标志编码 $`n`$ 个互斥阶段时 $`\eta_{\text{illegal}} = 1 - n/2^n`$（$`n=4`$ 为 75.0%，$`n=8`$ 达 96.88%）；改用和类型 `enum RequestState<T, E> { Idle, Loading, Ready(T), Failed(E) }` 后，图 fig-03 左图那 12 个红格与带载荷场景下 511 个非法组合被编译器直接抹除，配合穷尽 `match` 还能在新增枚举分支时自动标出全部漏改点。
+Yaron Minsky 倡导的工程准则「**使非法状态不可表示（Make Illegal States Unrepresentable）**」[[4]](https://doi.org/10.1145/2018396.2018413)，在数学上就是通过和类型令 $`|\mathcal{T}| = |\mathcal{V}|`$、使 $`\eta_{\text{illegal}} = 0`$。用 $`n`$ 个布尔标志编码 $`n`$ 个互斥阶段时 $`\eta_{\text{illegal}} = 1 - n/2^n`$（$`n=4`$ 为 75.0%，$`n=8`$ 达 96.88%）。
+
+改用和类型 `enum RequestState<T, E> { Idle, Loading, Ready(T), Failed(E) }` 后，图 fig-03 左图那 12 个红格与带载荷场景下 511 个非法组合被编译器直接抹除，配合穷尽模式匹配还能在新增枚举分支时自动标出全部漏改点。
 
 ![四个布尔标志藏十二个非法态，改用和类型彻底归零](assets/02-formal-verification-and-proof-thinking/fig-03.svg)
 
@@ -143,7 +147,9 @@ def head : Vect α (n + 1) -> α
 
 ### 3.1 状态迁移系统、轨迹与时序算子
 
-按 Amir Pnueli（1977）的线性时序逻辑 LTL [[5]](https://doi.org/10.1109/SFCS.1977.32) 与 Leslie Lamport 的动作时序逻辑 TLA [[8]](https://doi.org/10.1145/177492.177726) [[9]](https://lamport.azurewebsites.net/tla/book.html)，并发系统抽象为迁移系统 $`\mathcal{M} = (\mathcal{S}, \mathcal{S}_0, \mathcal{R})`$，合法运行是一条无穷状态轨迹 $`\sigma = s_0, s_1, \dots \in \mathcal{S}^\omega`$，性质即轨迹子集 $`P \subseteq \mathcal{S}^\omega`$。两条基本模态算子为「总是」$`\Box \Phi`$ 与「最终」$`\Diamond \Phi \equiv \neg\Box\neg\Phi`$。TLA+ 把系统规约统一写为：
+按 Amir Pnueli（1977）的线性时序逻辑 LTL [[5]](https://doi.org/10.1109/SFCS.1977.32) 与 Leslie Lamport 的动作时序逻辑 TLA [[8]](https://doi.org/10.1145/177492.177726) [[9]](https://lamport.azurewebsites.net/tla/book.html)，并发系统抽象为迁移系统 $`\mathcal{M} = (\mathcal{S}, \mathcal{S}_0, \mathcal{R})`$，合法运行是一条无穷状态轨迹 $`\sigma = s_0, s_1, \dots \in \mathcal{S}^\omega`$，性质即轨迹子集 $`P \subseteq \mathcal{S}^\omega`$。
+
+两条基本模态算子为「总是」$`\Box \Phi`$ 与「最终」$`\Diamond \Phi \equiv \neg\Box\neg\Phi`$。TLA+ 把系统规约统一写为：
 
 $$
 \mathrm{Spec} \triangleq \mathrm{Init} \land \Box[\mathrm{Next}]_v \land \mathrm{Fairness}
@@ -177,7 +183,9 @@ Bowen Alpern 与 Fred B. Schneider（1985）形式化了并发验证中两条正
 
 在前缀度量下，以 $`\sigma`$ 为心、半径 $`2^{-i}`$ 的开球恰好是以 $`\sigma[0..i]`$ 为前缀的全部轨迹集。故 $`P`$ 为闭集等价于其补集为开集——每个 $`\sigma \notin P`$ 都有某个前缀开球全落在 $`P`$ 外，与 Safety 定义一致；$`L`$ 稠密等价于与每个非空开球相交——每个有限前缀都可延拓进 $`L`$，与 Liveness 定义一致。
 
-取 $`S = \overline{P}`$（闭集即 Safety），并令 $`L \triangleq P \cup (\mathcal{S}^\omega \setminus \overline{P})`$。由 $`P \subseteq \overline{P}`$ 立刻得 $`S \cap L = \overline{P} \cap P = P`$。对任意非空开集 $`U`$：若 $`U \cap P \neq \emptyset`$ 则 $`U \cap L \neq \emptyset`$；若 $`U \cap P = \emptyset`$ 则 $`U`$ 与 $`\overline{P}`$ 不交，故 $`U \subseteq \mathcal{S}^\omega \setminus \overline{P} \subseteq L`$，仍有 $`U \cap L \neq \emptyset`$。于是 $`L`$ 稠密即为 Liveness。证毕。
+取 $`S = \overline{P}`$（闭集即 Safety），并令 $`L \triangleq P \cup (\mathcal{S}^\omega \setminus \overline{P})`$。由 $`P \subseteq \overline{P}`$ 立刻得 $`S \cap L = \overline{P} \cap P = P`$。
+
+对任意非空开集 $`U`$：若 $`U \cap P \neq \emptyset`$ 则 $`U \cap L \neq \emptyset`$；若 $`U \cap P = \emptyset`$ 则 $`U`$ 与 $`\overline{P}`$ 不交，故 $`U \subseteq \mathcal{S}^\omega \setminus \overline{P} \subseteq L`$，仍有 $`U \cap L \neq \emptyset`$。于是 $`L`$ 稠密即为 Liveness。证毕。
 
 工程推论很明确：空转死循环满足几乎所有 Safety 不变量却彻底丧失 Liveness；任何并发协议验证必须同时核查二者。
 
@@ -201,7 +209,9 @@ Clarke 与 Emerson（1981）[[7]](https://doi.org/10.1007/BFb0025774) 及 Sifaki
 若 $`N`$ 个对称节点各自具有 $`k`$ 个本地态，有标号状态空间为 $`|\mathcal{S}_{\text{raw}}| = k^N`$，随 $`N`$ 呈指数爆炸。Emerson 与 Sistla（1996）[[10]](https://doi.org/10.1007/BF00625970) 证明，当协议对节点置换群 $`G \le S_N`$ 保持自同构不变性时，可在轨道商空间上等价验证。
 
 **定理 3（对称群商空间约简与精确基数定理）**
-设 $`G \le S_N`$ 作用在 $`\mathcal{S} = \{1,\dots,k\}^N`$ 上，且对一切 $`g \in G`$ 满足初态不变（$`s \in \mathcal{S}_0 \iff g(s) \in \mathcal{S}_0`$）、迁移不变（$`(s,s') \in \mathcal{R} \iff (g(s),g(s')) \in \mathcal{R}`$）与安全谓词不变（$`I(g(s)) = I(s)`$）。令商系统 $`\mathcal{M}/G`$ 将同轨道状态归并为规范代表元 $`\mathrm{canon}(s)`$，则 $`\mathcal{M} \models \Box I \iff \mathcal{M}/G \models \Box I`$；当 $`G = S_N`$ 时，商空间基数从指数 $`k^N`$ 严格降为多项式：
+设 $`G \le S_N`$ 作用在 $`\mathcal{S} = \{1,\dots,k\}^N`$ 上，且对一切 $`g \in G`$ 满足初态不变（$`s \in \mathcal{S}_0 \iff g(s) \in \mathcal{S}_0`$）、迁移不变（$`(s,s') \in \mathcal{R} \iff (g(s),g(s')) \in \mathcal{R}`$）与安全谓词不变（$`I(g(s)) = I(s)`$）。
+
+令商系统 $`\mathcal{M}/G`$ 将同轨道状态归并为规范代表元 $`\mathrm{canon}(s)`$，则 $`\mathcal{M} \models \Box I \iff \mathcal{M}/G \models \Box I`$；当 $`G = S_N`$ 时，商空间基数从指数 $`k^N`$ 严格降为多项式：
 
 $$
 |\mathcal{S}/S_N| = \binom{N + k - 1}{k - 1} = O\bigl(N^{k-1}\bigr)
@@ -248,7 +258,7 @@ $$
 | 6 | 64 | 6 | 58 | 90.62% |
 | 8 | 256 | 8 | 248 | 96.88% |
 
-在 $`n=4`$ 时按汉明权重（为 `True` 的标志数）统计 16 态分布：权重 0（1 个）、权重 1（4 个合法）、权重 2（6 个）、权重 3（4 个）、权重 4（1 个）。扩展到带载荷请求状态机（$`|T|=10, |E|=5`$），朴素积类型 `(is_loading, is_error, is_ready, Option<T>, Option<E>)` 占 $`2^3 \times 11 \times 6 = 528`$ 态，精确和类型 `Idle | Loading | Ready(T) | Failed(E)` 仅占 $`1 + 1 + 10 + 5 = 17`$ 态，一次消除 511 个非法态（96.78%），压缩 31.06 倍。
+在 $`n=4`$ 时按汉明权重（为 True 的标志数）统计 16 态分布：权重 0（1 个）、权重 1（4 个合法）、权重 2（6 个）、权重 3（4 个）、权重 4（1 个）。扩展到带载荷请求状态机（$`|T|=10, |E|=5`$），朴素积类型 `(is_loading, is_error, is_ready, Option<T>, Option<E>)` 占 $`2^3 \times 11 \times 6 = 528`$ 态，精确和类型 `Idle | Loading | Ready(T) | Failed(E)` 仅占 $`1 + 1 + 10 + 5 = 17`$ 态，一次消除 511 个非法态（96.78%），压缩 31.06 倍。
 
 ### 4.3 双线程并发账户与锁状态机 BFS 模型检测
 
@@ -264,15 +274,17 @@ $$
 
 | 步数 | 动作 | `(pc0, pc1)` | `(r0, r1)` | `bal` | `ok` | Safety (`bal >= 0`) |
 |---|---|---|---|---|---|---|
-| 0 | 初态 | `(0, 0)` | `(None, None)` | 100 | 0 | 成立 |
-| 1 | `T0:read(bal)` | `(1, 0)` | `(100, None)` | 100 | 0 | 成立 |
-| 2 | `T0:check(r0>=60)->ok` | `(2, 0)` | `(100, None)` | 100 | 0 | 成立 |
-| 3 | `T1:read(bal)` | `(2, 1)` | `(100, 100)` | 100 | 0 | 成立 |
-| 4 | `T0:deduct(bal-=60)` | `(3, 1)` | `(100, 100)` | 40 | 1 | 成立 |
-| 5 | `T1:check(r1>=60)->ok` | `(3, 2)` | `(100, 100)` | 40 | 1 | 成立 |
-| 6 | `T1:deduct(bal-=60)` | `(3, 3)` | `(100, 100)` | -20 | 2 | 违约 |
+| 0 | 初态 | (0, 0) | (None, None) | 100 | 0 | 成立 |
+| 1 | `T0:read(bal)` | (1, 0) | (100, None) | 100 | 0 | 成立 |
+| 2 | `T0:check(r0>=60)->ok` | (2, 0) | (100, None) | 100 | 0 | 成立 |
+| 3 | `T1:read(bal)` | (2, 1) | (100, 100) | 100 | 0 | 成立 |
+| 4 | `T0:deduct(bal-=60)` | (3, 1) | (100, 100) | 40 | 1 | 成立 |
+| 5 | `T1:check(r1>=60)->ok` | (3, 2) | (100, 100) | 40 | 1 | 成立 |
+| 6 | `T1:deduct(bal-=60)` | (3, 3) | (100, 100) | -20 | 2 | 违约 |
 
-Model A 共有 3 个终态（2 个合法 `bal=40` 与 1 个透支 `bal=-20`），常规测试常被串行路径掩盖，BFS 则确定性产出最短 6 步反例。Model B 用单把原子锁将读判写收进临界区，可达态减至 17、边减至 16，Safety 与 Liveness 全绿。Model C（`T0` 锁 A→B 转 30，`T1` 锁 B→A 转 20，初值各 100）在全部 13 态上满足 `bal_a + bal_b == 200`（0 次 Safety 违约），却在第 1 步 `T0:lock(A)`、第 2 步 `T1:lock(B)` 后立刻陷入无出边的死锁态，直白印证只查 Safety 会放行 Liveness 缺陷。
+Model A 共有 3 个终态（2 个合法 bal=40 与 1 个透支 bal=-20），常规测试常被串行路径掩盖，BFS 则确定性产出最短 6 步反例。Model B 用单把原子锁将读判写收进临界区，可达态减至 17、边减至 16，Safety 与 Liveness 全绿。
+
+Model C（T0 锁 A→B 转 30，T1 锁 B→A 转 20，初值各 100）在全部 13 态上满足 `bal_a + bal_b == 200`（0 次 Safety 违约），却在第 1 步 `T0:lock(A)`、第 2 步 `T1:lock(B)` 后立刻陷入无出边的死锁态，直白印证只查 Safety 会放行 Liveness 缺陷。
 
 ### 4.4 多节点状态空间 $`k^N`$ 与对称约简 $`\binom{N+k-1}{k-1}`$ 缩减表
 
@@ -294,7 +306,7 @@ Model A 共有 3 个终态（2 个合法 `bal=40` 与 1 个透支 `bal=-20`）�
 
 ### 4.5 长度索引向量 `Vec(n)` 静态不变量验算
 
-脚本中的 `IndexedVec` 模拟了 Lean 4 依赖向量：`IndexedVec(2, ("a","b"))` 拼接 `IndexedVec(3, ("c","d","e"))` 得长度 5 且首元素 `"a"`；对 `IndexedVec(0, ())` 调用 `head()` 触发 `LengthError` 拦截——在真实 Lean 4 编译器中该检查发生在编译期且零运行期开销。
+脚本中的 `IndexedVec` 模拟了 Lean 4 依赖向量：`IndexedVec(2, ("a","b"))` 拼接 `IndexedVec(3, ("c","d","e"))` 得长度 5 且首元素 "a"；对 `IndexedVec(0, ())` 调用 `head()` 触发 `LengthError` 拦截——在真实 Lean 4 编译器中该检查发生在编译期且零运行期开销。
 
 ---
 
@@ -322,16 +334,17 @@ Gerwin Klein 等人在 SOSP 2009 发表的 seL4 验证工作把机器证明打�
 
 2024 年 7 月 25 日，Google DeepMind 公布基于 Lean 形式环境的 AlphaProof 与 AlphaGeometry 2 [[16]](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) [[14]](https://doi.org/10.1007/978-3-030-79876-5_37)：
 
-- **IMO 2024 实测**：在满分 42 分（6 题各 7 分）的规则下，经 Timothy Gowers 与 Joseph Myers 独立评分，联合系统解出 4 题全部满分，获 28/42 分，首次达到银牌标准（金牌线 29 分）。其中 AlphaProof 解出 3 题（含仅 5 名人类选手解出的最难第 6 题），AlphaGeometry 2 在 19 秒内解出第 4 题几何题，两道组合题（第 3、5 题）未解出；
+- **IMO 2024 实测**：满分 42 分（6 题各 7 分），经 Timothy Gowers 与 Joseph Myers 独立评分，联合系统 4 题满分获 28/42 分，首次达银牌线（金牌线 29 分）。
+  - AlphaProof 解出 3 题（含仅 5 名人类选手解出的第 6 题），AlphaGeometry 2 在 19 秒内解出第 4 题，两道组合题（第 3、5 题）未解出。
 - **搜索与验证解耦**：AlphaProof 以 Gemini 语言模型结合 AlphaZero 强化学习在 Lean 环境中生成候选证明步骤，每一步都由 Lean 依赖类型内核给出精确的通过/失败裁决（赛题由专家手工形式化，部分难题搜索长达三天）。
 
 这展示了 AI 时代形式化证明的新范式：**寻找证明的搜索空间呈指数级，但用小型可信内核检验证明项只需确定性多项式时间**。这也直接呼应 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 中的可验证奖励强化学习（RLVR）。
 
 ### 5.4 【示意】分布式大模型推理路由与租约协议的三层形式化防线
 
-以下为按机制构造的示意算例。考察多节点大模型推理集群的 KV Cache 路由与权重加载租约管理器（节点四态 `Idle / LoadingWeights / Ready / Draining`，多网关并发争抢租约防重复加载撑爆显存）。按 fig-06 分层落地：
+以下为按机制构造的示意算例。考察多节点大模型推理集群的 KV Cache 路由与权重加载租约管理器（节点四态 Idle / LoadingWeights / Ready / Draining，多网关并发争抢租约防重复加载撑爆显存）。按 fig-06 分层落地：
 
-1. **数据层（ADT）**：用和类型 `Idle | Loading(lease_id) | Ready(model_meta) | Draining(inflight)` 替换布尔标志与双 `Optional`，编译期将非法态归零；
+1. **数据层（ADT）**：用和类型 `Idle | Loading(lease_id) | Ready(model_meta) | Draining(inflight)` 替换布尔标志与双 Optional，编译期将非法态归零；
 2. **协议层（TLA+/TLC）**：对「租约续期 + 脑裂重试 + 节点驱逐」写百余行规约，开 `SYMMETRY` 在 $`N=6`$（4,096 态压至 84 轨道）扫除双租约与显存超限 Safety 反例，再关 `SYMMETRY` 在 $`N=3`$ 排查活锁与饥饿 Liveness；
 3. **关键原语层（Lean 4）**：仅将几百行多租户显存页表硬隔离分配器剥离为最小纯内核，用依赖类型证明区间无重叠与释放守恒，其余业务交由单测与模糊测试覆盖。
 
@@ -345,7 +358,7 @@ Gerwin Klein 等人在 SOSP 2009 发表的 seL4 验证工作把机器证明打�
 
 **Q1：用 Rust、OCaml 或 TypeScript 写了严格的和类型，还需要写单元测试吗？**
 
-仍然需要。ADT 消除的是结构非法组合与遗漏枚举分支，但拦不住业务算术公式写反、外部 JSON 字段名拼错或延迟退化。合理分工是把非法态全部交给编译器归零，把测试留给数值语义与端到端契约。
+仍然需要。ADT 消除的是结构非法组合与遗漏枚举分支，但拦不住业务算术公式写反、外部 JSON 字段名拼错或延迟退化。合理分工是把非法态全部交给编译器归零，把测试留给数值语义与端到端接口约定。
 
 **Q2：TLA+ 规约不能直接编译成生产代码，写它是不是重复劳动？**
 
@@ -367,9 +380,9 @@ Gerwin Klein 等人在 SOSP 2009 发表的 seL4 验证工作把机器证明打�
 
 | 序号 | 检查维度 | 必问自检问题 | 典型缺陷信号 |
 |---|---|---|---|
-| 1 | 类型基数冗余 | 是否用多个互斥 `bool` 或双 `Optional` 拼凑状态 | 到处写「同时成功又报错」的防御 `if` |
+| 1 | 类型基数冗余 | 是否用多个互斥 bool 或双 Optional 拼凑状态 | 到处写「同时成功又报错」的防御 if |
 | 2 | 匹配穷尽性 | 新增枚举分支时编译器是否强制全仓报错 | `default: pass` 静默吞掉新状态 |
-| 3 | 构造性见证 | 校验函数是否返回已类型化的见证而非裸 `bool` | 校验通过后下游仍重复判空解包 |
+| 3 | 构造性见证 | 校验函数是否返回已类型化的见证而非裸 bool | 校验通过后下游仍重复判空解包 |
 | 4 | Safety 断言 | 并发共享状态是否写清全局守恒与互斥不变量 | 余额负值、双主同持有效租约 |
 | 5 | Liveness 补齐 | 协议审查是否同时排查死锁、活锁与饥饿 | 只保互斥，AB-BA 反序锁永久卡死 |
 | 6 | 交错原子性 | Check-Then-Act 是否收进同一原子操作或锁内 | 单测全绿、压测偶发覆盖写与透支 |
@@ -382,7 +395,7 @@ Gerwin Klein 等人在 SOSP 2009 发表的 seL4 验证工作把机器证明打�
 
 - **离散基础与归纳起点**：[MATH-01｜工程数学底座｜离散逻辑、状态机与不变量：为什么程序正确性是数学归纳](./01-discrete-logic-and-invariants.md) 提供了本文依赖的布尔代数、偏序、状态机与强数学归纳底座。
 - **转向连续线性空间**：[MATH-03｜工程数学底座｜线性代数：线性算子、投影、特征谱与奇异值分解](./03-linear-algebra-operators-and-svd.md) 从离散状态空间迈入连续向量空间与矩阵低秩分解。
-- **AI 时代的机器验证闭环**：[MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling](./20-llm-post-training-rlhf-dpo-and-grpo.md) 接续本文 AlphaProof 的搜索/验证解耦思路，深入可验证奖励对齐（RLVR）。
+- **AI 时代的机器验证框架**：[MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling](./20-llm-post-training-rlhf-dpo-and-grpo.md) 接续本文 AlphaProof 的搜索/验证解耦思路，深入可验证奖励对齐（RLVR）。
 
 ---
 

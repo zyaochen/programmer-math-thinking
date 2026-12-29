@@ -21,7 +21,7 @@
     {"from": "q2", "to": "r_ln", "label": "仅顶层梯度尖峰", "tone": "amber"},
     {"from": "q3", "to": "r_chin", "label": "训练算力主导", "tone": "blue"},
     {"from": "q3", "to": "r_over", "label": "推理吞吐主导", "tone": "teal"},
-    {"from": "r_chin", "to": "warn", "label": "避坑提醒", "tone": "red"}
+    {"from": "r_chin", "to": "warn", "label": "常见误区", "tone": "red"}
   ],
   "note": "先用前向方差与层间权重梯度确认信号畅通，再在等算力谷底上权衡训练最优与推理总成本。"
 }

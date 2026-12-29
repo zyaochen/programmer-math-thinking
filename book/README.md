@@ -6,6 +6,8 @@
 > - 很多数学教材按学科切块，读完线性代数、概率论、组合图论与凸优化后，仍看不出它们如何共同驱动一次数据库连接池雪崩、一次 LSM 写放大、一条微服务 P99 尾延迟告警、一次 FP16 梯度溢出或一次 GRPO 大模型对齐；
 > - 很多工程博客只讲调包与经验口诀，遇到排队拐点、哈希碰撞、扩缩容震荡、条件数发散、重要采样权重坍缩或奖励过优化时只能盲目试参；
 > - 本书均衡覆盖**日常系统与算法工程数学**（卷一底座 + 卷二 6 章）与**现代 AI 与强化学习数学**（卷三至卷五），用 26 篇独立成章又前后咬合的长文、157 张统一手绘涂鸦风纯 SVG 配图以及 26 份零第三方依赖 Python 验算脚本，让每个定理都能看见几何形态并跑出精确数字。
+>
+> **配套工具**：[手绘交互数学实验室（10 台实时实验）](./playground/index.html) · [线上症状反查与全书符号表](./quickref.md) · [五卷工程实战算题（15 题附脚本答案）](./exercises.md)
 
 ![五卷二十六章贯通日常系统工程与前沿大模型数学](assets/00-overview/fig-01.svg)
 
@@ -103,8 +105,9 @@
 仓库 `calc/` 目录收录了全部 26 章的纯 Python 标准库验算脚本（零第三方依赖），可通过统一入口按章复现正文与配图里的每一个数值：
 
 ```bash
-python3 tools/math_lab.py list      # 列出全部 26 章验算脚本
-python3 tools/math_lab.py 21 25 26  # 运行日常系统工程章节验算
-python3 tools/math_lab.py 17        # 运行 MATH-17 的 5×5 Grid World 与折现率相变验算
-python3 tools/math_lab.py --all     # 运行全书 26 份脚本并汇总退出状态
+python3 tools/math_lab.py list        # 列出全部 26 章验算脚本
+python3 tools/math_lab.py 21 25 26    # 运行日常系统工程章节验算
+python3 tools/math_lab.py 17          # 运行 MATH-17 的 5×5 Grid World 与折现率相变验算
+python3 tools/math_lab.py --all       # 运行全书 26 份脚本并汇总退出状态
+python3 tools/verify_exercises.py     # 复算五卷 15 道工程实战算题全部精确答案
 ```

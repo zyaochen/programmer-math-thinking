@@ -3,6 +3,8 @@
 一本写给程序员与 AI 工程实践者的手绘风数学原理电子书：全书 5 卷 26 章、157 张手账涂鸦风纯原生 SVG 配图、422 条一手核验引用、26 份零第三方依赖 Python 验算脚本，均衡覆盖**日常系统与算法工程数学**与**现代 AI 及强化学习数学**。
 
 - **在线阅读**：<https://zyaochen.github.io/programmer-math-thinking/>（推送到 `main` 后由 GitHub Actions 自动构建发布）
+- **手绘交互实验室**：<https://zyaochen.github.io/programmer-math-thinking/playground/>（10 台覆盖全部 5 卷的离线原生 SVG 实验台：2×2 SVD、贝叶斯基率与扇出 P99、M/M/c 与 USL 负扩展、Bloom 谷底与生日碰撞、延迟 PID 与 TCP AIMD、病态山谷优化器竞速、Banach 蛛网、Softmax 温度与 RoPE、多臂老虎机、Grid World 值迭代与 RLHF Goodhart 拐点）
+- **工具书附录**：[`book/quickref.md`](book/quickref.md)（18 条线上症状反查定理 + 全书统一符号表）、[`book/exercises.md`](book/exercises.md)（五卷 15 道工程实战算题，配 `tools/verify_exercises.py` 精确复算）
 - **仓库内阅读**：从总览 [`book/README.md`](book/README.md)（MATH-00）开始，按卷通读或按阅读路径跳转
 
 ## 这本书讲什么
@@ -20,6 +22,9 @@
 | 路径 | 用途 |
 |---|---|
 | `book/README.md` | MATH-00 全书总览、七大核心维度表与四条阅读路径 |
+| `book/quickref.md` | 18 条线上症状反查定理表与五卷统一数学符号表 |
+| `book/exercises.md` | 五卷 15 道工程实战算题与详解（答案由 `tools/verify_exercises.py` 复算） |
+| `book/playground/index.html` | 纯静态手绘点阵风交互数学实验室（10 大实验台，零外部依赖、三档护眼色温） |
 | `book/NN-slug.md` | 第 01–26 章正文，行内公式用 `` $`...`$ ``、独立公式用 `$$` |
 | `book/assets/NN-slug/fig-KK.svg` | 已渲染提交的纯原生手绘风 SVG（无 `<foreignObject>`，明暗主题通用） |
 | `figures/NN-slug/KK.json` | 声明式配图 spec（概念/拓扑图型 + 数学坐标/向量/等高线/分布/热力图型） |

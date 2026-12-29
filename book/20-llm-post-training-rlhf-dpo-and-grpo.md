@@ -1,24 +1,26 @@
 # MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling
 
-> **一句话**：大模型后训练与推理搜索本质上都是在词元动作空间里求解「受 KL 信任域约束的分布倾斜」问题——PPO 用一阶比率截断守住单步边界，DPO 借玻尔兹曼闭式解反解隐式奖励并消去配分函数，GRPO 以组内相对基线替代同规模 Critic 适配可验证奖励，而 Best-of-N 与 PRM/PUCT 把分布重加权延展到推理期。
+> **一句话**：大模型后训练与推理搜索都在词元动作空间里求解「受 KL 信任域约束的分布倾斜」问题——PPO 用一阶比率截断守住单步边界，DPO 借玻尔兹曼闭式解反解隐式奖励并消去配分函数，GRPO 以组内相对基线替代同规模 Critic 适配可验证奖励，而 Best-of-N 与 PRM/PUCT 把分布重加权延展到推理期。
 >
 > 🎯 **这篇解决什么问题**：
 > - 为什么代理奖励模型（RM）分数一路走高，真实回答质量却在跨过某个 KL 拐点后急转直下（Goodhart 过优化与 Reward Hacking）；
-> - 为什么 PPO 仅靠 `min(r·A, clip(r, 1-ε, 1+ε)·A)` 就能绕开 TRPO 昂贵的二阶共轭梯度，而且只在越界一侧拉平斜率、另一侧保留梯度；
+> - 为什么 PPO 仅靠 $`\min(r \cdot A,\, \mathrm{clip}(r, 1-\epsilon, 1+\epsilon)\cdot A)`$ 就能绕开 TRPO 昂贵的二阶共轭梯度，而且只在越界一侧拉平斜率、另一侧保留梯度；
 > - 为什么 DPO 不训独立 RM 也不做在线采样，就能推导出与 KL 正则 RLHF 同解的闭式监督损失，以及它在分布外为何仍会退化；
 > - 为什么 GRPO 能直接砍掉 Critic、组大小 $`G`$ 过小为何触发零方差退化，以及推理期 Best-of-N 的 $`\ln N - \frac{N-1}{N}`$ 为何在离散词表下只是严格上界。
 >
-> 阅读路径与实证说明：第 1 章从三类工程痛点切入；第 2 章建立自回归 MDP、Bradley-Terry 偏好、信任域几何与推理搜索的形式化定义；第 3 章推导五块核心数学；第 4 章以纯 Python 标准库给出五组实证；第 5–6 章剖析三项公开案例、一则工程示意、直觉 Q&A、选型自检表与全书二十章数学闭环。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 阅读路径与实证说明：第 1 章从三类工程痛点切入；第 2 章建立自回归 MDP、Bradley-Terry 偏好、信任域几何与推理搜索的形式化定义；第 3 章推导五块核心数学；第 4 章以纯 Python 标准库给出五组实证；第 5–6 章剖析三项公开案例、一则工程示意、直觉 Q&A、选型自检表与全书二十六章数学总览。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
-- **结论 1（闭式解与 Goodhart 拐点）**：KL 正则奖励最大化存在唯一玻尔兹曼闭式最优解 $`\pi_\beta^*(y|x) = \frac{1}{Z(x)}\pi_{\mathrm{ref}}(y|x)\exp(r(x,y)/\beta)`$ [[9]](https://arxiv.org/abs/2305.18290)。在 20 候选池实测中，真实奖励于 $`\beta^* = 0.773`$（KL 0.5256 nats）触顶 1.4157；继续调小 $`\beta`$ 至 0.25，代理分爬至 3.1767，真实奖励却坠至 -0.4470，漏洞样本吞并 79.78% 概率质量 [[8]](https://arxiv.org/abs/2210.10760)。
+- **结论 1（闭式解与 Goodhart 拐点）**：KL 正则奖励最大化存在唯一玻尔兹曼闭式最优解 $`\pi_\beta^*(y|x) = \frac{1}{Z(x)}\pi_{\mathrm{ref}}(y|x)\exp(r(x,y)/\beta)`$ [[9]](https://arxiv.org/abs/2305.18290)。
+  - 20 候选池实测中，真实奖励于 $`\beta^* = 0.773`$（KL 0.5256 nats）触顶 1.4157；调小 $`\beta`$ 至 0.25，代理分爬至 3.1767，真实奖励坠至 -0.4470，漏洞样本吞并 79.78% 概率质量 [[8]](https://arxiv.org/abs/2210.10760)。
 - **结论 2（PPO 非对称截断与 GAE）**：PPO 对重要性比率 $`r_t(\theta) = \pi_\theta/\pi_{\mathrm{old}}`$ 取悲观下界，仅在顺优势方向越界时拉平斜率归零，在纠偏方向保留梯度 [[4]](https://arxiv.org/abs/1707.06347)；GAE($`\lambda`$) 通过指数加权在 Critic 偏差与蒙特卡洛方差间平滑折中 [[3]](https://arxiv.org/abs/1506.02438)。
 - **结论 3（DPO 消去配分函数）**：由闭式最优解反解隐式奖励并代入 Bradley-Terry 差分，不可算的 $`\beta\ln Z(x)`$ 精确抵消（400 对验算最大残差 $`5.551\times 10^{-16}`$），将在线 RLHF 化归为纯监督交叉熵损失 [[9]](https://arxiv.org/abs/2305.18290)。
-- **结论 4（GRPO 与 Schulman $`k_3`$ KL）**：GRPO 同题采样 $`G`$ 条回答，以组内标准化优势取代 Critic，显存副本减半，并用无偏非负估计器 $`k_3 = \frac{\pi_{\mathrm{ref}}}{\pi_\theta} - \ln\frac{\pi_{\mathrm{ref}}}{\pi_\theta} - 1 \ge 0`$ 度量 KL [[10]](https://arxiv.org/abs/2402.03300) [[15]](http://joschu.net/blog/kl-approx.html)；在二元可验证奖励（RLVR）下需防零方差退化 $`p^G + (1-p)^G`$。
+- **结论 4（GRPO 与 Schulman $`k_3`$ KL）**：GRPO 同题采样 $`G`$ 条回答，以组内标准化优势取代 Critic 使显存副本减半，并用无偏非负估计器 $`k_3 = \frac{\pi_{\mathrm{ref}}}{\pi_\theta} - \ln\frac{\pi_{\mathrm{ref}}}{\pi_\theta} - 1 \ge 0`$ 度量 KL [[10]](https://arxiv.org/abs/2402.03300) [[15]](http://joschu.net/blog/kl-approx.html)。
+  - 在二元可验证奖励（RLVR）下，须用足够大的 $`G`$ 与难度筛选压住零方差退化概率 $`p^G + (1-p)^G`$。
 - **结论 5（Test-Time Scaling 紧上界）**：Best-of-N 在连续无原子极限下消耗精确 KL $`\ln N - \frac{N-1}{N}`$，而 Beirami et al.（2024）证明在离散词表下该式因样本碰撞实为严格上界 [[14]](https://arxiv.org/abs/2401.01879)；高难推理需借助步级过程奖励 PRM 与 PUCT 树搜索突破对数边际递减 [[12]](https://arxiv.org/abs/2305.20050) [[13]](https://arxiv.org/abs/2408.03314)。
 
-本篇是全书二十章的收官落点，把 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度、[MATH-08](./08-convex-optimization-duality-and-curvature.md) 的拉格朗日对偶、[MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的数值稳定、[MATH-16](./16-bandits-online-learning-and-regret.md) 的 UCB 与 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 至 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的 MDP、基线与重要性采样拧成一条完整因果主线。
+本篇是全书五卷二十六章在现代 AI 对齐方向的收官落点，把 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度、[MATH-08](./08-convex-optimization-duality-and-curvature.md) 的拉格朗日对偶、[MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的数值稳定、[MATH-16](./16-bandits-online-learning-and-regret.md) 的 UCB 与 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 至 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的 MDP、基线与重要性采样拧成一条完整因果主线，并与卷二（[MATH-21](./21-queueing-theory-and-performance.md) 至 [MATH-26](./26-feedback-control-timeseries-and-scheduling.md)）的系统性能、离散结构与闭环控制共同构成全书七大核心维度。
 
 ![对齐演进五步：每砍掉一个重组件，都用更紧数学替代](assets/20-llm-post-training-rlhf-dpo-and-grpo/fig-01.svg)
 
@@ -29,7 +31,7 @@
 | 第 3 章 | 四大范式与推理缩放的推导是什么 | 玻尔兹曼解、PPO/GAE、DPO、GRPO/$`k_3`$、BoN | 公式来源、等价性与失效边界 |
 | 第 4 章 | 五组核心机制的精确数值边界在哪 | 自由能残差、方差比、零方差率、离散上界 | 纯标准库复现五组关键曲线 |
 | 第 5 章 | 前沿系统如何把数学变为能力跃迁 | 过优化缩放律、RLVR 涌现、PRM 分配 | InstructGPT、DeepSeek-R1、PRM800K |
-| 第 6 章 | 高频误区如何澄清、全书如何闭环 | 离线漂移、信度分配、二十章总谱 | 选型树、自检表与全书总闭环 |
+| 第 6 章 | 高频误区如何澄清、全书如何收束 | 离线漂移、信度分配、二十六章总谱 | 选型树、自检表与全书七维总览 |
 
 ---
 
@@ -53,7 +55,7 @@ RLHF 先用人类成对偏好训练代理奖励模型 $`\hat{r}_\phi(x, y)`$，�
 
 原因在于高维空间里的指数重加权。设参考策略 $`\pi_{\mathrm{ref}}`$ 在 20 条候选回答上有 18 条被代理 RM 准确打分，仅余 2 条总概率只有 1.0% 的罕见漏洞回答真实质量为负（-0.60 与 -1.20），代理 RM 却误给高分（+2.95 与 +3.50）。若 KL 系数 $`\beta`$ 设得过小，策略会沿 $`\exp(\hat{r}/\beta)`$ 把那 1.0% 的漏洞概率迅速吹胀到接近 100%——这正是 Goodhart 定律在对齐中的定量显形 [[8]](https://arxiv.org/abs/2210.10760)。
 
-### 1.3 四副本显存墙与固定前向解码天花板
+### 1.3 四副本显存墙与固定前向解码上限
 
 经典 PPO-RLHF 训练时显存必须同时驻留四套同规模模型：可训练策略（Actor $`\pi_\theta`$）、冻结参考模型（$`\pi_{\mathrm{ref}}`$）、冻结奖励模型（RM $`\hat{r}_\phi`$）与可训练价值网络（Critic $`V_\psi`$）。在稀疏末端奖励的数学/代码任务里，训练能预测中间词元价值的 Critic 本身既吃显存又易高偏差。同时，推理期常规解码给简单问候与压轴难题分配相同的每词元算力，无法按难易弹性思考。
 
@@ -70,7 +72,7 @@ RLHF 先用人类成对偏好训练代理奖励模型 $`\hat{r}_\phi(x, y)`$，�
 - **状态 $`s_t`$**：提示与已生成前缀的拼接 $`s_t = (x, y_1, \dots, y_{t-1})`$，初态 $`s_1 = (x)`$；
 - **动作 $`a_t`$**：词表词元 $`a_t = y_t \in \mathcal{V}`$，策略 $`\pi_\theta(y_t \mid s_t)`$ 由链式法则给出整句概率 $`\pi_\theta(y \mid x) = \prod_{t=1}^T \pi_\theta(y_t \mid x, y_{<t})`$；
 - **转移核 $`P`$**：完全确定性的字符串追加 $`s_{t+1} = s_t \circ a_t`$，允许任意前缀精准回放与分叉搜索；
-- **奖励 $`R`$ 与折现 $`\gamma`$**：通常取 $`\gamma = 1`$，外部标量奖励 $`r(x, y)`$ 仅在末尾 `<eos>` 给出，中间步仅含 token 级 KL 惩罚 $`-\beta\ln\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)}`$ [[6]](https://arxiv.org/abs/2009.01325) [[7]](https://arxiv.org/abs/2203.02155)。
+- **奖励 $`R`$ 与折现 $`\gamma`$**：通常取 $`\gamma = 1`$，外部标量奖励 $`r(x, y)`$ 仅在末尾终止符 `<eos>` 给出，中间步仅含 token 级 KL 惩罚 $`-\beta\ln\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\mathrm{ref}}(y_t\mid s_t)}`$ [[6]](https://arxiv.org/abs/2009.01325) [[7]](https://arxiv.org/abs/2203.02155)。
 
 ### 2.2 Bradley-Terry 偏好模型与最大似然奖励建模
 
@@ -96,7 +98,7 @@ $$
 D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\theta_{\mathrm{old}}}) \approx \frac{1}{2}(\theta - \theta_{\mathrm{old}})^\top \mathbf{F}(\theta_{\mathrm{old}})(\theta - \theta_{\mathrm{old}})
 $$
 
-后训练对齐由此同时架设两道信任域护栏：其一，相对冻结参考模型 $`\pi_{\mathrm{ref}}`$ 的宏观 KL 罚项 $`-\beta D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}})`$，防语言退化与 Goodhart 刷分；其二，相对旧采样策略 $`\pi_{\mathrm{old}}`$ 的微观单步约束（TRPO 硬球或 PPO 比率截断），防 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 剖析的重要性采样有效样本量坍缩。
+后训练对齐由此同时架设两道信任域约束：其一，相对冻结参考模型 $`\pi_{\mathrm{ref}}`$ 的宏观 KL 罚项 $`-\beta D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}})`$，防语言退化与 Goodhart 刷分；其二，相对旧采样策略 $`\pi_{\mathrm{old}}`$ 的微观单步约束（TRPO 硬球或 PPO 比率截断），防 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 剖析的重要性采样有效样本量坍缩。
 
 ### 2.4 推理时算力缩放的形式化：Best-of-N、PRM 与 PUCT
 
@@ -156,10 +158,10 @@ $$
 L^{\mathrm{CLIP}}(\theta) = \hat{\mathbb{E}}_t\Bigl[\min\bigl(r_t(\theta)\hat{A}_t,\; \mathrm{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t\bigr)\Bigr]
 $$
 
-拆开 $`\hat{A}_t > 0`$ 与 $`\hat{A}_t < 0`$ 两分支（典型 $`\epsilon = 0.2`$，见图 fig-03），立刻看懂外层 `min` 的非对称巧思：
+拆开 $`\hat{A}_t > 0`$ 与 $`\hat{A}_t < 0`$ 两分支（典型 $`\epsilon = 0.2`$，见图 fig-03），立刻看懂外层 $`\min`$ 的非对称设计：
 
-- **正优势 $`\hat{A}_t > 0`$**：当 $`r_t > 1+\epsilon`$ 时，`min` 选出常数平台 $`(1+\epsilon)\hat{A}_t`$，对 $`\theta`$ 梯度严格归零，刹住单步冒进；当 $`r_t < 1-\epsilon`$ 时，`min` 挑出更小的 $`r_t\hat{A}_t`$ 而不截平，保留正斜率把被低估的好动作拉回。
-- **负优势 $`\hat{A}_t < 0`$**：当 $`r_t < 1-\epsilon`$ 时，`min` 选出常数平台 $`(1-\epsilon)\hat{A}_t`$，梯度归零，防单步把词元概率压死导致熵坍缩；当 $`r_t > 1+\epsilon`$ 时保留负斜率 $`\hat{A}_t`$，继续把过高的坏动作压下。
+- **正优势 $`\hat{A}_t > 0`$**：当 $`r_t > 1+\epsilon`$ 时，$`\min`$ 选出常数平台 $`(1+\epsilon)\hat{A}_t`$，对 $`\theta`$ 梯度严格归零，刹住单步冒进；当 $`r_t < 1-\epsilon`$ 时，$`\min`$ 挑出更小的 $`r_t\hat{A}_t`$ 而不截平，保留正斜率把被低估的好动作拉回。
+- **负优势 $`\hat{A}_t < 0`$**：当 $`r_t < 1-\epsilon`$ 时，$`\min`$ 选出常数平台 $`(1-\epsilon)\hat{A}_t`$，梯度归零，防单步把词元概率压死导致熵坍缩；当 $`r_t > 1+\epsilon`$ 时保留负斜率 $`\hat{A}_t`$，继续把过高的坏动作压下。
 
 ![PPO 截断在越界侧拉平斜率，非对称锁死单步信任域](assets/20-llm-post-training-rlhf-dpo-and-grpo/fig-03.svg)
 
@@ -220,7 +222,12 @@ $$
 k_3(\rho_t) = \rho_t - \ln\rho_t - 1, \qquad \rho_t \triangleq \frac{\pi_{\mathrm{ref}}(o_{i,t}\mid s_t)}{\pi_\theta(o_{i,t}\mid s_t)}
 $$
 
-相比朴素 $`k_1 = -\ln\rho_t`$ 与二次近似 $`k_2 = \frac{1}{2}(\ln\rho_t)^2`$，$`k_3`$ 同时满足三条性质：（1）由 $`e^u \ge 1 + u`$（取 $`u=\ln\rho_t`$）知逐点恒有 $`k_3(\rho_t) \ge 0`$；（2）在 $`o\sim\pi_\theta`$ 下 $`\mathbb{E}[\rho_t] = \sum \pi_\theta \frac{\pi_{\mathrm{ref}}}{\pi_\theta} = 1`$，故控制变量 $`\rho_t - 1`$ 期望为零，$`\mathbb{E}[k_3] = D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}})`$ 严格无偏；（3）在 $`\rho_t \approx 1`$ 附近展开，$`k_3`$ 恰好消去 $`k_1`$ 的一阶线性涨落，将方差从 $`O(\mathrm{KL})`$ 压至 $`O(\mathrm{KL}^2)`$。汇总得 GRPO 目标：
+相比朴素 $`k_1 = -\ln\rho_t`$ 与二次近似 $`k_2 = \frac{1}{2}(\ln\rho_t)^2`$，$`k_3`$ 同时满足三条性质：
+- 由 $`e^u \ge 1 + u`$（取 $`u=\ln\rho_t`$）知逐点恒有 $`k_3(\rho_t) \ge 0`$；
+- 在 $`o\sim\pi_\theta`$ 下 $`\mathbb{E}[\rho_t] = \sum \pi_\theta \frac{\pi_{\mathrm{ref}}}{\pi_\theta} = 1`$，故控制变量 $`\rho_t - 1`$ 期望为零，$`\mathbb{E}[k_3] = D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}})`$ 严格无偏；
+- 在 $`\rho_t \approx 1`$ 附近展开，$`k_3`$ 恰好消去 $`k_1`$ 的一阶线性涨落，将方差从 $`O(\mathrm{KL})`$ 压至 $`O(\mathrm{KL}^2)`$。
+
+汇总得 GRPO 目标：
 
 $$
 \mathcal{J}_{\mathrm{GRPO}}(\theta) = \mathbb{E}_{x,\{o_i\}\sim\pi_{\mathrm{old}}}\!\left[\frac{1}{G}\sum_{i=1}^G\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\Bigl(\min\bigl(r_{i,t}(\theta)\hat{A}_i,\;\mathrm{clip}(r_{i,t}(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_i\bigr) - \beta\,k_3(\rho_{i,t})\Bigr)\right]
@@ -263,7 +270,9 @@ $$
 
 ### 4.1 闭式玻尔兹曼策略扫描与 Goodhart 拐点
 
-构建 20 候选离散回答池：前 18 条（总参考概率 99.0%）代理与真实奖励基本校准；后 2 条（总参考概率 1.0%）为典型漏洞，真实质量 -0.60 与 -1.20，代理分却虚高至 +2.95 与 +3.50。参考基线 $`\mathbb{E}_{\pi_{\mathrm{ref}}}[r_{\mathrm{proxy}}] = 1.0449`$、$`\mathbb{E}_{\pi_{\mathrm{ref}}}[r_{\mathrm{true}}] = 0.9920`$。全量扫描中自由能恒等式残差 $`|J(\pi_\beta^*) - \beta\ln Z(\beta)| \le 4.441\times 10^{-16}`$：
+构建 20 候选离散回答池：前 18 条（总参考概率 99.0%）代理与真实奖励基本校准；后 2 条（总参考概率 1.0%）为典型漏洞，真实质量 -0.60 与 -1.20，代理分却虚高至 +2.95 与 +3.50。
+
+参考基线为 $`\mathbb{E}_{\pi_{\mathrm{ref}}}[r_{\mathrm{proxy}}] = 1.0449`$、$`\mathbb{E}_{\pi_{\mathrm{ref}}}[r_{\mathrm{true}}] = 0.9920`$。全量扫描中自由能恒等式残差 $`|J(\pi_\beta^*) - \beta\ln Z(\beta)| \le 4.441\times 10^{-16}`$：
 
 | KL 系数 $`\beta`$ | KL 偏移（nats） | $`\mathbb{E}[r_{\mathrm{proxy}}]`$ | $`\mathbb{E}[r_{\mathrm{true}}]`$ | 漏洞占比 |
 |---|---|---|---|---|
@@ -357,7 +366,9 @@ $`\lambda`$ 由 0 增至 1，偏差清零而方差膨胀 8.06 倍。
 
 ### 5.1 【公开案例】InstructGPT 与奖励过优化缩放律
 
-Stiennon et al.（2020）在摘要任务中验证了 SFT + RM + KL 惩罚 PPO 管线，并观察到 KL 过大后人类评分倒退 [[6]](https://arxiv.org/abs/2009.01325)；Ouyang et al.（2022）的 InstructGPT 将其推广至通用指令跟随，使 1.3B PPO 对齐模型在人工偏好上超越未对齐的 175B GPT-3 基座 [[7]](https://arxiv.org/abs/2203.02155)。随后，Gao、Schulman 与 Hilton（2023）以固定黄金 RM 充当人类真值、用小规模代理 RM 驱动 RL 与 Best-of-N，定量刻画出黄金分随 $`\sqrt{D_{\mathrm{KL}}}`$ 先升后降的 Goodhart 过优化缩放律 [[8]](https://arxiv.org/abs/2210.10760)——只要代理存在偏差，无约束优化终将反噬真值，KL 监控与黄金验证集因此成为工业界对齐的硬护栏。
+Stiennon et al.（2020）在摘要任务中验证了 SFT + RM + KL 惩罚 PPO 管线，并观察到 KL 过大后人类评分倒退 [[6]](https://arxiv.org/abs/2009.01325)；Ouyang et al.（2022）的 InstructGPT 将其推广至通用指令跟随，使 1.3B PPO 对齐模型在人工偏好上超越未对齐的 175B GPT-3 基座 [[7]](https://arxiv.org/abs/2203.02155)。
+
+随后，Gao、Schulman 与 Hilton（2023）以固定黄金 RM 充当人类真值、用小规模代理 RM 驱动 RL 与 Best-of-N，定量刻画出黄金分随 $`\sqrt{D_{\mathrm{KL}}}`$ 先升后降的 Goodhart 过优化缩放律 [[8]](https://arxiv.org/abs/2210.10760)——只要代理存在偏差，无约束优化终将反噬真值，KL 监控与黄金验证集因此成为工业界对齐的硬性防线。
 
 ### 5.2 【公开案例】从 DeepSeekMath 到 DeepSeek-R1：GRPO 与 RLVR 涌现推理
 
@@ -376,7 +387,7 @@ Lightman et al.（2024）发布含 800,000 条步骤级人工标注的 PRM800K�
 
 ---
 
-## 第 6 章 · 直觉 Q&A、选型自检与全书二十章数学闭环
+## 第 6 章 · 直觉 Q&A、选型自检与全书二十六章数学总览
 
 ### 6.1 直觉 Q&A
 
@@ -413,24 +424,25 @@ Lightman et al.（2024）发布含 800,000 条步骤级人工标注的 PRM800K�
 | 3 | PPO 截断与熵 | 截断比例是否合理、策略熵是否过早塌缩 | 单步步幅过猛、回答模式僵化重复 |
 | 4 | DPO 绝对似然 | 离线 DPO 是否监控胜者/败者绝对对数似然 | 胜败似然同步下跌、分布外幻觉增多 |
 | 5 | GRPO 组大小 | 组大小 $`G`$ 与难度筛选是否压住 $`p^G+(1-p)^G`$ | 大量组全对全错、有效梯度吞吐骤低 |
-| 6 | $`k_3`$ 数值护栏 | 计算 $`\exp(\ln\pi_{\mathrm{ref}}-\ln\pi_\theta)`$ 前是否裁剪对数比 | 尾部词元触发 KL 尖峰与梯度突刺 |
+| 6 | $`k_3`$ 数值防护 | 计算 $`\exp(\ln\pi_{\mathrm{ref}}-\ln\pi_\theta)`$ 前是否裁剪对数比 | 尾部词元触发 KL 尖峰与梯度突刺 |
 | 7 | 推理预算边际 | Best-of-N 是否越过甜点区、难题是否转步级搜索 | 采样翻倍耗时倍增但通过率停滞 |
 | 8 | 过程模型校准 | PRM 是否随策略分布漂移定期重标定 | 搜索树专挑骗过旧 PRM 的伪捷径 |
 
-### 6.3 全书二十章数学闭环：六大维度汇入同一套工程思维
+### 6.3 全书二十六章数学总览：七大维度汇入同一套工程思维
 
-走完二十章，前十九章的每一块数学拼图都在大模型与现代系统里精密咬合，收束为同一套六维工具箱：
+走完五卷二十六章，从工程数学底座、日常系统与算法工程，到优化逼近、现代 AI 架构与强化学习对齐，每一块数学拼图都在大模型与现代系统里紧密咬合，收束为同一套七维工具箱：
 
 | 数学维度 | 覆盖篇章 | 核心数学对象 | 在大模型与现代系统中的最终汇合点 |
 |---|---|---|---|
-| 抽象与不变量 | [MATH-01](./01-discrete-logic-and-invariants.md) · [MATH-02](./02-formal-verification-and-proof-thinking.md) | 逻辑不变量、半格、类型系统、TLA+/Lean | RLVR 形式化证明器、编译器与 Agent 护栏 |
+| 抽象与不变量 | [MATH-01](./01-discrete-logic-and-invariants.md) · [MATH-02](./02-formal-verification-and-proof-thinking.md) | 逻辑不变量、半格、类型系统、TLA+/Lean | RLVR 形式化证明器、编译器与 Agent 安全约束 |
 | 空间与算子 | [MATH-03](./03-linear-algebra-operators-and-svd.md) · [MATH-04](./04-numerical-linear-algebra-and-sparsity.md) | 投影、特征谱、SVD、条件数、共轭梯度 | LoRA 低秩适配、TRPO 共轭梯度与表征几何 |
 | 不确定性与信息 | [MATH-05](./05-probability-bayes-and-heavy-tails.md) · [MATH-06](./06-information-theory-entropy-and-kl.md) · [MATH-15](./15-causal-inference-and-counterfactuals.md) | 贝叶斯、重尾、重要性采样、KL、因果干预 | KL 信任域、Bradley-Terry、$`k_3`$ 与线上归因 |
+| 系统性能、离散结构与闭环控制 | [MATH-21](./21-queueing-theory-and-performance.md) · [MATH-22](./22-combinatorics-hashing-and-probabilistic-ds.md) · [MATH-23](./23-complexity-recurrences-and-amortized-analysis.md) · [MATH-24](./24-graph-theory-scheduling-and-network-flows.md) · [MATH-25](./25-number-theory-finite-fields-and-coding.md) · [MATH-26](./26-feedback-control-timeseries-and-scheduling.md) | M/M/c 与 USL、Bloom/CMS/HLL、主定理与势能法、拓扑/最大流、同余/ECC/RS、EWMA/PID/DFT/装箱 | 推理服务尾延迟容量、高频计数去重、存储调度边界与扩缩容阻尼稳定 |
 | 收敛与优化 | [MATH-07](./07-calculus-autodiff-and-backprop.md) · [MATH-08](./08-convex-optimization-duality-and-curvature.md) · [MATH-09](./09-fixed-points-and-contraction-mapping.md) · [MATH-10](./10-stochastic-approximation-and-modern-optimizers.md) | 自动微分、KKT 对偶、压缩映射、RM/AdamW/Muon | 玻尔兹曼对偶解、Bellman 压缩与大规模优化 |
 | 架构、生成与数值 | [MATH-11](./11-transformer-attention-and-rope-geometry.md) · [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md) · [MATH-13](./13-generative-models-vae-diffusion-and-flow.md) · [MATH-14](./14-floating-point-precision-and-numerical-stability.md) | 注意力/RoPE、高维缩放、ELBO/流匹配、浮点稳定 | 基座几何、训练缩放律、在线 Softmax 与防溢出 |
 | 决策与对齐 | [MATH-16](./16-bandits-online-learning-and-regret.md) · [MATH-17](./17-mdp-bellman-equations-and-dp.md) · [MATH-18](./18-monte-carlo-and-temporal-difference.md) · [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) · MATH-20 | UCB、MDP/Bellman、MC/TD、策略梯度、RLHF/DPO/GRPO | 价值评估、基线降噪、对齐人类意图与 PUCT 搜索 |
 
-框架与模型代代更迭，但支撑工程判断的数学骨架始终稳固：遇到系统发散、刷分、溢出或吞吐停滞，先退回纸面写下不变量、分布几何、收敛条件与误差边界，再用几十行标准库代码把临界点亲手算清。全书至此收官。
+框架与模型代代更迭，但支撑工程判断的数学骨架始终稳固：遇到排队雪崩、存储抖动、系统发散、刷分、溢出或吞吐停滞，先退回纸面写下不变量、分布几何、收敛条件与误差边界，再用几十行标准库代码把临界点亲手算清。全书至此收官。
 
 ---
 
