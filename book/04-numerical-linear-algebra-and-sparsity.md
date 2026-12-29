@@ -12,11 +12,13 @@
 
 ## 导读 · 先给结论
 
-- **结论 1（条件数主宰误差放大）**：线性系统 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 对扰动的敏感度由条件数 $`\kappa(\mathbf{A}) = \|\mathbf{A}\|\|\mathbf{A}^{-1}\|`$ 控制，满足上界 $`\frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(\mathbf{A})\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|}`$ [[1]](https://doi.org/10.1093/qjmam/1.1.287) [[4]](https://doi.org/10.1137/1.9780898719574)；对 5×5 Hilbert 矩阵（$`\kappa_2 = 476{,}607.25`$），仅 $`10^{-6}`$ 的右端相对扰动即可将解推偏 42.69%。
+- **结论 1（条件数主宰误差放大）**：线性系统 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 对扰动的敏感度由条件数 $`\kappa(\mathbf{A}) = \|\mathbf{A}\|\|\mathbf{A}^{-1}\|`$ 控制，满足上界 $`\frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|} \le \kappa(\mathbf{A})\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|}`$ [[1]](https://doi.org/10.1093/qjmam/1.1.287) [[4]](https://doi.org/10.1137/1.9780898719574)。
+  - 对 5×5 Hilbert 矩阵（$`\kappa_2 = 476{,}607.25`$），仅 $`10^{-6}`$ 的右端相对扰动即可将解推偏 42.69%。
 - **结论 2（稳定性与后向误差分工）**：算法优劣看后向稳定性而非单看残差；列主元 LU（$`\frac{2}{3}n^3`$）、Cholesky（$`\frac{1}{3}n^3`$）与 Householder QR（$`2mn^2-\frac{2}{3}n^3`$）按结构各司其职 [[2]](https://doi.org/10.1145/321075.321076) [[5]](https://doi.org/10.1137/1.9780898718027) [[6]](https://doi.org/10.56021/9781421407944)，最小二乘应避开把条件数平方的正规方程 $`\mathbf{A}^\top\mathbf{A}`$。
-- **结论 3（共轭梯度与预处理加速）**：对大型对称正定系统，共轭梯度法（CG）用 $`\mathbf{A}`$-正交 Krylov 方向消除之字反弹，将单步收缩因子从 $`\frac{\kappa-1}{\kappa+1}`$ 降至 $`\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$ [[7]](https://doi.org/10.6028/jres.049.044) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)；20 维 $`\kappa=100`$ 系统上 CG 仅需 22 步，比最速下降的 421 步快约 19 倍，配 Jacobi 预处理可再缩至 7 步。
+- **结论 3（共轭梯度与预处理加速）**：对大型对称正定系统，共轭梯度法（CG）用 $`\mathbf{A}`$-正交 Krylov 方向消除之字反弹，将收缩因子从 $`\frac{\kappa-1}{\kappa+1}`$ 降至 $`\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$ [[7]](https://doi.org/10.6028/jres.049.044) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
+  - 20 维 $`\kappa=100`$ 系统上 CG 仅需 22 步（比最速下降 421 步快约 19 倍），配 Jacobi 预处理再缩至 7 步。
 - **结论 4（稀疏压缩省内存却受制于带宽）**：CSR 用 `val`、`col_idx`、`row_ptr` 三数组将 $`10{,}000\times 10{,}000`$（每行 10 非零元）矩阵从 800 MB 压至 1.24 MB（压缩 645.16 倍）[[9]](https://doi.org/10.1137/1.9780898718003) [[10]](https://doi.org/10.1137/1.9780898718881)；但 SpMV 算术强度仅 0.09–0.14 FLOP/Byte，瓶颈在访存带宽 [[11]](https://doi.org/10.1016/j.parco.2008.12.006)。
-- **结论 5（图拉普拉斯统一谱聚类与过平滑）**：$`\mathbf{L}=\mathbf{D}-\mathbf{A}`$ 的二次型度量图信号平滑度，其 Fiedler 特征向量按符号切分最优社区 [[12]](https://doi.org/10.21136/CMJ.1973.101168) [[14]](https://doi.org/10.1007/s11222-007-9033-z)；GCN 邻接传播本质上是拉普拉斯低通平滑，堆叠过深会使非主特征模式指数衰减，引发过平滑坍缩 [[15]](https://arxiv.org/abs/1609.02907) [[16]](https://arxiv.org/abs/1801.07606)。
+- **结论 5（图拉普拉斯统一谱聚类与过平滑）**：$`\mathbf{L}=\mathbf{D}-\mathbf{A}`$ 的二次型度量图信号平滑度，其 Fiedler 特征向量按符号切分最优社区 [[12]](https://doi.org/10.21136/CMJ.1973.101168) [[14]](https://doi.org/10.1007/s11222-007-9033-z)；GCN 邻接传播就是拉普拉斯低通平滑，堆叠过深会使非主特征模式指数衰减，引发过平滑坍缩 [[15]](https://arxiv.org/abs/1609.02907) [[16]](https://arxiv.org/abs/1801.07606)。
 
 本篇为全书「空间与算子」维度收官章，承接 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的正交投影与 SVD 几何，将理想矩阵运算推进到有限精度浮点、稀疏大图与迭代求解的真实环境；文中条件数峡谷与频谱衰减规律将在 [MATH-08](./08-convex-optimization-duality-and-curvature.md)、[MATH-09](./09-fixed-points-and-contraction-mapping.md) 与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 中继续展开。
 
@@ -45,7 +47,7 @@
 
 ### 1.2 动机算例二：万维稀疏图的稠密求逆打爆内存，SpMV 又跑不满算力
 
-再看一张包含 10,000 个节点、每行平均 10 个非零元的稀疏图矩阵（非零密度 0.10%）。存成二维 `float64` 稠密数组需要 800 MB，百万节点时更会膨胀到 8 TB；即便强行在万维稠密阵上跑 LU 分解，消元过程产生的填充（Fill-in）也会把原本为零的位置大片填满，彻底摧毁稀疏性 [[10]](https://doi.org/10.1137/1.9780898718881)。换用压缩行存储（CSR）后内存立刻降至 1.24 MB（压缩 645 倍），但在多核 CPU 或 GPU 上跑稀疏矩阵向量乘（SpMV）时，实测算力往往只有硬件标称峰值的几个百分点——因为每个非零元读入 12–20 字节只做 2 次浮点运算，计算单元绝大部分时间在空等内存总线。
+再看一张包含 10,000 个节点、每行平均 10 个非零元的稀疏图矩阵（非零密度 0.10%）。存成二维 float64 稠密数组需要 800 MB，百万节点时更会膨胀到 8 TB；即便强行在万维稠密阵上跑 LU 分解，消元过程产生的填充（Fill-in）也会把原本为零的位置大片填满，彻底摧毁稀疏性 [[10]](https://doi.org/10.1137/1.9780898718881)。换用压缩行存储（CSR）后内存立刻降至 1.24 MB（压缩 645 倍），但在多核 CPU 或 GPU 上跑稀疏矩阵向量乘（SpMV）时，实测算力往往只有硬件标称峰值的几个百分点——因为每个非零元读入 12–20 字节只做 2 次浮点运算，计算单元绝大部分时间在空等内存总线。
 
 ### 1.3 动机算例三：深层图神经网络为何让所有节点表征趋同
 
@@ -65,7 +67,9 @@ $$
 \|\mathbf{A}\| = \sup_{\mathbf{x} \neq \mathbf{0}} \frac{\|\mathbf{A}\mathbf{x}\|}{\|\mathbf{x}\|}
 $$
 
-诱导范数自动满足相容性 $`\|\mathbf{A}\mathbf{x}\| \le \|\mathbf{A}\|\|\mathbf{x}\|`$ 与次可乘性 $`\|\mathbf{A}\mathbf{B}\| \le \|\mathbf{A}\|\|\mathbf{B}\|`$。三种常用诱导范数分别是最大列绝对和 $`\|\mathbf{A}\|_1 = \max_j \sum_i |a_{ij}|`$、最大行绝对和 $`\|\mathbf{A}\|_\infty = \max_i \sum_j |a_{ij}|`$，以及谱范数 $`\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})`$。此外 Frobenius 范数 $`\|\mathbf{A}\|_F = \sqrt{\sum_{i,j} a_{ij}^2}`$ 具备正交不变性，常用于后向误差推导 [[6]](https://doi.org/10.56021/9781421407944)。
+诱导范数自动满足相容性 $`\|\mathbf{A}\mathbf{x}\| \le \|\mathbf{A}\|\|\mathbf{x}\|`$ 与次可乘性 $`\|\mathbf{A}\mathbf{B}\| \le \|\mathbf{A}\|\|\mathbf{B}\|`$。三种常用诱导范数分别是最大列绝对和 $`\|\mathbf{A}\|_1 = \max_j \sum_i |a_{ij}|`$、最大行绝对和 $`\|\mathbf{A}\|_\infty = \max_i \sum_j |a_{ij}|`$，以及谱范数 $`\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})`$。
+
+此外 Frobenius 范数 $`\|\mathbf{A}\|_F = \sqrt{\sum_{i,j} a_{ij}^2}`$ 具备正交不变性，常用于后向误差推导 [[6]](https://doi.org/10.56021/9781421407944)。
 
 1948 年，Alan Turing 在分析消元舍入误差时正式定义了方阵的条件数 [[1]](https://doi.org/10.1093/qjmam/1.1.287)：
 
@@ -73,7 +77,9 @@ $$
 \kappa(\mathbf{A}) = \|\mathbf{A}\| \cdot \|\mathbf{A}^{-1}\| \ge 1, \qquad \kappa_2(\mathbf{A}) = \frac{\sigma_{\max}(\mathbf{A})}{\sigma_{\min}(\mathbf{A})}
 $$
 
-在欧氏 2-范数下，矩阵 $`\mathbf{A}`$ 把单位球面映射成半轴长为 $`\sigma_1 \ge \dots \ge \sigma_n > 0`$ 的超椭球，$`\kappa_2(\mathbf{A})`$ 正是超椭球最长轴与最短轴之比（对称正定时即为 $`\lambda_{\max}/\lambda_{\min}`$）。正交矩阵保持长度不变，$`\kappa_2(\mathbf{Q})=1`$；若 $`\sigma_{\min} \ll \sigma_{\max}`$，超椭球被压成细针，逆算子 $`\mathbf{A}^{-1}`$ 就会把沿短轴的微小噪声剧烈拉长。由 Eckart-Young 定理，$`1/\kappa_2(\mathbf{A})`$ 恰好等于 $`\mathbf{A}`$ 到最近奇异矩阵的相对 2-范数距离 [[4]](https://doi.org/10.1137/1.9780898719574)。
+在欧氏 2-范数下，矩阵 $`\mathbf{A}`$ 把单位球面映射成半轴长为 $`\sigma_1 \ge \dots \ge \sigma_n > 0`$ 的超椭球，$`\kappa_2(\mathbf{A})`$ 正是超椭球最长轴与最短轴之比（对称正定时即为 $`\lambda_{\max}/\lambda_{\min}`$）。
+
+正交矩阵保持长度不变，$`\kappa_2(\mathbf{Q})=1`$；若 $`\sigma_{\min} \ll \sigma_{\max}`$，超椭球被压成细针，逆算子 $`\mathbf{A}^{-1}`$ 就会把沿短轴的微小噪声剧烈拉长。由 Eckart-Young 定理，$`1/\kappa_2(\mathbf{A})`$ 恰好等于 $`\mathbf{A}`$ 到最近奇异矩阵的相对 2-范数距离 [[4]](https://doi.org/10.1137/1.9780898719574)。
 
 需警惕常见误区：行列式 $`|\det(\mathbf{A})|`$ 无法衡量病态程度（$`10^{-3}\mathbf{I}_{100}`$ 行列式为 $`10^{-300}`$ 而条件数为 1）。在双精度 IEEE 754（$`\epsilon_{\mathrm{mach}} \approx 2.22\times 10^{-16}`$，约 16 位有效数字）下，条件数 $`\kappa(\mathbf{A}) \approx 10^k`$ 意味着即便采用后向稳定算法，解仍可能损失约 $`k`$ 位十进制精度 [[4]](https://doi.org/10.1137/1.9780898719574) [[5]](https://doi.org/10.1137/1.9780898718027)。
 
@@ -88,8 +94,8 @@ $$
 稠密系统的三大直接分解按稳定性与计算量各司其职（横向对照见 fig-05）：
 
 1. **列主元 LU（$`\mathbf{P}\mathbf{A}=\mathbf{L}\mathbf{U}`$）**：计算量 $`\frac{2}{3}n^3`$，通用非对称方阵主力 [[6]](https://doi.org/10.56021/9781421407944)。不选主元遇到小对角元会令大乘子吞噬低位精度；每列选取最大绝对值元素交换作主元保证 $`|l_{ij}|\le 1`$，实际元素增长因子极小，呈实践后向稳定 [[2]](https://doi.org/10.1145/321075.321076)。
-2. **Cholesky（$`\mathbf{A}=\mathbf{L}\mathbf{L}^\top`$）**：专为对称正定（SPD）方阵设计，逐列递推 $`l_{jj}=\sqrt{a_{jj}-\sum_{k<j}l_{jk}^2}`$，计算量仅 $`\frac{1}{3}n^3`$ 且内存减半 [[6]](https://doi.org/10.56021/9781421407944)。因能量恒等式锁死 $`|l_{ij}|\le\sqrt{a_{ii}}`$，无需主元即无条件后向稳定 [[5]](https://doi.org/10.1137/1.9780898718027)，开方遇非正值还可当场证伪正定性。
-3. **Householder QR（$`\mathbf{A}=\mathbf{Q}\mathbf{R}`$）**：用正交镜像反射 $`\mathbf{H}_k=\mathbf{I}-2\frac{\mathbf{v}_k\mathbf{v}_k^\top}{\mathbf{v}_k^\top\mathbf{v}_k}`$ 将 $`m\times n`$ 矩阵化为上三角，运算量 $`2mn^2-\frac{2}{3}n^3`$ [[4]](https://doi.org/10.1137/1.9780898719574)。正交变换条件数为 1、绝不放大误差，无条件后向稳定。
+2. **Cholesky（$`\mathbf{A}=\mathbf{L}\mathbf{L}^\top`$）**：用于对称正定（SPD）方阵，按 $`l_{jj}=\sqrt{a_{jj}-\sum_{k<j}l_{jk}^2}`$ 递推，计算量仅 $`\frac{1}{3}n^3`$、内存减半 [[6]](https://doi.org/10.56021/9781421407944)；因 $`|l_{ij}|\le\sqrt{a_{ii}}`$ 无条件后向稳定 [[5]](https://doi.org/10.1137/1.9780898718027)，开方遇非正可当场证伪正定性。
+3. **Householder QR（$`\mathbf{A}=\mathbf{Q}\mathbf{R}`$）**：用正交镜像反射 $`\mathbf{H}_k=\mathbf{I}-2\frac{\mathbf{v}_k\mathbf{v}_k^\top}{\mathbf{v}_k^\top\mathbf{v}_k}`$ 化为上三角，运算量 $`2mn^2-\frac{2}{3}n^3`$ [[4]](https://doi.org/10.1137/1.9780898719574)；正交变换条件数为 1，无条件后向稳定。
 
 求解超定最小二乘 $`\min_{\mathbf{x}}\|\mathbf{A}\mathbf{x}-\mathbf{b}\|_2`$ 时，切忌偷懒拼接正规方程 $`\mathbf{A}^\top\mathbf{A}\mathbf{x}=\mathbf{A}^\top\mathbf{b}`$，因为它会把条件数平方：
 
@@ -97,7 +103,7 @@ $$
 \kappa_2(\mathbf{A}^\top\mathbf{A}) = \bigl[\kappa_2(\mathbf{A})\bigr]^2
 $$
 
-一旦 $`\kappa_2(\mathbf{A})\ge 10^8`$，正规方程在 `float64` 下就会冲破 $`10^{16}`$ 直接丢秩；Householder QR 把原问题无损等价转为 $`\mathbf{R}\mathbf{x}=\mathbf{Q}_1^\top\mathbf{b}`$，条件数保持 $`\kappa_2(\mathbf{A})`$，整整守住一倍有效数字。
+一旦 $`\kappa_2(\mathbf{A})\ge 10^8`$，正规方程在 float64 下就会冲破 $`10^{16}`$ 直接丢秩；Householder QR 把原问题无损等价转为 $`\mathbf{R}\mathbf{x}=\mathbf{Q}_1^\top\mathbf{b}`$，条件数保持 $`\kappa_2(\mathbf{A})`$，整整守住一倍有效数字。
 
 ![分解按稳定性分工、稀疏按访存分工，不存在万能默认格式](assets/04-numerical-linear-algebra-and-sparsity/fig-05.svg)
 
@@ -119,7 +125,7 @@ $$
 \mathrm{AI}_{\mathrm{SpMV}} = \frac{2\,\mathrm{nnz}}{\text{总访存字节数}} \;\in\; \left[\frac{2\,\mathrm{nnz}}{20\,\mathrm{nnz} + 12N},\; \frac{2\,\mathrm{nnz}}{12\,\mathrm{nnz} + 20N}\right] \approx 0.09\text{–}0.17\;\mathrm{FLOP/Byte}
 $$
 
-相比分块复用的稠密 GEMM，SpMV 矩阵元素复用率为 1，远低于现代芯片 10–200 FLOP/Byte 的 Roofline 拐点，永远受限于内存带宽。优化重点在于缩窄索引位宽、通过节点重排（如 RCM）提升 `x` 缓存局部性、批处理成多列 SpMM，以及靠预处理器压低迭代次数。
+相比分块复用的稠密 GEMM，SpMV 矩阵元素复用率为 1，远低于现代芯片 10–200 FLOP/Byte 的 Roofline 拐点，永远受限于内存带宽。优化重点在于缩窄索引位宽、通过节点重排（如 RCM）提升 $`\mathbf{x}`$ 缓存局部性、批处理成多列 SpMM，以及靠预处理器压低迭代次数。
 
 ### 2.4 图拉普拉斯矩阵与频谱直觉
 
@@ -133,7 +139,7 @@ $$
 
 ![双社区图拉普拉斯呈块对角结构，第二特征向量按符号切分](assets/04-numerical-linear-algebra-and-sparsity/fig-06.svg)
 
-如图 fig-06 所示，6 节点双社区杠铃图的 $`\mathbf{L}`$ 呈两个 3×3 块对角结构，仅在桥边 $`(v_2,v_3)`$ 存在红色跨块项 `-1`。这种结构直接映照到谱里：$`\lambda_1=0`$ 对应常向量，第二小特征值 $`\lambda_2=0.4384`$ 贴近零，其 Fiedler 向量 $`\mathbf{v}_2`$ 在社区内同号、仅跨桥变号。
+如图 fig-06 所示，6 节点双社区杠铃图的 $`\mathbf{L}`$ 呈两个 3×3 块对角结构，仅在桥边 $`(v_2,v_3)`$ 存在红色跨块项 -1。这种结构直接映照到谱里：$`\lambda_1=0`$ 对应常向量，第二小特征值 $`\lambda_2=0.4384`$ 贴近零，其 Fiedler 向量 $`\mathbf{v}_2`$ 在社区内同号、仅跨桥变号。
 
 ---
 
@@ -154,7 +160,9 @@ $$
 
 第一部分：两式相减得 $`\delta\mathbf{x}=\mathbf{A}^{-1}\delta\mathbf{b}`$，由范数相容性有 $`\|\delta\mathbf{x}\|\le\|\mathbf{A}^{-1}\|\|\delta\mathbf{b}\|`$ 与 $`\|\mathbf{b}\|\le\|\mathbf{A}\|\|\mathbf{x}\|`$；同向相乘再除以 $`\|\mathbf{x}\|\|\mathbf{b}\| > 0`$ 即得上界。在 2-范数下取 $`\mathbf{x}`$ 沿最大右奇异向量 $`\mathbf{v}_1`$、$`\delta\mathbf{b}`$ 沿最小左奇异向量 $`\mathbf{u}_n`$，等号严格达到。
 
-第二部分：因 $`\|\mathbf{A}^{-1}\delta\mathbf{A}\| \le \kappa(\mathbf{A})\frac{\|\delta\mathbf{A}\|}{\|\mathbf{A}\|} < 1`$，Neumann 级数保证 $`\mathbf{A}+\delta\mathbf{A}`$ 非奇异。展开扰动方程并消去 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 得 $`\delta\mathbf{x} = \mathbf{A}^{-1}\bigl[\delta\mathbf{b} - \delta\mathbf{A}(\mathbf{x}+\delta\mathbf{x})\bigr]`$。取范数并套用次可乘性与 $`\|\mathbf{b}\|^{-1} \ge (\|\mathbf{A}\|\|\mathbf{x}\|)^{-1}`$：
+第二部分：因 $`\|\mathbf{A}^{-1}\delta\mathbf{A}\| \le \kappa(\mathbf{A})\frac{\|\delta\mathbf{A}\|}{\|\mathbf{A}\|} < 1`$，Neumann 级数保证 $`\mathbf{A}+\delta\mathbf{A}`$ 非奇异。
+
+展开扰动方程并消去 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 得 $`\delta\mathbf{x} = \mathbf{A}^{-1}\bigl[\delta\mathbf{b} - \delta\mathbf{A}(\mathbf{x}+\delta\mathbf{x})\bigr]`$。取范数并套用次可乘性与 $`\|\mathbf{b}\|^{-1} \ge (\|\mathbf{A}\|\|\mathbf{x}\|)^{-1}`$：
 
 $$
 \|\delta\mathbf{x}\| \le \kappa(\mathbf{A})\frac{\|\delta\mathbf{A}\|}{\|\mathbf{A}\|}(\|\mathbf{x}\| + \|\delta\mathbf{x}\|) + \kappa(\mathbf{A})\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|}\|\mathbf{x}\|
@@ -172,7 +180,9 @@ $$
 
 ### 3.2 定理 2：共轭梯度法（CG）的 A-正交性与 √κ 加速
 
-对大型稀疏对称正定系统 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$，求解等价于最小化严格凸二次目标 $`\phi(\mathbf{x})=\frac{1}{2}\mathbf{x}^\top\mathbf{A}\mathbf{x}-\mathbf{b}^\top\mathbf{x}`$，其负梯度正是残差 $`\mathbf{r}(\mathbf{x})=\mathbf{b}-\mathbf{A}\mathbf{x}`$，且能量范数误差 $`\|\mathbf{e}_k\|_{\mathbf{A}} = \sqrt{(\mathbf{x}^*-\mathbf{x}_k)^\top\mathbf{A}(\mathbf{x}^*-\mathbf{x}_k)}`$ 与 $`\phi(\mathbf{x}_k)`$ 仅差常数 [[7]](https://doi.org/10.6028/jres.049.044) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
+对大型稀疏对称正定系统 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$，求解等价于最小化严格凸二次目标 $`\phi(\mathbf{x})=\frac{1}{2}\mathbf{x}^\top\mathbf{A}\mathbf{x}-\mathbf{b}^\top\mathbf{x}`$。
+
+其负梯度正是残差 $`\mathbf{r}(\mathbf{x})=\mathbf{b}-\mathbf{A}\mathbf{x}`$，且能量范数误差 $`\|\mathbf{e}_k\|_{\mathbf{A}} = \sqrt{(\mathbf{x}^*-\mathbf{x}_k)^\top\mathbf{A}(\mathbf{x}^*-\mathbf{x}_k)}`$ 与 $`\phi(\mathbf{x}_k)`$ 仅差常数 [[7]](https://doi.org/10.6028/jres.049.044) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
 
 精确线搜索最速下降（SD）取步长 $`\alpha_k = \frac{\mathbf{r}_k^\top\mathbf{r}_k}{\mathbf{r}_k^\top\mathbf{A}\mathbf{r}_k}`$，导致相邻残差严格垂直（$`\mathbf{r}_{k+1}^\top\mathbf{r}_k=0`$）。在狭长椭圆峡谷里每走一步都在破坏前一步的成果，单步最坏收缩率被锁在 $`\frac{\kappa-1}{\kappa+1}`$（$`\kappa=100`$ 时高达 0.9802）[[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
 
@@ -196,13 +206,17 @@ $$
 
 **证明**
 
-归纳可知 $`\mathbf{r}_i^\top\mathbf{r}_j=0`$、$`\mathbf{p}_i^\top\mathbf{A}\mathbf{p}_j=0`$，且 $`\mathbf{e}_k^\top\mathbf{A}\mathbf{p}_i = \mathbf{r}_k^\top\mathbf{p}_i = 0`$（$`i<k`$），故 $`\mathbf{x}_k`$ 在 $`\mathbf{x}_0+\mathcal{K}_k(\mathbf{A},\mathbf{r}_0)`$ 上最小化能量误差。将 $`\mathbf{e}_k = P_k(\mathbf{A})\mathbf{e}_0`$ 写成满足 $`P_k(0)=1`$、次数 $`\le k`$ 的多项式（记作 $`\Pi_k^0`$），在 $`\mathbf{A}`$ 的特征基 $`\{\mathbf{q}_i\}`$ 下展开 $`\mathbf{e}_0 = \sum_i \xi_i \mathbf{q}_i`$：
+归纳可知 $`\mathbf{r}_i^\top\mathbf{r}_j=0`$、$`\mathbf{p}_i^\top\mathbf{A}\mathbf{p}_j=0`$，且 $`\mathbf{e}_k^\top\mathbf{A}\mathbf{p}_i = \mathbf{r}_k^\top\mathbf{p}_i = 0`$（$`i<k`$），故 $`\mathbf{x}_k`$ 在 $`\mathbf{x}_0+\mathcal{K}_k(\mathbf{A},\mathbf{r}_0)`$ 上最小化能量误差。
+
+将 $`\mathbf{e}_k = P_k(\mathbf{A})\mathbf{e}_0`$ 写成满足 $`P_k(0)=1`$、次数 $`\le k`$ 的多项式（记作 $`\Pi_k^0`$），在 $`\mathbf{A}`$ 的特征基 $`\{\mathbf{q}_i\}`$ 下展开 $`\mathbf{e}_0 = \sum_i \xi_i \mathbf{q}_i`$：
 
 $$
 \|\mathbf{e}_k\|_{\mathbf{A}}^2 = \min_{P \in \Pi_k^0} \sum_{i=1}^n \lambda_i \xi_i^2 [P(\lambda_i)]^2 \le \left(\min_{P \in \Pi_k^0} \max_{\lambda \in [\lambda_1, \lambda_n]} |P(\lambda)|\right)^2 \|\mathbf{e}_0\|_{\mathbf{A}}^2
 $$
 
-取第一类 Chebyshev 多项式 $`T_k(z)=\cos(k\arccos z)`$，构造归一化候选多项式 $`P_k^*(\lambda) = T_k\bigl(\frac{\lambda_n+\lambda_1-2\lambda}{\lambda_n-\lambda_1}\bigr) / T_k(z_0)`$，其中 $`z_0 = \frac{\kappa+1}{\kappa-1}`$。分子在 $`[\lambda_1,\lambda_n]`$ 上绝对值 $`\le 1`$；对分母利用 $`z_0 + \sqrt{z_0^2-1} = \frac{\kappa+1+2\sqrt{\kappa}}{\kappa-1} = \frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}`$，由 $`T_k(z_0) = \frac{1}{2}\bigl[(z_0+\sqrt{z_0^2-1})^k + (z_0-\sqrt{z_0^2-1})^k\bigr] > \frac{1}{2}\bigl(\frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}\bigr)^k`$ 取倒数代回即证毕。
+取第一类 Chebyshev 多项式 $`T_k(z)=\cos(k\arccos z)`$，构造归一化候选多项式 $`P_k^*(\lambda) = T_k\bigl(\frac{\lambda_n+\lambda_1-2\lambda}{\lambda_n-\lambda_1}\bigr) / T_k(z_0)`$，其中 $`z_0 = \frac{\kappa+1}{\kappa-1}`$。
+
+分子在 $`[\lambda_1,\lambda_n]`$ 上绝对值 $`\le 1`$；对分母利用 $`z_0 + \sqrt{z_0^2-1} = \frac{\kappa+1+2\sqrt{\kappa}}{\kappa-1} = \frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}`$，由 $`T_k(z_0) = \frac{1}{2}\bigl[(z_0+\sqrt{z_0^2-1})^k + (z_0-\sqrt{z_0^2-1})^k\bigr] > \frac{1}{2}\bigl(\frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}\bigr)^k`$ 取倒数代回即证毕。
 
 当 $`\kappa`$ 依然极大时，构造易求逆的对称正定预处理器 $`\mathbf{M}\approx\mathbf{A}`$（如 Jacobi 对角阵、不完全 Cholesky 或代数多重网格），隐式求解对称等价系统 $`(\mathbf{M}^{-1/2}\mathbf{A}\mathbf{M}^{-1/2})(\mathbf{M}^{1/2}\mathbf{x}) = \mathbf{M}^{-1/2}\mathbf{b}`$（PCG 每步仅多解一次 $`\mathbf{M}\mathbf{z}_k=\mathbf{r}_k`$），把收敛因子改写为 $`\kappa(\mathbf{M}^{-1}\mathbf{A})`$ 并促使特征值聚簇 [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf) [[9]](https://doi.org/10.1137/1.9780898718003)。
 
@@ -225,9 +239,13 @@ $$
 
 第一部分：展开 $`\sum_i d_i x_i^2 - \sum_{i,j} A_{ij}x_i x_j`$ 并利用 $`A_{ij}=A_{ji}`$ 拆成对称平方和即得 $`\frac{1}{2}\sum_{i,j} A_{ij}(x_i-x_j)^2 \ge 0`$，立证半正定。
 
-第二部分：$`\mathbf{L}\mathbf{x}=\mathbf{0} \iff \mathbf{x}^\top\mathbf{L}\mathbf{x}=0 \iff`$ 每条边两端 $`x_i=x_j`$，故 $`\ker(\mathbf{L})`$ 恰好由各连通分量的指示向量张成，维数等于连通分量数；图连通即 $`\lambda_2>0`$（Fiedler 1973 [[12]](https://doi.org/10.21136/CMJ.1973.101168)）。在 $`\mathbf{1}^\perp`$ 上套用 Rayleigh 商最小化即得变分式——将图二划分的平衡割目标 $`\mathrm{RatioCut}(S,\bar{S}) = \mathrm{cut}(S,\bar{S})(|S|^{-1}+|\bar{S}|^{-1})`$ 的离散指示向量松弛为连续实向量，极小化问题直接归约成求 Fiedler 向量 $`\mathbf{v}_2`$ 并按符号切分（以度体积加权的 NCut 则对应归一化拉普拉斯 $`\mathbf{L}_{\mathrm{sym}}`$ [[13]](https://doi.org/10.1090/cbms/092) [[14]](https://doi.org/10.1007/s11222-007-9033-z)）。
+第二部分：$`\mathbf{L}\mathbf{x}=\mathbf{0} \iff \mathbf{x}^\top\mathbf{L}\mathbf{x}=0 \iff`$ 每条边两端 $`x_i=x_j`$，故 $`\ker(\mathbf{L})`$ 恰好由各连通分量的指示向量张成，维数等于连通分量数；图连通即 $`\lambda_2>0`$（Fiedler 1973 [[12]](https://doi.org/10.21136/CMJ.1973.101168)）。
 
-第三部分：$`\mathbf{P}_{\mathrm{rw}} = \tilde{\mathbf{D}}^{-1/2}\hat{\mathbf{A}}\tilde{\mathbf{D}}^{1/2}`$ 与 $`\hat{\mathbf{A}}`$ 相似同谱。因 $`\mathbf{I}-\hat{\mathbf{A}}`$ 半正定且 $`\hat{\mathbf{A}}\tilde{\mathbf{d}}^{1/2}=\tilde{\mathbf{d}}^{1/2}`$，主特征值 $`\mu_1=1`$ 唯一；对任意非零 $`\mathbf{y}`$ 令 $`\mathbf{z}=\tilde{\mathbf{D}}^{-1/2}\mathbf{y}`$，有 $`\mathbf{y}^\top(\mathbf{I}+\hat{\mathbf{A}})\mathbf{y} = 2\sum_i z_i^2 + \sum_{(i,j)\in E}A_{ij}(z_i+z_j)^2 > 0`$，自环项严格杜绝了特征值 $`-1`$，故其余全部特征值满足 $`|\mu_i|<1`$。在 $`\hat{\mathbf{A}}`$ 的正交特征基下展开：
+在 $`\mathbf{1}^\perp`$ 上套用 Rayleigh 商最小化即得变分式——将图二划分的平衡割目标 $`\mathrm{RatioCut}(S,\bar{S}) = \mathrm{cut}(S,\bar{S})(|S|^{-1}+|\bar{S}|^{-1})`$ 的离散指示向量松弛为连续实向量，极小化问题直接归约成求 Fiedler 向量 $`\mathbf{v}_2`$ 并按符号切分（以度体积加权的 NCut 则对应归一化拉普拉斯 $`\mathbf{L}_{\mathrm{sym}}`$ [[13]](https://doi.org/10.1090/cbms/092) [[14]](https://doi.org/10.1007/s11222-007-9033-z)）。
+
+第三部分：$`\mathbf{P}_{\mathrm{rw}} = \tilde{\mathbf{D}}^{-1/2}\hat{\mathbf{A}}\tilde{\mathbf{D}}^{1/2}`$ 与 $`\hat{\mathbf{A}}`$ 相似同谱。因 $`\mathbf{I}-\hat{\mathbf{A}}`$ 半正定且 $`\hat{\mathbf{A}}\tilde{\mathbf{d}}^{1/2}=\tilde{\mathbf{d}}^{1/2}`$，主特征值 $`\mu_1=1`$ 唯一。
+
+对任意非零 $`\mathbf{y}`$ 令 $`\mathbf{z}=\tilde{\mathbf{D}}^{-1/2}\mathbf{y}`$，有 $`\mathbf{y}^\top(\mathbf{I}+\hat{\mathbf{A}})\mathbf{y} = 2\sum_i z_i^2 + \sum_{(i,j)\in E}A_{ij}(z_i+z_j)^2 > 0`$，自环项严格杜绝了特征值 $`-1`$，故其余全部特征值满足 $`|\mu_i|<1`$。在 $`\hat{\mathbf{A}}`$ 的正交特征基下展开：
 
 $$
 \hat{\mathbf{A}}^k \mathbf{x}^{(0)} = (\mathbf{u}_1^\top\mathbf{x}^{(0)})\mathbf{u}_1 + \sum_{i=2}^n \mu_i^k (\mathbf{u}_i^\top\mathbf{x}^{(0)})\mathbf{u}_i
@@ -235,7 +253,7 @@ $$
 
 当 $`k\to\infty`$ 时第二项按 $`|\mu_i|^k\to 0`$ 指数消亡，特征坍缩至一维 $`\mathrm{span}(\tilde{\mathbf{d}}^{1/2})`$；左乘 $`\tilde{\mathbf{D}}^{-1/2}`$ 得 $`\mathbf{P}_{\mathrm{rw}}^k\mathbf{x}^{(0)} \to c_1\mathbf{1}`$。证毕。
 
-这解释了 GNN 的双刃剑效应：前 1–2 层迅速抹平社区内高频噪声（小 $`|\mu_i|`$ 归零），而堆到几十层连代表社区区分的 $`\mu_2^k`$ 也被吞噬。
+这解释了 GNN 层数增加时的两面效应：前 1–2 层迅速抹平社区内高频噪声（小 $`|\mu_i|`$ 归零），而堆到几十层连代表社区区分的 $`\mu_2^k`$ 也被吞噬。
 
 ---
 
@@ -245,7 +263,9 @@ $$
 
 ### 4.1 实证一：5×5 Hilbert 病态放大、无主元 LU 与正规方程丢秩
 
-对 5×5 Hilbert 矩阵 $`\mathbf{H}_5`$，`Fraction` 精确求逆给出全整数逆矩阵（最大绝对元素达 179,200），精确行和条件数 $`\kappa_\infty(\mathbf{H}_5)=943{,}656`$；Jacobi 谱分解得最小特征值 $`3.287929\times 10^{-6}`$、最大特征值 $`1.567051`$，谱条件数 $`\kappa_2(\mathbf{H}_5) = 476{,}607.25`$。设真解全 1，施加以 $`10^{-6}`$ 为相对幅值的两种右端扰动，并对照 Wilkinson 2×2 矩阵 $`\begin{bmatrix}10^{-12} & 1 \\ 1 & 1\end{bmatrix}`$ 与 Läuchli 矩阵 $`\begin{bmatrix}1 & 1 \\ 10^{-8} & 0 \\ 0 & 10^{-8}\end{bmatrix}`$：
+对 5×5 Hilbert 矩阵 $`\mathbf{H}_5`$，`Fraction` 精确求逆给出全整数逆矩阵（最大绝对元素达 179,200），精确行和条件数 $`\kappa_\infty(\mathbf{H}_5)=943{,}656`$；Jacobi 谱分解得最小特征值 $`3.287929\times 10^{-6}`$、最大特征值 $`1.567051`$，谱条件数 $`\kappa_2(\mathbf{H}_5) = 476{,}607.25`$。
+
+设真解全 1，施加以 $`10^{-6}`$ 为相对幅值的两种右端扰动，并对照 Wilkinson 2×2 矩阵 $`\begin{bmatrix}10^{-12} & 1 \\ 1 & 1\end{bmatrix}`$ 与 Läuchli 矩阵 $`\begin{bmatrix}1 & 1 \\ 10^{-8} & 0 \\ 0 & 10^{-8}\end{bmatrix}`$：
 
 | 实验场景 | 算法 / 扰动 | 相对残差 / 条件数 | 解相对误差 | 放大倍率 / 结论 |
 |---|---|---|---|---|
@@ -277,8 +297,9 @@ def conjugate_gradient_spd(A, b, x0, tol=1e-6, max_iter=100):
 ```
 
 三组对照实验（容差 $`\|\mathbf{r}_k\|_2/\|\mathbf{r}_0\|_2 < 10^{-6}`$）结果清晰印证定理 2：
-1. **2D 狭长二次碗（$`\kappa=25`$，起点 `(-3.6, 0.8)`）**：SD 沿椭圆壁正交反弹 29 步达标；CG 第 1 步同落 `(-3.4515, -0.0249)`，第 2 步直达原点 `(0.0, 0.0)`（fig-03）。
-2. **20D 稠密旋转 SPD（$`\kappa=100`$）**：SD 理论收缩因子 0.9802，实测耗时 421 步；CG 理论因子 0.8182，实测 22 步收敛（快约 19.1 倍，fig-02）。其中 CG 在第 20 步残差短暂由 $`2.89\times 10^{-5}`$ 回弹至 $`8.58\times 10^{-5}`$，第 22 步跌至 $`4.29\times 10^{-7}`$，真实展现了有限精度下正交性轻微流失导致的超 $`n`$ 步现象 [[4]](https://doi.org/10.1137/1.9780898719574) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
+1. **2D 狭长二次碗（$`\kappa=25`$，起点 (-3.6, 0.8)）**：SD 沿椭圆壁正交反弹 29 步达标；CG 第 1 步同落 (-3.4515, -0.0249)，第 2 步直达原点 (0.0, 0.0)（fig-03）。
+2. **20D 稠密旋转 SPD（$`\kappa=100`$）**：SD 理论收缩因子 0.9802，实测 421 步；CG 理论因子 0.8182，实测 22 步收敛（快约 19.1 倍，fig-02）。
+   - CG 在第 20 步残差短暂由 $`2.89\times 10^{-5}`$ 回弹至 $`8.58\times 10^{-5}`$，第 22 步跌至 $`4.29\times 10^{-7}`$，展现有限精度下正交性流失导致的超 $`n`$ 步现象 [[4]](https://doi.org/10.1137/1.9780898719574) [[8]](https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf)。
 3. **20D 对角缩放三对角系统（原始 $`\kappa=118.17`$）**：无预处理 CG 需 23 步；加 Jacobi 对角预处理后等效条件数降至 1.84，PCG 仅 7 步收敛。
 
 ### 4.3 实证三：CSR 手写 SpMV 核对与万维稀疏压缩比
@@ -291,7 +312,7 @@ def spmv_csr(val, col_idx, row_ptr, x):
     return y
 ```
 
-在 fig-04 的 4×4 矩阵（`val=[4,-1,5,-2,6,-1,3,7]`、`col_idx=[0,3,1,2,2,0,2,3]`、`row_ptr=[0,2,4,5,8]`）上乘 `[1,2,3,4]` 得 `[0.0, 4.0, 18.0, 36.0]`，与稠密乘误差为 0.0。放大到 $`N=10{,}000`$、每行 10 非零元（$`\mathrm{nnz}=100{,}000`$，密度 0.10%，`float64` + `int32`）：
+在 fig-04 的 4×4 矩阵（`val=[4,-1,5,-2,6,-1,3,7]`、`col_idx=[0,3,1,2,2,0,2,3]`、`row_ptr=[0,2,4,5,8]`）上乘 [1, 2, 3, 4] 得 [0.0, 4.0, 18.0, 36.0]，与稠密乘误差为 0.0。放大到 $`N=10{,}000`$、每行 10 非零元（$`\mathrm{nnz}=100{,}000`$，密度 0.10%，float64 + int32）：
 
 | 存储格式 | 精确字节计算 | 总内存 | 压缩比 | SpMV 算术强度（200,000 FLOP） |
 |---|---|---|---|---|
@@ -299,11 +320,13 @@ def spmv_csr(val, col_idx, row_ptr, x):
 | COO 三元组 | $`100{,}000 \times 16`$ | 1,600,000 B（1.60 MB） | 500.00× | 需排序或原子加，局部性差 |
 | CSR 压缩行 | $`100{,}000\times 12 + 10{,}001\times 4`$ | 1,240,004 B（1.24 MB） | 645.16× | 0.0943–0.1429 FLOP/Byte（带宽受限） |
 
-无论输入向量 `x` 全部命中缓存（总访存 1.40 MB，AI = 0.1429）还是每次间接寻址全未命中（总访存 2.12 MB，AI = 0.0943），SpMV 都牢牢钉在硬件内存墙之下。
+无论输入向量 $`\mathbf{x}`$ 全部命中缓存（总访存 1.40 MB，AI = 0.1429）还是每次间接寻址全未命中（总访存 2.12 MB，AI = 0.0943），SpMV 都牢牢钉在硬件内存墙之下。
 
 ### 4.4 实证四：6 节点杠铃图 Fiedler 切分与 30 层过平滑衰减
 
-对 fig-06 的 6 节点杠铃图（度 `[2,2,3,3,2,2]`，7 边），$`\mathbf{L}`$ 的六个精确特征值为 $`\{0,\; 0.43845,\; 3,\; 3,\; 3,\; 4.56155\}`$。Fiedler 特征值 $`\lambda_2 = 0.438447`$ 对应的单位特征向量为 $`\mathbf{v}_2 = [+0.4647,\; +0.4647,\; +0.2610,\; -0.2610,\; -0.4647,\; -0.4647]^\top`$，按符号精准切出 $`\{v_0,v_1,v_2\}`$ 与 $`\{v_3,v_4,v_5\}`$；阶跃信号 $`[1,1,1,-1,-1,-1]^\top`$ 的二次型平滑度精确为 4.0000（仅桥边贡献）。
+对 fig-06 的 6 节点杠铃图（度 [2, 2, 3, 3, 2, 2]，7 边），$`\mathbf{L}`$ 的六个精确特征值为 $`\{0,\; 0.43845,\; 3,\; 3,\; 3,\; 4.56155\}`$。
+
+Fiedler 特征值 $`\lambda_2 = 0.438447`$ 对应的单位特征向量为 $`\mathbf{v}_2 = [+0.4647,\; +0.4647,\; +0.2610,\; -0.2610,\; -0.4647,\; -0.4647]^\top`$，按符号精准切出 $`\{v_0,v_1,v_2\}`$ 与 $`\{v_3,v_4,v_5\}`$；阶跃信号 $`[1,1,1,-1,-1,-1]^\top`$ 的二次型平滑度精确为 4.0000（仅桥边贡献）。
 
 给定含社区内高频噪声的初始信号 $`\mathbf{x}^{(0)} = [1.4, 0.8, 0.9, -0.7, -1.3, -1.1]^\top`$，连续左乘 $`\mathbf{P}_{\mathrm{rw}}`$ 与 $`\hat{\mathbf{A}}`$（其中 $`\hat{\mathbf{A}}`$ 特征值为 $`[-0.1937, 0, 0, 0.1667, 0.8604, 1.0000]`$，$`\mu_2 = 0.8604`$）：
 
@@ -326,7 +349,9 @@ def spmv_csr(val, col_idx, row_ptr, x):
 
 ### 5.1 【公开案例】Hilbert 矩阵与单项式多项式回归的病态陷阱
 
-Hilbert 矩阵直接源于在区间 $`[0,1]`$ 上用单项式基 $`\{1, t, \dots, t^{n-1}\}`$ 做最小二乘拟合时的正规方程 Gram 矩阵 $`\int_0^1 t^{i+j-2}\mathrm{d}t = \frac{1}{i+j-1}`$ [[3]](https://doi.org/10.1080/00029890.1983.11971218) [[4]](https://doi.org/10.1137/1.9780898719574)。Man-Duen Choi（1983）分析指出，随着阶数升高，相邻高次幂函数在 $`[0,1]`$ 上高度共线，导致条件数按指数律 $`\kappa_2(\mathbf{H}_n)\sim (1+\sqrt{2})^{4n}/\sqrt{n}`$ 膨胀；到 $`n=12`$ 时条件数便超过 $`10^{16}`$，双精度下已彻底失去全部有效数字 [[3]](https://doi.org/10.1080/00029890.1983.11971218) [[5]](https://doi.org/10.1137/1.9780898718027)。正确治本方案是弃用单项式基，改用 Legendre 或 Chebyshev 正交多项式基，将 Gram 矩阵条件数直接压回 1。
+Hilbert 矩阵直接源于在区间 $`[0,1]`$ 上用单项式基 $`\{1, t, \dots, t^{n-1}\}`$ 做最小二乘拟合时的正规方程 Gram 矩阵 $`\int_0^1 t^{i+j-2}\mathrm{d}t = \frac{1}{i+j-1}`$ [[3]](https://doi.org/10.1080/00029890.1983.11971218) [[4]](https://doi.org/10.1137/1.9780898719574)。
+
+Man-Duen Choi（1983）分析指出，随着阶数升高，相邻高次幂函数在 $`[0,1]`$ 上高度共线，导致条件数按指数律 $`\kappa_2(\mathbf{H}_n)\sim (1+\sqrt{2})^{4n}/\sqrt{n}`$ 膨胀；到 $`n=12`$ 时条件数便超过 $`10^{16}`$，双精度下已彻底失去全部有效数字 [[3]](https://doi.org/10.1080/00029890.1983.11971218) [[5]](https://doi.org/10.1137/1.9780898718027)。正确治本方案是弃用单项式基，改用 Legendre 或 Chebyshev 正交多项式基，将 Gram 矩阵条件数直接压回 1。
 
 ### 5.2 【公开案例】Kipf & Welling GCN（ICLR 2017）：谱图一阶截断与重归一化
 
@@ -340,7 +365,9 @@ $$
 
 ### 5.3 【公开案例】Li et al.（AAAI 2018）：拉普拉斯平滑本质与过平滑诊断
 
-Li、Han 与 Wu（AAAI 2018）在 Cora 的对照实验中指出（论文 Table 1）：不含图卷积的 1 层 / 2 层全连接网络准确率仅 53.09% / 55.93%，而 1 层 / 2 层 GCN 跃升至 70.79% / 79.84% [[16]](https://arxiv.org/abs/1801.07606)。论文同时在 Zachary 空手道俱乐部图上可视化了 1–5 层 GCN 的嵌入坍缩，并通过 Theorem 1 严格证明：在无二分分量的图上，反复施加 $`(\mathbf{I}-\alpha\mathbf{L}_{\mathrm{rw}})^m`$ 在 $`m\to\infty`$ 时必然收敛至各连通分量指示向量张成的子空间 [[16]](https://arxiv.org/abs/1801.07606)。GCN 成功靠的是局部拉普拉斯平滑降低类内方差，失灵也是因为过度平滑抹平了类间差异。
+Li、Han 与 Wu（AAAI 2018）在 Cora 的对照实验中指出（论文 Table 1）：不含图卷积的 1 层 / 2 层全连接网络准确率仅 53.09% / 55.93%，而 1 层 / 2 层 GCN 跃升至 70.79% / 79.84% [[16]](https://arxiv.org/abs/1801.07606)。
+
+论文同时在 Zachary 空手道俱乐部图上可视化了 1–5 层 GCN 的嵌入坍缩，并通过 Theorem 1 严格证明：在无二分分量的图上，反复施加 $`(\mathbf{I}-\alpha\mathbf{L}_{\mathrm{rw}})^m`$ 在 $`m\to\infty`$ 时必然收敛至各连通分量指示向量张成的子空间 [[16]](https://arxiv.org/abs/1801.07606)。GCN 成功靠的是局部拉普拉斯平滑降低类内方差，失灵也是因为过度平滑抹平了类间差异。
 
 ### 5.4 【示意】大型图风控与检索系统的稀疏线性计算管线
 
@@ -357,7 +384,7 @@ Li、Han 与 Wu（AAAI 2018）在 Cora 的对照实验中指出（论文 Table 1
 
 ### 6.1 直觉 Q&A
 
-**Q1：回代检验 `norm(A @ x - b) / norm(b) < 1e-8`，还不足以证明解 `x` 准确吗？**
+**Q1：回代检验 `norm(A @ x - b) / norm(b) < 1e-8`，还不足以证明解 $`\mathbf{x}`$ 准确吗？**
 
 不足以。残差刻画的是后向误差，前向误差可能比相对残差大最多 $`\kappa(\mathbf{A})`$ 倍（定理 1）。在 Hilbert 实证中，相对残差 $`10^{-6}`$ 仍伴随 16.06% 的解误差。验收精度必须用 `condest` 估算条件数，确保 $`\kappa(\mathbf{A})\cdot\|\mathbf{r}\|/\|\mathbf{b}\|`$ 落在业务容差内。
 
@@ -395,6 +422,7 @@ Li、Han 与 Wu（AAAI 2018）在 Cora 的对照实验中指出（论文 Table 1
 ## 延伸阅读
 
 - **几何投影与 SVD 前序**：[MATH-03｜工程数学底座｜线性代数：线性算子、投影、特征谱与奇异值分解](./03-linear-algebra-operators-and-svd.md) 建立了本篇谱条件数与正交反射的几何直觉。
+- **离散图论、最短路与网络流**：[MATH-24｜日常系统与算法工程｜图论、依赖调度与网络流：拓扑排序、最短路、最小割与二分图匹配](./24-graph-theory-scheduling-and-network-flows.md) 从离散组合视角展开最短路、最大流最小割与二分图匹配，与本篇谱图视角互补。
 - **高条件数峡谷中的非二次优化**：[MATH-08｜优化与随机逼近｜凸优化、对偶与曲率：梯度几何、KKT 条件与病态山谷](./08-convex-optimization-duality-and-curvature.md) 将本篇病态二次碗推广到一般强凸光滑优化与动量加速。
 - **线性不动点与谱半径收敛**：[MATH-09｜优化与随机逼近｜不动点与压缩映射定理：Banach 迭代为何必然收敛](./09-fixed-points-and-contraction-mapping.md) 给出 Jacobi / Gauss-Seidel / PageRank 收敛充要条件 $`\rho(\mathbf{M})<1`$。
 - **低精度浮点与数值稳定底盘**：[MATH-14｜现代AI架构与生成｜低精度算术与数值稳定性：BF16/FP8 误差界、在线 Softmax 与量化数学](./14-floating-point-precision-and-numerical-stability.md) 深入剖析机器精度 $`\epsilon_{\mathrm{mach}}`$、灾难性抵消与现代低精度矩阵算子守卫。

@@ -78,6 +78,21 @@ class HooksTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             hooks.on_config(config)
 
+    def test_nav_appendix(self):
+        docs = Path(self.tmp.name) / "book"
+        (docs / "README.md").write_text("# MATH-00｜索引｜总览\n")
+        (docs / "01-a.md").write_text("# MATH-01｜底座｜甲\n")
+        (docs / "quickref.md").write_text("# 速查手册\n")
+        config = {
+            "docs_dir": str(docs),
+            "extra": {
+                "nav_stages": {"底座": "底座"},
+                "nav_appendix": {"速查手册": "quickref.md"},
+            },
+        }
+        nav = hooks.on_config(config)["nav"]
+        self.assertEqual(nav[-1], {"附录与工具": [{"速查手册": "quickref.md"}]})
+
     def test_patch_lunr(self):
         js = "x;for(i=0;i<n;i++){var s=r[i],o=this.edges[s];e=e+s+o.id}return e},y"
         self.assertIn('e=e+s+o.id+"|"}return e', hooks._patch_lunr(js))

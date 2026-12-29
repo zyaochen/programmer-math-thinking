@@ -12,10 +12,14 @@
 
 ## 导读 · 先给结论
 
-- **结论 1（测度集中与近正交容量）**：单位超球体外层 $`\epsilon`$ 薄壳占总体积 $`1-(1-\epsilon)^d`$（$`d=1000`$ 时 1% 表皮占 99.9957%）；标准高斯集中在半径 $`\sqrt{d}`$ 肥皂泡壳，随机单位向量余弦标准差为 $`1/\sqrt{d}`$ [[1]](https://doi.org/10.1017/9781108231596)。容忍小干扰 $`\epsilon`$ 时，$`\mathbb{R}^d`$ 至少可容 $`\exp(d\epsilon^2/4)`$ 个近正交方向，支撑 JL 保距投影 [[2]](https://doi.org/10.1090/conm/026/737400) 与特征叠加 [[4]](https://arxiv.org/abs/2209.10652)。
-- **结论 2（方差守恒与残差通路）**：Xavier 漏掉 ReLU 半轴因子 $`1/2`$ 使 50 层方差跌至 $`1.71\times 10^{-16}`$，He 初始化以 $`\mathrm{Var}(W)=2/n_{\text{in}}`$ 修复平衡 [[5]](https://proceedings.mlr.press/v9/glorot10a.html) [[6]](https://arxiv.org/abs/1502.01852)；残差连接 $`\mathbf{x}_{l+1}=\mathbf{x}_l+f_l(\mathbf{x}_l)`$ 在雅可比嵌入单位阵 $`\mathbf{I}`$，打开跨层梯度直道 [[7]](https://arxiv.org/abs/1512.03385) [[8]](https://arxiv.org/abs/1603.05027)。
-- **结论 3（Pre-RMSNorm 与 $`1/\sqrt{2L}`$ 缩放）**：无缩放残差 50 层方差按 $`2^L`$ 涨至 $`3.25\times 10^{14}`$；Post-LN 顶层权重梯度大、依赖 Warmup [[11]](https://arxiv.org/abs/2002.04745)；RMSNorm 提速 7%–64% [[10]](https://arxiv.org/abs/1910.07467)，配合 Pre-LN 与 $`1/\sqrt{2L}`$ 缩放 [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 将 50 层方差锁在 1.00–1.93、权重梯度稳在 0.80–1.13。
-- **结论 4（流形幂律与拉格朗日极值）**：低维数据流形分段逼近导出 $`\alpha\approx 4/d_{\text{int}}`$ [[15]](https://jmlr.org/papers/v23/20-1111.html)；在 $`C\approx 6ND`$ 下最小化 $`L(N,D)=E+AN^{-\alpha}+BD^{-\beta}`$ 得 $`N^*\propto C^{\beta/(\alpha+\beta)}`$、$`D^*\propto C^{\alpha/(\alpha+\beta)}`$ [[14]](https://arxiv.org/abs/2203.15556)。
+- **结论 1（测度集中与近正交容量）**：单位超球体外层 $`\epsilon`$ 薄壳占总体积 $`1-(1-\epsilon)^d`$（$`d=1000`$ 时 1% 表皮占 99.9957%）；标准高斯集中在半径 $`\sqrt{d}`$ 肥皂泡壳，随机单位向量余弦标准差为 $`1/\sqrt{d}`$ [[1]](https://doi.org/10.1017/9781108231596)。
+  - 容忍小干扰 $`\epsilon`$ 时，$`\mathbb{R}^d`$ 至少可容 $`\exp(d\epsilon^2/4)`$ 个近正交方向，支撑 JL 保距投影 [[2]](https://doi.org/10.1090/conm/026/737400) 与特征叠加 [[4]](https://arxiv.org/abs/2209.10652)。
+- **结论 2（方差守恒与残差通路）**：Xavier 漏掉 ReLU 半轴因子 $`1/2`$ 使 50 层方差跌至 $`1.71\times 10^{-16}`$，He 初始化以 $`\mathrm{Var}(W)=2/n_{\text{in}}`$ 修复平衡 [[5]](https://proceedings.mlr.press/v9/glorot10a.html) [[6]](https://arxiv.org/abs/1502.01852)。
+  - 残差连接 $`\mathbf{x}_{l+1}=\mathbf{x}_l+f_l(\mathbf{x}_l)`$ 在雅可比嵌入单位阵 $`\mathbf{I}`$，打开跨层梯度直道 [[7]](https://arxiv.org/abs/1512.03385) [[8]](https://arxiv.org/abs/1603.05027)。
+- **结论 3（Pre-RMSNorm 与 $`1/\sqrt{2L}`$ 缩放）**：无缩放残差 50 层方差按 $`2^L`$ 涨至 $`3.25\times 10^{14}`$；Post-LN 顶层权重梯度大、依赖 Warmup [[11]](https://arxiv.org/abs/2002.04745)。
+  - RMSNorm 提速 7%–64% [[10]](https://arxiv.org/abs/1910.07467)，配合 Pre-LN 与 $`1/\sqrt{2L}`$ 缩放 [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) 将 50 层方差锁在 1.00–1.93、权重梯度稳在 0.80–1.13。
+- **结论 4（流形幂律与拉格朗日极值）**：低维数据流形分段逼近导出 $`\alpha\approx 4/d_{\text{int}}`$ [[15]](https://jmlr.org/papers/v23/20-1111.html)。
+  - 在 $`C\approx 6ND`$ 下最小化 $`L(N,D)=E+AN^{-\alpha}+BD^{-\beta}`$ 得 $`N^*\propto C^{\beta/(\alpha+\beta)}`$、$`D^*\propto C^{\alpha/(\alpha+\beta)}`$ [[14]](https://arxiv.org/abs/2203.15556)。
 - **结论 5（口径辨析与平坦谷底）**：方法 3 舍入参数（$`\alpha=0.34,\beta=0.28`$）严格导出 $`a=0.4516,b=0.5484`$，与方法 1/2 的 20 tokens/param 存在拟合差异 [[16]](https://arxiv.org/abs/2404.10102)；等算力谷底平缓，推理密集场景可缩 $`N`$ 扩 $`D`$ 过训。
 
 本篇承接 [MATH-11](./11-transformer-attention-and-rope-geometry.md) 的单层注意力几何，解答百层堆叠后的高维表示容量、跨层梯度流与算力缩放规律，并为 [MATH-13](./13-generative-models-vae-diffusion-and-flow.md) 的高维扩散轨迹与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的低精度数值边界铺设地基。
@@ -39,7 +43,9 @@
 
 ### 1.1 动机算例一：高维嵌入里的「原点空洞」与「人人垂直」
 
-在二维或三维空间中，标准正态分布 $`\mathcal{N}(\mathbf{0}, \mathbf{I}_d)`$ 密度在原点最高，半径 1 的球体削掉外层 1% 薄皮后仍保留超过 97% 的体积。可一旦把维度推到大模型隐藏层常见的 $`d = 1000`$，半径 0.99 的内核体积只剩 $`0.99^{1000} \approx 4.32 \times 10^{-5}`$，超过 99.995% 的体积全挤在厚度 0.01 的表皮里。再看外接超立方体 $`[-1, 1]^d`$：到了 $`d = 100`$ 维，单位球体积 $`\pi^{50}/\Gamma(51) \approx 2.37 \times 10^{-40}`$，而立方体体积高达 $`2^{100} \approx 1.27 \times 10^{30}`$，几乎全部空间都藏在距离原点 $`\sqrt{d}=10`$ 的 $`2^{100}`$ 个尖锐顶角中。
+在二维或三维空间中，标准正态分布 $`\mathcal{N}(\mathbf{0}, \mathbf{I}_d)`$ 密度在原点最高，半径 1 的球体削掉外层 1% 薄皮后仍保留超过 97% 的体积。可一旦把维度推到大模型隐藏层常见的 $`d = 1000`$，半径 0.99 的内核体积只剩 $`0.99^{1000} \approx 4.32 \times 10^{-5}`$，超过 99.995% 的体积全挤在厚度 0.01 的表皮里。
+
+再看外接超立方体 $`[-1, 1]^d`$：到了 $`d = 100`$ 维，单位球体积 $`\pi^{50}/\Gamma(51) \approx 2.37 \times 10^{-40}`$，而立方体体积高达 $`2^{100} \approx 1.27 \times 10^{30}`$，几乎全部空间都藏在距离原点 $`\sqrt{d}=10`$ 的 $`2^{100}`$ 个尖锐顶角中。
 
 标准高斯分布同样违背低维画法：尽管密度在原点最大，但球壳表面积按 $`r^{d-1}`$ 急剧膨胀，两者相乘把几乎全部概率质量推到半径 $`\sqrt{d}`$ 的薄「肥皂泡壳」上。同时，在 1000 维空间随便抽两个独立随机向量，夹角以 99.88% 的概率落在 $`90^\circ \pm 5.7^\circ`$ 内。这既让无结构欧氏近邻半径失效，又让网络得以在 $`d`$ 维空间里塞进远超 $`d`$ 个稀疏特征，并让随机投影以可控畸变保距降维。
 
@@ -87,9 +93,10 @@ $$
 \frac{\partial \mathcal{L}}{\partial \mathbf{x}_l} = \left(\prod_{j=l}^{L-1} \mathbf{J}_j^\top\right)\frac{\partial \mathcal{L}}{\partial \mathbf{x}_L}, \qquad \mathbf{J}_j = \mathrm{diag}\bigl(\phi'(\mathbf{W}_j\mathbf{x}_j)\bigr)\mathbf{W}_j
 $$
 
-从奇异值视角看（参见 [MATH-03](./03-linear-algebra-operators-and-svd.md)），一旦每层奇异值系统偏离 1 或因 ReLU 关断出现零奇异值，长链连乘便导致指数衰减、爆炸或子空间截断。现代深层架构用三件套破局（见 fig-03）：
+从奇异值视角看（参见 [MATH-03](./03-linear-algebra-operators-and-svd.md)），一旦每层奇异值系统偏离 1 或因 ReLU 关断出现零奇异值，长链连乘便导致指数衰减、爆炸或子空间截断。现代深层架构用三项设计稳定深层信号传播（见 fig-03）：
 
-1. **恒等残差连接（He et al., 2016）** [[7]](https://arxiv.org/abs/1512.03385) [[8]](https://arxiv.org/abs/1603.05027)：$`\mathbf{x}_{l+1} = \mathbf{x}_l + f_l(\mathbf{x}_l)`$ 将单层雅可比变为 $`\mathbf{I} + \partial f_l / \partial \mathbf{x}_l`$，使奇异值谱围绕 1 分布，在连续极限下等价于常微分方程 $`\mathrm{d}\mathbf{x}/\mathrm{d}t = f(\mathbf{x}, t)`$ 的显式欧拉步。
+1. **恒等残差连接（He et al., 2016）** [[7]](https://arxiv.org/abs/1512.03385) [[8]](https://arxiv.org/abs/1603.05027)：$`\mathbf{x}_{l+1} = \mathbf{x}_l + f_l(\mathbf{x}_l)`$ 将单层雅可比变为 $`\mathbf{I} + \partial f_l / \partial \mathbf{x}_l`$，使奇异值谱围绕 1 分布。
+   - 在连续极限下，残差更新等价于常微分方程 $`\mathrm{d}\mathbf{x}/\mathrm{d}t = f(\mathbf{x}, t)`$ 的显式欧拉步。
 2. **LayerNorm 与 RMSNorm** [[9]](https://arxiv.org/abs/1607.06450) [[10]](https://arxiv.org/abs/1910.07467)：LayerNorm 在单样本内部跨 $`d`$ 维减均值除标准差，摆脱 BatchNorm 对批量的依赖；Zhang 与 Sennrich 证明关键在于缩放不变性，省去均值平移与偏置得到 RMSNorm：
 
 $$
@@ -98,7 +105,8 @@ $$
 
 几何上它把激活径向投影回半径 $`\sqrt{d}`$ 的高斯典型球壳，并在多种模型上减少 7%–64% 运行耗时 [[10]](https://arxiv.org/abs/1910.07467)。
 
-3. **Post-LN vs Pre-LN + 残差缩放** [[11]](https://arxiv.org/abs/2002.04745) [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)：Post-LN 将归一化置于残差外侧 $`\mathrm{Norm}(\mathbf{x}_l + f_l(\mathbf{x}_l))`$；Pre-LN 将其移入支路并配末端归一化，对含 $`2L`$ 条残差支路的 $`L`$ 层 Transformer 乘以缩放因子 $`\alpha_L = 1/\sqrt{2L}`$，写为 $`\mathbf{x}_{l+1} = \mathbf{x}_l + \alpha_L f_l(\mathrm{Norm}(\mathbf{x}_l))`$。
+3. **Post-LN vs Pre-LN + 残差缩放** [[11]](https://arxiv.org/abs/2002.04745) [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)：Post-LN 将归一化置于残差外侧 $`\mathrm{Norm}(\mathbf{x}_l + f_l(\mathbf{x}_l))`$。
+   - Pre-LN 将归一化移入支路并配末端归一化，对含 $`2L`$ 条残差支路的 $`L`$ 层 Transformer 乘以缩放因子 $`\alpha_L = 1/\sqrt{2L}`$，写为 $`\mathbf{x}_{l+1} = \mathbf{x}_l + \alpha_L f_l(\mathrm{Norm}(\mathbf{x}_l))`$。
 
 ![从初始化到 Pre-LN 与残差缩放，才打通深层梯度通道](assets/12-high-dimensional-geometry-and-scaling-laws/fig-03.svg)
 
@@ -119,8 +127,9 @@ $$
 ### 3.1 定理 1：高维高斯壳集中、近正交指数容量与 JL 保距界
 
 **定理 1（高维测度集中与指数级近正交方向容量）**
-1. 设 $`\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_d)`$，则 $`\mathbb{E}[\|\mathbf{x}\|_2/\sqrt{d}] \to 1`$，渐近标准差为 $`1/\sqrt{2d}`$，且存在绝对常数 $`c>0`$ 使 $`\mathbb{P}(|\|\mathbf{x}\|_2-\sqrt{d}|\ge t)\le 2\exp(-ct^2)`$ [[1]](https://doi.org/10.1017/9781108231596)。
-2. 对独立均匀单位向量 $`\mathbf{u},\mathbf{v}\in\mathbb{S}^{d-1}`$ 与 $`\epsilon\in(0,1)`$，球冠尾界满足 $`\mathbb{P}(|\mathbf{u}^\top\mathbf{v}|\ge\epsilon)\le 2\exp(-d\epsilon^2/2)`$；据此 $`\mathbb{R}^d`$ 至少存在 $`M\ge\lfloor\exp(d\epsilon^2/4)\rfloor`$ 个两两内积绝对值不超 $`\epsilon`$ 的单位向量。
+1. 设 $`\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_d)`$，则 $`\mathbb{E}[\|\mathbf{x}\|_2/\sqrt{d}] \to 1`$，渐近标准差 $`1/\sqrt{2d}`$，且存在绝对常数 $`c>0`$ 使 $`\mathbb{P}(|\|\mathbf{x}\|_2-\sqrt{d}|\ge t)\le 2\exp(-ct^2)`$ [[1]](https://doi.org/10.1017/9781108231596)。
+2. 对独立均匀单位向量 $`\mathbf{u},\mathbf{v}\in\mathbb{S}^{d-1}`$ 与 $`\epsilon\in(0,1)`$，球冠尾界 $`\mathbb{P}(|\mathbf{u}^\top\mathbf{v}|\ge\epsilon)\le 2\exp(-d\epsilon^2/2)`$。
+   - 据此 $`\mathbb{R}^d`$ 至少存在 $`M\ge\lfloor\exp(d\epsilon^2/4)\rfloor`$ 个两两内积绝对值不超过 $`\epsilon`$ 的单位向量。
 
 **证明**
 
@@ -146,7 +155,9 @@ $$
 
 取 $`M \le \exp(d\epsilon^2/4)`$，失败概率严格小于 1，故必存在满足条件的近正交向量集。证毕。
 
-据此，在 $`d=1000`$ 维下放宽至 $`\epsilon=0.20`$ 即至少可容 $`e^{10}\approx 2.20\times 10^4`$ 个方向，放宽至 $`\epsilon=0.30`$ 达 $`e^{22.5}\approx 5.91\times 10^9`$。同一卡方尾界也直接导出 Dasgupta 与 Gupta 的 JL 初等证明 [[3]](https://doi.org/10.1002/rsa.10073)：对任意差向量 $`\mathbf{z}=\mathbf{x}_i-\mathbf{x}_j`$，投影平方比 $`Q = \|\mathbf{R}\mathbf{z}\|_2^2/\|\mathbf{z}\|_2^2 \sim \frac{1}{k}\chi_k^2`$（均值 1、标准差 $`\sqrt{2/k}`$），由 Chernoff 界得 $`\mathbb{P}(|Q-1|>\epsilon)\le 2\exp\bigl(-\frac{k}{2}(\frac{\epsilon^2}{2}-\frac{\epsilon^3}{3})\bigr)`$；令其乘以 $`\binom{n}{2}<n^2/2`$ 小于 1，即得与原维度 $`d`$ 无关的保距维数门槛：
+据此，在 $`d=1000`$ 维下放宽至 $`\epsilon=0.20`$ 即至少可容 $`e^{10}\approx 2.20\times 10^4`$ 个方向，放宽至 $`\epsilon=0.30`$ 达 $`e^{22.5}\approx 5.91\times 10^9`$。
+
+同一卡方尾界也直接导出 Dasgupta 与 Gupta 的 JL 初等证明 [[3]](https://doi.org/10.1002/rsa.10073)：对任意差向量 $`\mathbf{z}=\mathbf{x}_i-\mathbf{x}_j`$，投影平方比 $`Q = \|\mathbf{R}\mathbf{z}\|_2^2/\|\mathbf{z}\|_2^2 \sim \frac{1}{k}\chi_k^2`$（均值 1、标准差 $`\sqrt{2/k}`$），由 Chernoff 界得 $`\mathbb{P}(|Q-1|>\epsilon)\le 2\exp\bigl(-\frac{k}{2}(\frac{\epsilon^2}{2}-\frac{\epsilon^3}{3})\bigr)`$；令其乘以 $`\binom{n}{2}<n^2/2`$ 小于 1，即得与原维度 $`d`$ 无关的保距维数门槛：
 
 $$
 k \ge \frac{4\ln n}{\epsilon^2/2 - \epsilon^3/3}
@@ -184,7 +195,8 @@ $$
 \mathbf{x}_L = \mathbf{x}_l + \sum_{k=l}^{L-1} f_k(\mathbf{x}_k), \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{x}_l} = \frac{\partial \mathcal{L}}{\partial \mathbf{x}_L}\!\left(\mathbf{I} + \frac{\partial}{\partial \mathbf{x}_l}\sum_{k=l}^{L-1} f_k(\mathbf{x}_k)\right)
 $$
 
-2. 对含 $`M`$ 个残差子层（$`L`$ 层 Transformer 取 $`M=2L`$）的 Pre-RMSNorm 网络 $`\mathbf{x}_{m+1} = \mathbf{x}_m + \alpha\mathbf{W}_m\mathrm{RMSNorm}(\mathbf{x}_m)`$（初始方差 1，$`\mathrm{Var}(W)=1/d`$），第 $`m`$ 层前向二阶矩精确等于 $`1 + m\alpha^2`$；取 $`\alpha = 1/\sqrt{M}`$ 时末端方差恒收敛于 2，与深度无关 [[11]](https://arxiv.org/abs/2002.04745) [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)。
+2. 对含 $`M`$ 个残差子层（$`L`$ 层 Transformer 取 $`M=2L`$）的 Pre-RMSNorm 网络 $`\mathbf{x}_{m+1} = \mathbf{x}_m + \alpha\mathbf{W}_m\mathrm{RMSNorm}(\mathbf{x}_m)`$（初始方差 1，$`\mathrm{Var}(W)=1/d`$），第 $`m`$ 层前向二阶矩精确等于 $`1 + m\alpha^2`$。
+   - 取 $`\alpha = 1/\sqrt{M}`$ 时末端方差恒收敛于 2，与深度无关 [[11]](https://arxiv.org/abs/2002.04745) [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)。
 
 **证明**
 
@@ -360,17 +372,23 @@ Post-RMSNorm 顶层权重梯度高达 5.8005（为 Pre-RMSNorm 顶层 1.0902 的
 
 ### 5.1 【公开案例】He et al. ResNet（ICCV 2015 / CVPR & ECCV 2016）
 
-He 等人先在 ICCV 2015 提出针对整流单元的方差守恒初始化与 PReLU，在 ImageNet 2012 以 4.94% top-5 错误率超越 5.1% 人类基准 [[6]](https://arxiv.org/abs/1502.01852)；随后在 CVPR 2016 用恒等残差连接将 ImageNet 模型推至 152 层（VGG 深度 8 倍而复杂度更低），以 3.57% top-5 集成错误率赢得 ILSVRC 2015 冠军并在 COCO 检测取得 28% 相对提升 [[7]](https://arxiv.org/abs/1512.03385)；再在 ECCV 2016 证明 Pre-activation 保持无损恒等直道，在 CIFAR-10 成功训练 1001 层 ResNet（4.62% 错误率）[[8]](https://arxiv.org/abs/1603.05027)。这套设计把单位阵 $`\mathbf{I}`$ 直接写进计算图，让优化器仅学习偏离恒等的微小残差。
+He 等人先在 ICCV 2015 提出针对整流单元的方差守恒初始化与 PReLU，在 ImageNet 2012 以 4.94% top-5 错误率超越 5.1% 人类基准 [[6]](https://arxiv.org/abs/1502.01852)；随后在 CVPR 2016 用恒等残差连接将 ImageNet 模型推至 152 层（VGG 深度 8 倍而复杂度更低），以 3.57% top-5 集成错误率赢得 ILSVRC 2015 冠军并在 COCO 检测取得 28% 相对提升 [[7]](https://arxiv.org/abs/1512.03385)。
+
+紧接着，作者在 ECCV 2016 证明 Pre-activation 保持无损恒等直道，在 CIFAR-10 成功训练 1001 层 ResNet（4.62% 错误率）[[8]](https://arxiv.org/abs/1603.05027)。这套设计把单位阵 $`\mathbf{I}`$ 直接写进计算图，让优化器仅学习偏离恒等的微小残差。
 
 ### 5.2 【公开案例】Xiong et al. Pre-LN（ICML 2020）与 Zhang & Sennrich RMSNorm（NeurIPS 2019）
 
-Xiong 等人用平均场理论证明，Post-LN Transformer 初始化时靠近输出层的参数梯度期望大且不随深度衰减，因此强依赖学习率 Warmup；改用 Pre-LN 后梯度谱平缓可控，省去 Warmup 仍可在机器翻译与 BERT 预训练匹配基线并缩减调参耗时 [[11]](https://arxiv.org/abs/2002.04745)。同期 GPT-2 论文落地了「Pre-LN + 末端 LN + 残差乘 $`1/\sqrt{N}`$」的工程配方 [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)。Zhang 与 Sennrich 在 NeurIPS 2019 进一步证实 LayerNorm 的减均值操作可省略，仅保留均方根缩放即得 RMSNorm，在多样模型上保持相当性能并将耗时压低 7%–64% [[10]](https://arxiv.org/abs/1910.07467)（见 fig-05）。
+Xiong 等人用平均场理论证明，Post-LN Transformer 初始化时靠近输出层的参数梯度期望大且不随深度衰减，因此强依赖学习率 Warmup；改用 Pre-LN 后梯度谱平缓可控，省去 Warmup 仍可在机器翻译与 BERT 预训练匹配基线并缩减调参耗时 [[11]](https://arxiv.org/abs/2002.04745)。同期 GPT-2 论文落地了「Pre-LN + 末端 LN + 残差乘 $`1/\sqrt{N}`$」的工程配方 [[12]](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)。
+
+Zhang 与 Sennrich 在 NeurIPS 2019 进一步证实 LayerNorm 的减均值操作可省略，仅保留均方根缩放即得 RMSNorm，在多样模型上保持相当性能并将耗时压低 7%–64% [[10]](https://arxiv.org/abs/1910.07467)（见 fig-05）。
 
 ![归一化与缩放律两大关键对照：稳定训练与配比决策](assets/12-high-dimensional-geometry-and-scaling-laws/fig-05.svg)
 
 ### 5.3 【公开案例】Kaplan et al.（2020）与 Hoffmann et al. Chinchilla（NeurIPS 2022）
 
-Kaplan 等人首次在逾七个数量级上证实自回归语言模型交叉熵损失服从平滑幂律，但在固定步数与未按各规模收尾的余弦日程下拟合出重参数配比（$`N^*\propto C^{0.73}, D^*\propto C^{0.27}`$）[[13]](https://arxiv.org/abs/2001.08361)。Hoffmann 等人训练覆盖 70M 到逾 16B 参数、5B 到 500B tokens 的 400 余个模型，并将每条曲线的余弦衰减精确对齐实际 token 数，发现当时超大模型普遍严重欠训，算力最优应让参数与语料同步放大；按此在 Gopher 同等算力下训出的 Chinchilla（70B / 1.4T）全面胜过 Gopher（280B）、GPT-3（175B）、Jurassic-1（178B）与 Megatron-Turing NLG（530B），MMLU 均分达 67.5%（领先 Gopher 逾 7 个百分点）[[14]](https://arxiv.org/abs/2203.15556)。
+Kaplan 等人首次在逾七个数量级上证实自回归语言模型交叉熵损失服从平滑幂律，但在固定步数与未按各规模收尾的余弦日程下拟合出重参数配比（$`N^*\propto C^{0.73}, D^*\propto C^{0.27}`$）[[13]](https://arxiv.org/abs/2001.08361)。
+
+Hoffmann 等人训练覆盖 70M 到逾 16B 参数、5B 到 500B tokens 的 400 余个模型，并将每条曲线的余弦衰减精确对齐实际 token 数，发现当时超大模型普遍严重欠训，算力最优应让参数与语料同步放大；按此在 Gopher 同等算力下训出的 Chinchilla（70B / 1.4T）全面胜过 Gopher（280B）、GPT-3（175B）、Jurassic-1（178B）与 Megatron-Turing NLG（530B），MMLU 均分达 67.5%（领先 Gopher 逾 7 个百分点）[[14]](https://arxiv.org/abs/2203.15556)。
 
 ### 5.4 【公开案例】Elhage et al.（2022）：特征叠加与均匀多胞体几何
 
@@ -381,7 +399,8 @@ Elhage 等人在《Toy Models of Superposition》中用可解析玩具模型展�
 以下为按机制构造的示意算例。设某团队拥有 $`C = 1.00 \times 10^{23}`$ FLOPs 一次性预训练预算，计划训练 48 层 Decoder-only 模型并提供高并发推理服务：
 
 1. **48 层梯度流预检**：模型含 $`M = 96`$ 条残差子支路，采用 Pre-RMSNorm 并给每条支路输出投影初始标准差乘以 $`1/\sqrt{96}\approx 0.102`$。按定理 3，主干方差封顶于 2.0，配末端 RMSNorm 后全部 48 层初始权重梯度落于同一量级，省去 Warmup 试错。
-2. **算力配比与推理总成本**：按 Chinchilla 方法 1/2（20 tokens/param）得 $`N\approx 28.9\text{B}, D\approx 577\text{B}`$；按方法 3 表得 $`N^*\approx 14.6\text{B}, D^*\approx 1.14\text{T}`$（预测损失 2.0050）。若预期上线服务 50 万亿推理 tokens（约 $`2N`$ FLOPs/token），28.9B 推理总算力达 $`2.89\times 10^{24}`$ FLOPs（训练的 29 倍），14.6B 既省一半推理集群与 KV Cache 显存又居谷底；若压至 8B 配 2.08T tokens 过训，损失仅微升约 0.006 nats，再换近两倍推理吞吐（见 fig-06）。
+2. **算力配比与推理总成本**：按 Chinchilla 方法 1/2（20 tokens/param）得 $`N\approx 28.9\text{B}, D\approx 577\text{B}`$；按方法 3 表得 $`N^*\approx 14.6\text{B}, D^*\approx 1.14\text{T}`$（预测损失 2.0050）。
+   - 若预期上线服务 50 万亿推理 tokens（约 $`2N`$ FLOPs/token），28.9B 推理总算力达 $`2.89\times 10^{24}`$ FLOPs（训练的 29 倍），14.6B 既省一半推理集群与 KV Cache 显存又居谷底；压至 8B 配 2.08T tokens 过训时，损失仅微升约 0.006 nats，再换近两倍推理吞吐（见 fig-06）。
 
 ![深层训练不稳与算力配比诊断树：先查梯度流再算极值](assets/12-high-dimensional-geometry-and-scaling-laws/fig-06.svg)
 

@@ -63,7 +63,7 @@
     {"from": "q2", "to": "q3", "label": "否（常规规模）", "tone": "amber"},
     {"from": "q3", "to": "r_sgd", "label": "密集平滑、可精调", "tone": "blue"},
     {"from": "q3", "to": "r_adamw", "label": "稀疏异构、求稳健", "tone": "amber"},
-    {"from": "r_muon", "to": "anti1", "label": "避坑警示", "tone": "red"}
+    {"from": "r_muon", "to": "anti1", "label": "常见误区", "tone": "red"}
   ],
   "note": "学习率调度原则：前期线性 Warmup 抑制大曲率/二阶矩冷启动震荡，中后期 Cosine 或 WSD 衰减压缩稳态噪声球。"
 }

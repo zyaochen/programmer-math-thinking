@@ -13,7 +13,8 @@
 ## 导读 · 先给结论
 
 - **结论 1（凸性把局部最优升级为全局最优）**：可微函数为凸当且仅当一阶切平面处处构成全局下界，二阶可微时等价于海森半正定 $`\nabla^2 f(\mathbf{w}) \succeq \mathbf{0}`$；满足凸性时，任何一阶驻点必为全局极小点，若进一步 $`\mu`$-强凸则全局极小点唯一 [[1]](https://doi.org/10.1017/CBO9780511804441)。
-- **结论 2（曲率上界 $`L`$ 定死红线，条件数 $`\kappa`$ 决定速度）**：对 $`L`$-光滑 $`\mu`$-强凸目标，梯度下降稳定门槛锁死在 $`0 < \eta < 2/L`$；最优步长 $`\eta^* = 2/(L+\mu)`$ 给出线性收缩率 $`(\kappa-1)/(\kappa+1)`$，而 Nesterov 加速与 Polyak 重球动量可将复杂度对 $`\kappa`$ 的依赖从 $`O(\kappa)`$ 降至 $`O(\sqrt{\kappa})`$ [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[3]](https://www.mathnet.ru/eng/dan46009) [[5]](https://doi.org/10.1016/0041-5553%2864%2990137-5)。
+- **结论 2（曲率上界 $`L`$ 定死红线，条件数 $`\kappa`$ 决定速度）**：对 $`L`$-光滑 $`\mu`$-强凸目标，梯度下降稳定门槛锁死在 $`0 < \eta < 2/L`$；最优步长 $`\eta^* = 2/(L+\mu)`$ 给出线性收缩率 $`(\kappa-1)/(\kappa+1)`$ [[2]](https://doi.org/10.1007/978-3-319-91578-4)。
+  - Nesterov 加速与 Polyak 重球动量可将复杂度对 $`\kappa`$ 的依赖从 $`O(\kappa)`$ 降至 $`O(\sqrt{\kappa})`$ [[3]](https://www.mathnet.ru/eng/dan46009) [[5]](https://doi.org/10.1016/0041-5553%2864%2990137-5)。
 - **结论 3（弱对偶普适，Slater 条件下强对偶与 KKT 充要）**：无论原问题是否凸，拉格朗日对偶函数恒为凹函数且给出可靠下界 $`d^* \le p^*`$；对凸问题，只要存在严格可行内点（Slater 条件），对偶间隙归零且 KKT 四条件成为最优解充要判据 [[1]](https://doi.org/10.1017/CBO9780511804441) [[6]](https://doi.org/10.1007/978-3-0348-0439-4_10) [[7]](https://doi.org/10.1525/9780520411586-036) [[8]](https://doi.org/10.1007/978-3-0348-0439-4_14)。
 - **结论 4（高维非凸景观由严格鞍点主导）**：受随机对称海森特征值排斥影响，维度达 10 以上时随机驻点为纯局部极小的概率近乎归零，拖慢训练的是鞍点周围平坦高地；噪声扰动或负曲率步可在多对数维度依赖的步数内逃离严格鞍点 [[10]](https://arxiv.org/abs/1406.2572) [[11]](https://arxiv.org/abs/1503.02101) [[12]](https://arxiv.org/abs/1703.00887)。
 - **结论 5（$`\ell_2`$ 正则化即海森谱整体平移）**：追加 $`\frac{\gamma}{2}\|\mathbf{w}\|_2^2`$ 将海森全部特征值抬高 $`\gamma`$，条件数从 $`\lambda_{\max}/\lambda_{\min}`$ 缩为 $`(\lambda_{\max}+\gamma)/(\lambda_{\min}+\gamma)`$，以可控收缩偏差换取数量级提速 [[15]](https://doi.org/10.1080/00401706.1970.10488634)。
@@ -48,7 +49,9 @@
 
 ### 1.2 动机算例二：硬约束面前，先求无约束解再按坐标裁剪为何出错
 
-假设要寻找距目标配额 $`\mathbf{c} = (3, 2)`$ 最近的参数 $`\mathbf{w}`$（最小化 $`\frac{1}{2}\|\mathbf{w}-\mathbf{c}\|_2^2`$），但总开销受限于 $`w_1 + 2w_2 \le 2`$。无约束解 $`(3, 2)`$ 消耗 7 远超预算。若按坐标粗暴裁剪，固定 $`w_1=3`$ 压低 $`w_2`$ 得 $`(3, -0.5)`$（目标 3.125）；固定 $`w_2=2`$ 压低 $`w_1`$ 得 $`(-2, 2)`$（目标 12.5）。真正的约束最优解是沿边界法向量 $`\mathbf{a} = (1, 2)`$ 垂直投影得到的 $`\mathbf{w}^* = (2, 0)`$，目标值仅 2.5。拉格朗日乘子与 KKT 条件正是将「等高线与约束墙相切」翻译为普适代数方程的工具。
+假设要寻找距目标配额 $`\mathbf{c} = (3, 2)`$ 最近的参数 $`\mathbf{w}`$（最小化 $`\frac{1}{2}\|\mathbf{w}-\mathbf{c}\|_2^2`$），但总开销受限于 $`w_1 + 2w_2 \le 2`$。无约束解 $`(3, 2)`$ 消耗 7 远超预算。
+
+若按坐标粗暴裁剪，固定 $`w_1=3`$ 压低 $`w_2`$ 得 $`(3, -0.5)`$（目标 3.125）；固定 $`w_2=2`$ 压低 $`w_1`$ 得 $`(-2, 2)`$（目标 12.5）。真正的约束最优解是沿边界法向量 $`\mathbf{a} = (1, 2)`$ 垂直投影得到的 $`\mathbf{w}^* = (2, 0)`$，目标值仅 2.5。拉格朗日乘子与 KKT 条件正是将「等高线与约束墙相切」翻译为普适代数方程的工具。
 
 ### 1.3 动机算例三：高维非凸训练停在平台时，拦路的是局部极小还是鞍点
 
@@ -89,7 +92,7 @@ $$
 
 ### 2.2 $`L`$-光滑性与 $`\mu`$-强凸性：用两个二次碗夹住目标曲面
 
-普通凸函数可能出现尖角（如 $`|w|`$，曲率无上界）或极平谷底（如 $`w^4`$，曲率趋零）。要为梯度下降定量刻画步长红线与收敛速度，需要同时约束海森曲率的天花板与地板 [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)。
+普通凸函数可能出现尖角（如 $`|w|`$，曲率无上界）或极平谷底（如 $`w^4`$，曲率趋零）。要为梯度下降定量刻画步长红线与收敛速度，需要同时约束海森曲率的上界与下界 [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)。
 
 **定义 1（$`L`$-光滑性）**
 若可微函数 $`f`$ 满足梯度 Lipschitz 连续 $`\|\nabla f(\mathbf{y}) - \nabla f(\mathbf{x})\|_2 \le L \|\mathbf{y} - \mathbf{x}\|_2`$（$`L > 0`$），称 $`f`$ 为 $`L`$-光滑。它等价于在任意点存在曲率为 $`L`$ 的二次上界碗（Descent Lemma）：
@@ -146,14 +149,17 @@ William Karush（1939）[[6]](https://doi.org/10.1007/978-3-0348-0439-4_10) 与 
 ![约束激活时负梯度与法向量精确共线，对偶乘子就是倍率](assets/08-convex-optimization-duality-and-curvature/fig-04.svg)
 
 图 fig-04 以半空间二次规划 $`\min \frac{1}{2}\|\mathbf{w}-\mathbf{c}\|_2^2`$ s.t. $`w_1 + 2w_2 - 2 \le 0`$ 将 KKT 还原为力学平衡：
-- **情形 A（激活，左图）**：无约束中心 $`\mathbf{c} = (3, 2)`$ 在墙外，势能碗把小球沿负梯度拉向墙面并顶在切点 $`\mathbf{w}^* = (2, 0)`$。平衡时目标等高圆与约束直线相切，拉力 $`-\nabla f_0(\mathbf{w}^*) = (1, 2)`$ 与指向墙外的外法向量 $`\mathbf{a} = (1, 2)`$ 精确共线同向，墙面支撑反力沿内法向 $`-\lambda^*\mathbf{a} = (-1, -2)`$（大小为 $`\lambda^* = 1.0`$ 倍法向）精准抵消该拉力（即 $`\nabla f_0(\mathbf{w}^*) + \lambda^*\mathbf{a} = \mathbf{0}`$）。单侧墙只能挡不能吸，正对应 $`\lambda^* \ge 0`$。
+- **情形 A（激活，左图）**：无约束中心 $`\mathbf{c} = (3, 2)`$ 在墙外，势能碗把小球沿负梯度拉向墙面并顶在切点 $`\mathbf{w}^* = (2, 0)`$，拉力 $`-\nabla f_0(\mathbf{w}^*) = (1, 2)`$ 与外法向量 $`\mathbf{a} = (1, 2)`$ 精确共线同向。
+  - 墙面支撑反力沿内法向 $`-\lambda^*\mathbf{a} = (-1, -2)`$（$`\lambda^* = 1.0`$）精准抵消拉力（$`\nabla f_0(\mathbf{w}^*) + \lambda^*\mathbf{a} = \mathbf{0}`$）；单侧墙只能挡不能吸，对应 $`\lambda^* \ge 0`$。
 - **情形 B（松弛，右图）**：无约束中心 $`\mathbf{c} = (0.5, 0.5)`$ 已在可行半空间内（余量 $`-0.5 < 0`$），小球不触墙，墙面零反力，互补松弛强制 $`\lambda^* = 0`$，退化回 $`\nabla f_0(\mathbf{w}^*) = \mathbf{0}`$。
 
 互补松弛性同时催生了稀疏性：凡在最优解处留有严格余量的约束，其乘子必精确为零，删去亦不影响最优解。
 
 ### 2.5 非凸二阶驻点分类与四类问题对照
 
-离开凸性后，一阶驻点（$`\nabla f(\mathbf{w}) = \mathbf{0}`$）按海森谱符号分为四类 [[10]](https://arxiv.org/abs/1406.2572) [[11]](https://arxiv.org/abs/1503.02101)：局部极小（$`\nabla^2 f \succeq \mathbf{0}`$）、局部极大（$`\nabla^2 f \preceq \mathbf{0}`$）、严格鞍点（至少一个负特征值 $`\lambda_{\min}(\nabla^2 f) < 0`$，沿该方向存在二阶下坡逃生通道）以及退化高阶鞍点（$`\lambda_{\min} = 0`$）。现代非凸优化常以寻找 $`(\epsilon, \gamma)`$-二阶驻点（$`\|\nabla f\|_2 \le \epsilon,\; \lambda_{\min}(\nabla^2 f) \ge -\gamma`$）作为可证明目标：在严格鞍函数上，一切二阶驻点皆为局部极小 [[12]](https://arxiv.org/abs/1703.00887)。图 fig-05 汇总了四类优化问题的理论边界与主力算法。
+离开凸性后，一阶驻点（$`\nabla f(\mathbf{w}) = \mathbf{0}`$）按海森谱符号分为四类 [[10]](https://arxiv.org/abs/1406.2572) [[11]](https://arxiv.org/abs/1503.02101)：局部极小（$`\nabla^2 f \succeq \mathbf{0}`$）、局部极大（$`\nabla^2 f \preceq \mathbf{0}`$）、严格鞍点（至少一个负特征值 $`\lambda_{\min}(\nabla^2 f) < 0`$，沿该方向存在二阶下坡逃生通道）以及退化高阶鞍点（$`\lambda_{\min} = 0`$）。
+
+现代非凸优化常以寻找 $`(\epsilon, \gamma)`$-二阶驻点（$`\|\nabla f\|_2 \le \epsilon,\; \lambda_{\min}(\nabla^2 f) \ge -\gamma`$）作为可证明目标：在严格鞍函数上，一切二阶驻点皆为局部极小 [[12]](https://arxiv.org/abs/1703.00887)。图 fig-05 汇总了四类优化问题的理论边界与主力算法。
 
 ![四类优化问题复杂度与保证对照：凸性决定能否全局寻优](assets/08-convex-optimization-duality-and-curvature/fig-05.svg)
 
@@ -185,7 +191,9 @@ $$
 
 二次系数 $`\phi(\eta) = \eta(1 - L\eta/2)`$ 在 $`(0, 2/L)`$ 上严格为正且在 $`\eta = 1/L`$ 达峰 $`1/(2L)`$。反观一维二次目标 $`f(w) = \frac{L}{2}w^2`$，迭代为 $`w_{k+1} = (1 - \eta L)w_k`$：$`\eta = 2/L`$ 时因子为 $`-1`$，序列在 $`\pm w_0`$ 永续震荡；$`\eta > 2/L`$ 时 $`|1 - \eta L| > 1`$，损失按 $`(1-\eta L)^{2k}`$ 指数爆炸。证毕。
 
-几何上，单步梯度下降等价于极小化曲率为 $`1/\eta`$ 的代理二次碗 $`f(\mathbf{w}_k) + \nabla f(\mathbf{w}_k)^\top(\mathbf{w}-\mathbf{w}_k) + \frac{1}{2\eta}\|\mathbf{w}-\mathbf{w}_k\|_2^2`$。一旦 $`\eta > 2/L`$，代理碗比真实地形过度平坦，一步越过谷底落到对岸更高的山坡上，从此越跳越高。将 $`\eta = 1/L`$ 的单步下降做望远镜求和，可得一般光滑非凸函数寻 $`\epsilon`$-一阶驻点需 $`O(L/\epsilon^2)`$ 步；对一般光滑凸函数则得次线性速率 $`f(\mathbf{w}_T) - f^* \le \frac{L\|\mathbf{w}_0-\mathbf{w}^*\|_2^2}{2T}`$，即 $`O(1/\epsilon)`$ 步 [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)。
+几何上，单步梯度下降等价于极小化曲率为 $`1/\eta`$ 的代理二次碗 $`f(\mathbf{w}_k) + \nabla f(\mathbf{w}_k)^\top(\mathbf{w}-\mathbf{w}_k) + \frac{1}{2\eta}\|\mathbf{w}-\mathbf{w}_k\|_2^2`$。一旦 $`\eta > 2/L`$，代理碗比真实地形过度平坦，一步越过谷底落到对岸更高的山坡上，从此越跳越高。
+
+将 $`\eta = 1/L`$ 的单步下降做望远镜求和，可得一般光滑非凸函数寻 $`\epsilon`$-一阶驻点需 $`O(L/\epsilon^2)`$ 步；对一般光滑凸函数则得次线性速率 $`f(\mathbf{w}_T) - f^* \le \frac{L\|\mathbf{w}_0-\mathbf{w}^*\|_2^2}{2T}`$，即 $`O(1/\epsilon)`$ 步 [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)。
 
 ### 3.2 定理 2：$`\mu`$-强凸 $`L`$-光滑的最优步长、线性收敛率与 Nesterov 加速
 
@@ -201,7 +209,9 @@ $$
 
 **证明**
 
-先看二次型 $`f(\mathbf{w}) = \frac{1}{2}(\mathbf{w}-\mathbf{w}^*)^\top \mathbf{H}(\mathbf{w}-\mathbf{w}^*)`$（$`\mathbf{H} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^\top`$，特征值 $`\mu = \lambda_1 \le \dots \le \lambda_d = L`$）。令误差 $`\mathbf{e}_k = \mathbf{w}_k - \mathbf{w}^*`$，在特征坐标 $`\tilde{\mathbf{e}}_k = \mathbf{Q}^\top \mathbf{e}_k`$ 下各维解耦为 $`\tilde{e}_{k+1,i} = (1 - \eta \lambda_i)\tilde{e}_{k,i}`$，整体收敛由迭代矩阵 $`\mathbf{I} - \eta\mathbf{H}`$ 的谱半径主导（将在 [MATH-09](./09-fixed-points-and-contraction-mapping.md) 汇入 Banach 线性压缩算子框架）：
+先看二次型 $`f(\mathbf{w}) = \frac{1}{2}(\mathbf{w}-\mathbf{w}^*)^\top \mathbf{H}(\mathbf{w}-\mathbf{w}^*)`$（$`\mathbf{H} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^\top`$，特征值 $`\mu = \lambda_1 \le \dots \le \lambda_d = L`$）。
+
+令误差 $`\mathbf{e}_k = \mathbf{w}_k - \mathbf{w}^*`$，在特征坐标 $`\tilde{\mathbf{e}}_k = \mathbf{Q}^\top \mathbf{e}_k`$ 下各维解耦为 $`\tilde{e}_{k+1,i} = (1 - \eta \lambda_i)\tilde{e}_{k,i}`$，整体收敛由迭代矩阵 $`\mathbf{I} - \eta\mathbf{H}`$ 的谱半径主导（将在 [MATH-09](./09-fixed-points-and-contraction-mapping.md) 汇入 Banach 线性压缩算子框架）：
 
 $$
 \rho(\eta) = \max_{1 \le i \le d} |1 - \eta \lambda_i| = \max\bigl(|1 - \eta\mu|,\, |1 - \eta L|\bigr)
@@ -215,7 +225,7 @@ $$
 \nabla f(\mathbf{w})^\top(\mathbf{w}-\mathbf{w}^*) \ge \frac{\mu L}{\mu + L}\|\mathbf{w}-\mathbf{w}^*\|_2^2 + \frac{1}{\mu + L}\|\nabla f(\mathbf{w})\|_2^2
 $$
 
-代入 $`\|\mathbf{w}_{k+1}-\mathbf{w}^*\|_2^2 = \|\mathbf{w}_k-\mathbf{w}^*\|_2^2 - 2\eta\nabla f(\mathbf{w}_k)^\top(\mathbf{w}_k-\mathbf{w}^*) + \eta^2\|\nabla f(\mathbf{w}_k)\|_2^2`$，取 $`\eta = \frac{2}{L+\mu}`$ 恰好消去梯度平方项，得 $`\|\mathbf{w}_{k+1}-\mathbf{w}^*\|_2^2 \le \left(\frac{L-\mu}{L+\mu}\right)^2\|\mathbf{w}_k-\mathbf{w}^*\|_2^2`$，开方递推即证第 1 条。
+代入 $`\|\mathbf{w}_{k+1}-\mathbf{w}^*\|_2^2 = \|\mathbf{w}_k-\mathbf{w}^*\|_2^2 - 2\eta\nabla f(\mathbf{w}_k)^\top(\mathbf{w}_k-\mathbf{w}^*) + \eta^2\|\nabla f(\mathbf{w}_k)\|_2^2`$。取 $`\eta = \frac{2}{L+\mu}`$ 恰好消去梯度平方项，得 $`\|\mathbf{w}_{k+1}-\mathbf{w}^*\|_2^2 \le \left(\frac{L-\mu}{L+\mu}\right)^2\|\mathbf{w}_k-\mathbf{w}^*\|_2^2`$，开方递推即证第 1 条。
 
 对第 2 条，在强凸下界右端关于 $`\mathbf{y}`$ 取全局极小立得 Polyak-Łojasiewicz（PL）不等式 $`\|\nabla f(\mathbf{w})\|_2^2 \ge 2\mu(f(\mathbf{w}) - f(\mathbf{w}^*))`$，代入定理 1 在 $`\eta = 1/L`$ 处的下降式即得衰减因子 $`1 - \mu/L = 1 - 1/\kappa`$。证毕。
 
@@ -226,8 +236,10 @@ Boris Polyak（1963）[[4]](https://doi.org/10.1016/0041-5553%2863%2990382-3) �
 图 fig-02 呈现了定理 2 在 $`\kappa = 50`$ 二次碗上的前 8 步实测轨迹：最优步长 $`2/51`$ 在陡轴以 $`-49/51`$ 剧烈反跳，却因慢轴单步步幅接近保守步长的四倍，最终仅用 213 步就击穿 $`10^{-6}`$，远胜保守步长的 791 步。
 
 然而最优梯度下降仍受限于 $`O(\kappa \log(1/\epsilon))`$。打破这一壁垒依靠引入历史速度惯性：
-- **Polyak 重球动量（1964）** [[5]](https://doi.org/10.1016/0041-5553%2864%2990137-5)：$`\mathbf{w}_{k+1} = \mathbf{w}_k - \eta\nabla f(\mathbf{w}_k) + \beta(\mathbf{w}_k - \mathbf{w}_{k-1})`$。正负交替的陡轴梯度在速度中抵消、同号慢轴梯度叠加；在强凸二次型上取最优参数 $`\eta = \frac{4}{(\sqrt{L}+\sqrt{\mu})^2}`$、$`\beta = \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^2`$，渐近收缩率降至 $`\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$。
-- **Nesterov 加速梯度（NAG, 1983/2018）** [[3]](https://www.mathnet.ru/eng/dan46009) [[2]](https://doi.org/10.1007/978-3-319-91578-4)：先惯性外推 $`\mathbf{y}_k = \mathbf{w}_k + \beta(\mathbf{w}_k - \mathbf{w}_{k-1})`$ 再在前瞻点求梯度 $`\mathbf{w}_{k+1} = \mathbf{y}_k - \frac{1}{L}\nabla f(\mathbf{y}_k)`$。它对一般光滑凸问题全局达到 $`O(1/k^2)`$，对强凸光滑问题取 $`\beta = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$ 全局保证 $`O(\sqrt{\kappa}\log(1/\epsilon))`$，触及一阶黑盒预言机的信息论下界 [[14]](https://arxiv.org/abs/1405.4980)。
+- **Polyak 重球动量（1964）** [[5]](https://doi.org/10.1016/0041-5553%2864%2990137-5)：更新式为 $`\mathbf{w}_{k+1} = \mathbf{w}_k - \eta\nabla f(\mathbf{w}_k) + \beta(\mathbf{w}_k - \mathbf{w}_{k-1})`$，使陡轴正负梯度抵消、慢轴同号梯度叠加。
+  - 强凸二次型取 $`\eta = \frac{4}{(\sqrt{L}+\sqrt{\mu})^2}`$、$`\beta = \left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^2`$，渐近收缩率降至 $`\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$。
+- **Nesterov 加速梯度（NAG, 1983/2018）** [[3]](https://www.mathnet.ru/eng/dan46009) [[2]](https://doi.org/10.1007/978-3-319-91578-4)：先惯性外推 $`\mathbf{y}_k = \mathbf{w}_k + \beta(\mathbf{w}_k - \mathbf{w}_{k-1})`$，再在前瞻点求梯度 $`\mathbf{w}_{k+1} = \mathbf{y}_k - \frac{1}{L}\nabla f(\mathbf{y}_k)`$。
+  - 一般光滑凸问题全局达 $`O(1/k^2)`$，强凸光滑取 $`\beta = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}`$ 达 $`O(\sqrt{\kappa}\log(1/\epsilon))`$，触及一阶黑盒预言机信息论下界 [[14]](https://arxiv.org/abs/1405.4980)。
 
 ### 3.3 定理 3：弱对偶、Slater 条件下的强对偶与 KKT 充要性
 
@@ -238,7 +250,9 @@ Boris Polyak（1963）[[4]](https://doi.org/10.1016/0041-5553%2863%2990382-3) �
 
 **证明**
 
-任取原始可行点 $`\mathbf{w}`$ 与对偶可行点 $`(\boldsymbol{\lambda} \ge \mathbf{0}, \boldsymbol{\nu})`$，因 $`\lambda_i f_i(\mathbf{w}) \le 0`$ 且 $`h_j(\mathbf{w}) = 0`$，有 $`g(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{z}}\mathcal{L}(\mathbf{z}, \boldsymbol{\lambda}, \boldsymbol{\nu}) \le \mathcal{L}(\mathbf{w}, \boldsymbol{\lambda}, \boldsymbol{\nu}) \le f_0(\mathbf{w})`$，两边分别取上确界与下确界立得弱对偶 $`d^* \le p^*`$。
+任取原始可行点 $`\mathbf{w}`$ 与对偶可行点 $`(\boldsymbol{\lambda} \ge \mathbf{0}, \boldsymbol{\nu})`$，因 $`\lambda_i f_i(\mathbf{w}) \le 0`$ 且 $`h_j(\mathbf{w}) = 0`$，有 $`g(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{z}}\mathcal{L}(\mathbf{z}, \boldsymbol{\lambda}, \boldsymbol{\nu}) \le \mathcal{L}(\mathbf{w}, \boldsymbol{\lambda}, \boldsymbol{\nu}) \le f_0(\mathbf{w})`$。
+
+两边分别取上确界与下确界，立得弱对偶 $`d^* \le p^*`$。
 
 当强对偶成立且 $`(\mathbf{w}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*)`$ 最优时，将最优对代入上链得首尾相等：
 
@@ -246,7 +260,9 @@ $$
 f_0(\mathbf{w}^*) = g(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = \inf_{\mathbf{w}}\mathcal{L}(\mathbf{w}, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) \le \mathcal{L}(\mathbf{w}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = f_0(\mathbf{w}^*) + \sum_{i=1}^m \lambda_i^* f_i(\mathbf{w}^*) \le f_0(\mathbf{w}^*)
 $$
 
-中间所有不等号皆取等：末项取等结合每项非正逼出逐项互补松弛 $`\lambda_i^* f_i(\mathbf{w}^*) = 0`$；首项取等表明 $`\mathbf{w}^*`$ 极小化无约束拉格朗日函数，可微时必满足平稳性 $`\nabla_{\mathbf{w}}\mathcal{L} = \mathbf{0}`$。反之，若凸问题满足全部 KKT 条件，因 $`\mathbf{w} \mapsto \mathcal{L}(\mathbf{w}, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*)`$ 为凸函数，平稳性保证 $`g(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = \mathcal{L}(\mathbf{w}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = f_0(\mathbf{w}^*)`$，再由弱对偶立刻锁定零间隙与双向最优。证毕。
+中间所有不等号皆取等：末项取等结合每项非正逼出逐项互补松弛 $`\lambda_i^* f_i(\mathbf{w}^*) = 0`$；首项取等表明 $`\mathbf{w}^*`$ 极小化无约束拉格朗日函数，可微时必满足平稳性 $`\nabla_{\mathbf{w}}\mathcal{L} = \mathbf{0}`$。
+
+反之，若凸问题满足全部 KKT 条件，因 $`\mathbf{w} \mapsto \mathcal{L}(\mathbf{w}, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*)`$ 为凸函数，平稳性保证 $`g(\boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = \mathcal{L}(\mathbf{w}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = f_0(\mathbf{w}^*)`$，再由弱对偶立刻锁定零间隙与双向最优。证毕。
 
 Slater 条件的几何作用在于通过超平面分离定理防止目标-约束空间里的支撑超平面竖直退化（详证见 Boyd & Vandenberghe 第 5.3.2 节 [[1]](https://doi.org/10.1017/CBO9780511804441)）。若缺少严格内点，即便纯凸问题也会失效：如最小化 $`f_0(w) = w`$ 受凸约束 $`w^2 \le 0`$，可行域缩成单点 $`w^* = 0`$，平稳性方程 $`1 + 2\lambda \cdot 0 = 0`$ 无解。
 
@@ -255,8 +271,10 @@ Slater 条件的几何作用在于通过超平面分离定理防止目标-约束
 Yann Dauphin 等人（NeurIPS 2014）[[10]](https://arxiv.org/abs/1406.2572) 综合自旋玻璃物理与随机矩阵理论指出：典型高维非凸驻点的海森近似服从高斯正交系综（GOE），特征值因 Vandermonde 因子 $`\prod_{i<j}|\lambda_i - \lambda_j|`$ 强烈排斥并按关于零点对称的 Wigner 半圆律展开，全部特征值同为正的概率按 $`\exp(-c d^2)`$ 塌缩，比独立抛硬币 $`2^{-d}`$ 更极端。因此高维中高误差驻点几乎清一色是严格鞍点。
 
 既然鞍点密布，一阶梯度法为何能有效逃逸？三项定理构成了完整答案：
-1. **几乎必然避鞍性（Lee et al., COLT 2016）** [[13]](https://arxiv.org/abs/1602.04915)：步长 $`0 < \eta < 1/L`$ 时，映射 $`T(\mathbf{w}) = \mathbf{w} - \eta\nabla f(\mathbf{w})`$ 在严格鞍点处的雅可比 $`\mathbf{I} - \eta\nabla^2 f(\mathbf{w}_s)`$ 必有特征值 $`1 - \eta\lambda_{\min} > 1`$。由稳定流形定理，被吸进鞍点的初始点集落在低维流形上、勒贝格测度为零，随机初始化几乎必然避开严格鞍点。
-2. **多项式与多对数维度逃逸速度（Ge et al., 2015；Jin et al., 2017）** [[11]](https://arxiv.org/abs/1503.02101) [[12]](https://arxiv.org/abs/1703.00887)：纯确定性梯度若贴近稳定流形起步仍可能指数级拖延；Ge 等人证明含各向同性噪声的 SGD 可在多项式步内逃出严格鞍点，Jin 等人进一步证明只需在梯度极小时注入微小均匀球面扰动（PGD），寻获 $`(\epsilon, \sqrt{\rho\epsilon})`$-二阶驻点的步数为 $`\tilde{O}(L(f(\mathbf{w}_0)-f^*)/\epsilon^2)`$，对维度 $`d`$ 仅呈多对数依赖 $`O(\log^4 d)`$。
+1. **几乎必然避鞍性（Lee et al., COLT 2016）** [[13]](https://arxiv.org/abs/1602.04915)：步长 $`0 < \eta < 1/L`$ 时，映射 $`T(\mathbf{w}) = \mathbf{w} - \eta\nabla f(\mathbf{w})`$ 在严格鞍点处的雅可比 $`\mathbf{I} - \eta\nabla^2 f(\mathbf{w}_s)`$ 必有特征值 $`1 - \eta\lambda_{\min} > 1`$。
+   - 由稳定流形定理，被吸进鞍点的初值落在零测度低维流形上，随机初始化几乎必然避开严格鞍点。
+2. **多项式与多对数维度逃逸速度（Ge et al., 2015；Jin et al., 2017）** [[11]](https://arxiv.org/abs/1503.02101) [[12]](https://arxiv.org/abs/1703.00887)：纯确定性梯度贴近稳定流形起步仍可能指数拖延，Ge 等人证明含各向同性噪声的 SGD 可在多项式步内逃出。
+   - Jin 等人进一步证明，梯度极小时注入微小均匀球面扰动（PGD），寻获 $`(\epsilon, \sqrt{\rho\epsilon})`$-二阶驻点仅需 $`\tilde{O}(L(f(\mathbf{w}_0)-f^*)/\epsilon^2)`$ 步，对维度 $`d`$ 仅呈 $`O(\log^4 d)`$ 依赖。
 
 ---
 
@@ -300,7 +318,9 @@ def run_gd_quadratic(eta: float, w0=(4.0, 0.8), mu=1.0, L=50.0, max_steps=1200, 
 
 ### 4.2 实证二：半空间二次规划的 KKT 解析、对偶上升与弱对偶校验
 
-对 $`\min \frac{1}{2}\|\mathbf{w}-\mathbf{c}\|_2^2`$ s.t. $`w_1 + 2w_2 \le 2`$（$`\mathbf{a}=(1,2), \|\mathbf{a}\|_2^2=5`$），由 $`\mathbf{w}(\lambda) = \mathbf{c} - \lambda\mathbf{a}`$ 得闭式凹对偶函数 $`g(\lambda) = -\frac{5}{2}\lambda^2 + (\mathbf{a}^\top \mathbf{c} - 2)\lambda`$ 与闭式解 $`\lambda^* = \max(0, (\mathbf{a}^\top \mathbf{c}-2)/5)`$。同时跑 200 步投影对偶上升 $`\lambda_{t+1} = \max(0, \lambda_t + 0.1 g'(\lambda_t))`$ 交叉校验：
+对 $`\min \frac{1}{2}\|\mathbf{w}-\mathbf{c}\|_2^2`$ s.t. $`w_1 + 2w_2 \le 2`$（$`\mathbf{a}=(1,2), \|\mathbf{a}\|_2^2=5`$），由 $`\mathbf{w}(\lambda) = \mathbf{c} - \lambda\mathbf{a}`$ 得闭式凹对偶函数 $`g(\lambda) = -\frac{5}{2}\lambda^2 + (\mathbf{a}^\top \mathbf{c} - 2)\lambda`$ 与闭式解 $`\lambda^* = \max(0, (\mathbf{a}^\top \mathbf{c}-2)/5)`$。
+
+同时跑 200 步投影对偶上升 $`\lambda_{t+1} = \max(0, \lambda_t + 0.1 g'(\lambda_t))`$ 交叉校验：
 
 | 测试情形 | 中心 $`\mathbf{c}`$ | 约束状态 | $`\lambda^*`$（解析 / 上升） | 原始解 $`\mathbf{w}^*`$ | 互补松弛 | $`p^*`$ / $`d^*`$ | 对偶间隙 |
 |---|---|---|---|---|---|---|---|
@@ -370,7 +390,9 @@ def jacobi_eigenvalues_symmetric(A, tol=1e-10, max_sweeps=80):
 
 ### 5.1 【公开案例】Boyd & Vandenberghe 凸建模范式与 Nesterov 加速一阶下界
 
-现代优化工程最重要的分水岭不是线性与非线性，而是 Boyd & Vandenberghe（2004）强调的凸与非凸 [[1]](https://doi.org/10.1017/CBO9780511804441)。一旦将资源分配、模型预测控制（MPC）或信号重构写为规范凸锥规划（LP/QP/SOCP/SDP），内点法即可在多项式时间内给出附带对偶间隙证书的全局最优解。而在百万至十亿维机器学习里，每步 $`O(d^3)`$ 的二阶法算力与内存皆告枯竭，只能依赖 $`O(d)`$ 一阶方法。Yurii Nesterov（1983/2018）提出的加速梯度法与黑盒预言机下界证明 [[3]](https://www.mathnet.ru/eng/dan46009) [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)，将一般光滑凸速率从 $`O(1/k)`$ 提至 $`O(1/k^2)`$、强凸复杂度从 $`O(\kappa)`$ 降至最优的 $`O(\sqrt{\kappa})`$，直接催生了 FISTA 与深度学习中的 Nesterov 动量优化器。
+Boyd & Vandenberghe（2004）强调，现代优化工程最重要的分水岭在于凸与非凸，而非线性与非线性 [[1]](https://doi.org/10.1017/CBO9780511804441)。一旦将资源分配、模型预测控制（MPC）或信号重构写为规范凸锥规划（LP/QP/SOCP/SDP），内点法即可在多项式时间内给出附带对偶间隙证书的全局最优解。
+
+而在百万至十亿维机器学习里，每步 $`O(d^3)`$ 的二阶法算力与内存皆告枯竭，只能依赖 $`O(d)`$ 一阶方法。Yurii Nesterov（1983/2018）提出的加速梯度法与黑盒预言机下界证明 [[3]](https://www.mathnet.ru/eng/dan46009) [[2]](https://doi.org/10.1007/978-3-319-91578-4) [[14]](https://arxiv.org/abs/1405.4980)，将一般光滑凸速率从 $`O(1/k)`$ 提至 $`O(1/k^2)`$、强凸复杂度从 $`O(\kappa)`$ 降至最优的 $`O(\sqrt{\kappa})`$，直接催生了 FISTA 与深度学习中的 Nesterov 动量优化器。
 
 ### 5.2 【公开案例】Cortes & Vapnik 支持向量机：拉格朗日对偶导出核技巧与稀疏解
 
@@ -386,15 +408,21 @@ $$
 \max_{\boldsymbol{\alpha} \ge \mathbf{0},\, \sum \alpha_i y_i = 0} \; \sum_{i=1}^n \alpha_i - \frac{1}{2}\sum_{i,j} \alpha_i \alpha_j y_i y_j (\mathbf{x}_i^\top \mathbf{x}_j)
 $$
 
-这一对偶形式同时造就两项突破：其一，训练目标与推理判别式只依赖样本内积 $`\mathbf{x}_i^\top \mathbf{x}_j`$，将其替换为半正定核函数 $`K(\mathbf{x}_i, \mathbf{x}_j)`$ 即可隐式在无限维空间求最大间隔超平面（核技巧）；其二，互补松弛性 $`\alpha_i^*(1 - y_i(\mathbf{w}^{*\top}\mathbf{x}_i + b^*)) = 0`$ 令所有远离边界的样本乘子精确归零，仅保留少数支持向量。在本文脚本的 4 点二维算例 $`\mathbf{x}_1=(1,1,+1), \mathbf{x}_2=(3,3,+1), \mathbf{x}_3=(-1,-1,-1), \mathbf{x}_4=(-3,-2,-1)`$ 上，成对坐标对偶上升求得 $`\boldsymbol{\alpha}^* = (0.25, 0.0, 0.25, 0.0)`$，仅靠 $`\mathbf{x}_1, \mathbf{x}_3`$ 还原 $`\mathbf{w}^*=(0.5,0.5), b^*=0`$，几何间隔 $`\sqrt{2} \approx 1.414214`$，原始与对偶最优值同为 0.250000，间隙 0.0。
+这一对偶形式同时造就两项突破：其一，训练目标与推理判别式只依赖样本内积 $`\mathbf{x}_i^\top \mathbf{x}_j`$，将其替换为半正定核函数 $`K(\mathbf{x}_i, \mathbf{x}_j)`$ 即可隐式在无限维空间求最大间隔超平面（核技巧）；其二，互补松弛性 $`\alpha_i^*(1 - y_i(\mathbf{w}^{*\top}\mathbf{x}_i + b^*)) = 0`$ 令所有远离边界的样本乘子精确归零，仅保留少数支持向量。
+
+在本文脚本的 4 点二维算例 $`\mathbf{x}_1=(1,1,+1), \mathbf{x}_2=(3,3,+1), \mathbf{x}_3=(-1,-1,-1), \mathbf{x}_4=(-3,-2,-1)`$ 上，成对坐标对偶上升求得 $`\boldsymbol{\alpha}^* = (0.25, 0.0, 0.25, 0.0)`$，仅靠 $`\mathbf{x}_1, \mathbf{x}_3`$ 还原 $`\mathbf{w}^*=(0.5,0.5), b^*=0`$，几何间隔 $`\sqrt{2} \approx 1.414214`$，原始与对偶最优值同为 0.250000，间隙 0.0。
 
 ### 5.3 【公开案例】Dauphin et al.（NeurIPS 2014）与深度网络鞍点逃离实践
 
-深度网络训练曲线常在初段下滑后陷入漫长水平平台，随后再突然下降。Dauphin 等人（NeurIPS 2014）[[10]](https://arxiv.org/abs/1406.2572) 实测多层网络临界点海森谱，证实中高误差驻点的负特征值比例与误差高度正相关——平台背后是严格鞍点而非坏局部极小。他们同时指出经典牛顿法 $`-\mathbf{H}^{-1}\nabla f`$ 在负特征值方向因 $`-1/\lambda_i > 0`$ 反转成上坡，反而会被鞍点吸住；为此提出将特征值取绝对值的无鞍牛顿法（Saddle-Free Newton）。随后的 Ge 等人（2015）[[11]](https://arxiv.org/abs/1503.02101)、Lee 等人（2016）[[13]](https://arxiv.org/abs/1602.04915) 与 Jin 等人（2017）[[12]](https://arxiv.org/abs/1703.00887) 证明，仅靠随机梯度噪声或微小扰动，一阶方法就能在多对数维度依赖的步数内冲出严格鞍点，为现代大规模训练坚持一阶优化提供了理论背书。
+深度网络训练曲线常在初段下滑后陷入漫长水平平台，随后再突然下降。Dauphin 等人（NeurIPS 2014）[[10]](https://arxiv.org/abs/1406.2572) 实测多层网络临界点海森谱，证实中高误差驻点的负特征值比例与误差高度正相关——平台背后是严格鞍点而非坏局部极小。他们同时指出经典牛顿法 $`-\mathbf{H}^{-1}\nabla f`$ 在负特征值方向因 $`-1/\lambda_i > 0`$ 反转成上坡，反而会被鞍点吸住；为此提出将特征值取绝对值的无鞍牛顿法（Saddle-Free Newton）。
+
+随后的 Ge 等人（2015）[[11]](https://arxiv.org/abs/1503.02101)、Lee 等人（2016）[[13]](https://arxiv.org/abs/1602.04915) 与 Jin 等人（2017）[[12]](https://arxiv.org/abs/1703.00887) 证明，仅靠随机梯度噪声或微小扰动，一阶方法就能在多对数维度依赖的步数内冲出严格鞍点，为现代大规模训练坚持一阶优化提供了理论背书。
 
 ### 5.4 【示意】在线特征回归管线中的量纲失衡与 $`\ell_2`$ 正则曲率诊断
 
-以下为按机制构造的示意算例。某在线延迟预测线性模型拼接了四类未归一化特征：毫秒耗时（量级 $`10^1`$）、批量大小（$`10^0`$）、缓存命中率（$`10^{-1}`$）与错误率（$`10^{-2}`$）。格拉姆矩阵 $`\mathbf{X}^\top\mathbf{X}`$ 按特征尺度平方拉开，形成类似第 4.4 节 $`\mathrm{diag}(100.0, 10.0, 1.0, 0.01)`$ 的海森谱，条件数达 10,000。直接跑梯度下降时，稳定步长被 $`2/100 = 0.02`$ 锁死，小尺度特征方向每步仅移不足万分之二，需 34,539 步才能收敛。治本处方分两步：第一，先对输入做 Z-score 标准化（等价于双侧对角预处理 $`\mathbf{D}^{-1}\mathbf{H}\mathbf{D}^{-1}`$），零偏差压低量纲条件数；第二，若特征间仍高度共线导致极小特征值残留，再以交叉验证选定温和的 $`\ell_2`$ 系数 $`\gamma`$ 托举谱下界，兼顾收敛速度与验证精度。
+以下为按机制构造的示意算例。某在线延迟预测线性模型拼接了四类未归一化特征：毫秒耗时（量级 $`10^1`$）、批量大小（$`10^0`$）、缓存命中率（$`10^{-1}`$）与错误率（$`10^{-2}`$）。格拉姆矩阵 $`\mathbf{X}^\top\mathbf{X}`$ 按特征尺度平方拉开，形成类似第 4.4 节 $`\mathrm{diag}(100.0, 10.0, 1.0, 0.01)`$ 的海森谱，条件数达 10,000。
+
+直接跑梯度下降时，稳定步长被 $`2/100 = 0.02`$ 锁死，小尺度特征方向每步仅移不足万分之二，需 34,539 步才能收敛。治本处方分两步：第一，先对输入做 Z-score 标准化（等价于双侧对角预处理 $`\mathbf{D}^{-1}\mathbf{H}\mathbf{D}^{-1}`$），零偏差压低量纲条件数；第二，若特征间仍高度共线导致极小特征值残留，再以交叉验证选定温和的 $`\ell_2`$ 系数 $`\gamma`$ 托举谱下界，兼顾收敛速度与验证精度。
 
 ---
 
@@ -439,6 +467,7 @@ $$
 ## 延伸阅读
 
 - **条件数与线性迭代地基**：[MATH-04｜工程数学底座｜数值线性代数与稀疏矩阵：条件数、迭代求解与图拉普拉斯](./04-numerical-linear-algebra-and-sparsity.md) 深入展开了对称正定矩阵条件数、共轭梯度法与预处理。
+- **线性规划松弛与容器装箱调度**：[MATH-26｜日常系统与算法工程｜反馈控制、时间序列与资源调度：EWMA、PID 阻尼、频域直觉与装箱优化](./26-feedback-control-timeseries-and-scheduling.md) 将本篇的约束优化与线性规划松弛应用到集群资源分配与多维容器装箱。
 - **自动微分与梯度获取**：[MATH-07｜优化与随机逼近｜微积分与自动微分：雅可比矩阵、计算图与反向传播](./07-calculus-autodiff-and-backprop.md) 阐明了反向模式 AD 高效计算梯度与 Hessian-向量积的机制。
 - **抽象不动点与压缩映射**：[MATH-09｜优化与随机逼近｜不动点与压缩映射定理：Banach 迭代为何必然收敛](./09-fixed-points-and-contraction-mapping.md) 将梯度线性收缩推广至一般完备度量空间与 Bellman 算子。
 - **含噪梯度与现代优化器**：[MATH-10｜优化与随机逼近｜随机逼近与现代优化器：从 Robbins-Monro、SGD 到 AdamW 与 Muon](./10-stochastic-approximation-and-modern-optimizers.md) 接续本篇，展开 Robbins-Monro、AdamW 与矩阵正交化 Muon。

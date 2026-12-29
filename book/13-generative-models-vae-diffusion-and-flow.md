@@ -8,14 +8,18 @@
 > - 为什么扩散模型的「预测高斯噪声」与去噪得分匹配、Anderson 逆向时间 SDE 和 Fokker-Planck 概率流 ODE 严格等价；
 > - 为什么早期 DDPM 需要上千步迭代，而 Stable Diffusion 3 等流匹配架构只需极少步欧拉积分即可成图，以及单次 1-Rectified Flow 为何仍会因路径交叉而弯曲。
 >
-> 阅读路径与实证说明：第 1 章以三个数值痛点引出主线；第 2 章建立推前映射、得分场与连续性方程几何视角；第 3 章推导 ELBO、DSM、逆向 SDE/ODE 与流匹配/Reflow 四条核心定理；第 4 章以纯 Python 标准库复算四组实验；第 5–6 章剖析公开案例、选型示意与直觉 Q&A。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 阅读路径与实证说明：第 1 章以三个数值障碍引出主线；第 2 章建立推前映射、得分场与连续性方程几何视角；第 3 章推导 ELBO、DSM、逆向 SDE/ODE 与流匹配/Reflow 四条核心定理；第 4 章以纯 Python 标准库复算四组实验；第 5–6 章剖析公开案例、选型示意与直觉 Q&A。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
 
 ## 导读 · 先给结论
 
-- **结论 1（ELBO 恒等式与重参数化）**：对潜变量模型，对数似然恒等于 $`\mathrm{ELBO} + D_{\mathrm{KL}}(q_\phi(\mathbf{z}\mid\mathbf{x}) \| p_\theta(\mathbf{z}\mid\mathbf{x}))`$ [[1]](https://arxiv.org/abs/1312.6114)。最大化 ELBO 同步抬升似然并压缩后验差距；重参数化将随机性剥离至标准高斯 $`\boldsymbol{\epsilon}`$，实证将梯度方差压低 7.14 倍 [[1]](https://arxiv.org/abs/1312.6114) [[2]](https://arxiv.org/abs/1401.4082)。
-- **结论 2（得分消去 $`Z`$ 与多尺度架桥）**：得分函数 $`\mathbf{s}(\mathbf{x}) = \nabla_{\mathbf{x}}\log p(\mathbf{x})`$ 天然消去常数 $`\log Z`$ [[3]](https://jmlr.org/papers/v6/hyvarinen05a.html)，去噪得分匹配证明预测高斯噪声等价于回归扰动分布精确得分 [[4]](https://doi.org/10.1162/NECO_a_00142)。在双峰混合分布中，原始谷底密度仅 $`1.215 \times 10^{-8}`$（势垒 17.307），单尺度 Langevin 100% 锁死单峰；大噪声越过临界 $`\sigma_c \approx 2.958`$ 融合双峰后，退火采样以 0.470 / 0.530 比例复原双峰 [[7]](https://arxiv.org/abs/1907.05600)。
-- **结论 3（离散扩散与连续 SDE/ODE 统一）**：DDPM 前向链在连续极限下收敛为 VP-SDE，其逆向过程由 Anderson 公式确定，且经 Fokker-Planck 方程存在一条同边际密度的确定性概率流 ODE [[5]](https://doi.org/10.1016/0304-4149%2882%2990051-5) [[8]](https://arxiv.org/abs/2006.11239) [[10]](https://arxiv.org/abs/2011.13456)。切换到概率流 ODE 与高阶求解器（DDIM / EDM），免重训即可把采样步数压至数十次前向 [[9]](https://arxiv.org/abs/2010.02502) [[11]](https://arxiv.org/abs/2206.00364)。
-- **结论 4（流匹配与 Reflow 拉直轨道）**：条件流匹配证明回归单样本条件速度场与回归不可算边际速度场梯度完全等价 [[12]](https://arxiv.org/abs/2210.02747)；Rectified Flow 沿线性插值 $`\mathbf{x}_t = (1-t)\mathbf{x}_0 + t\mathbf{x}_1`$ 回归恒定速度 $`\mathbf{x}_1 - \mathbf{x}_0`$ [[13]](https://arxiv.org/abs/2209.03003)。实证中 1-RF 曲率 $`S = 1.5616`$ 虽比 VP-ODE（4.8816）降 3.13 倍，但 49.28% 的独立耦合交叉仍在起点拉弯轨道；一次 Reflow 消除交叉后曲率归零（$`< 10^{-25}`$），单步欧拉 $`W_1 = 0.00652`$ 已低于 VP-ODE 50 步的 0.01148。
+- **结论 1（ELBO 恒等式与重参数化）**：对潜变量模型，对数似然恒等于 $`\mathrm{ELBO} + D_{\mathrm{KL}}(q_\phi(\mathbf{z}\mid\mathbf{x}) \| p_\theta(\mathbf{z}\mid\mathbf{x}))`$ [[1]](https://arxiv.org/abs/1312.6114)，最大化 ELBO 同步抬升似然并压缩后验差距。
+  - 重参数化将随机性剥离至标准高斯 $`\boldsymbol{\epsilon}`$，实证将梯度方差压低 7.14 倍 [[1]](https://arxiv.org/abs/1312.6114) [[2]](https://arxiv.org/abs/1401.4082)。
+- **结论 2（得分消去 $`Z`$ 与多尺度架桥）**：得分函数 $`\mathbf{s}(\mathbf{x}) = \nabla_{\mathbf{x}}\log p(\mathbf{x})`$ 天然消去常数 $`\log Z`$ [[3]](https://jmlr.org/papers/v6/hyvarinen05a.html)，去噪得分匹配证明预测高斯噪声等价于回归扰动分布精确得分 [[4]](https://doi.org/10.1162/NECO_a_00142)。
+  - 在双峰混合分布中，原始谷底密度仅 $`1.215 \times 10^{-8}`$（势垒 17.307），单尺度 Langevin 100% 锁死单峰；大噪声越过临界 $`\sigma_c \approx 2.958`$ 融合双峰后，退火采样以 0.470 / 0.530 比例复原双峰 [[7]](https://arxiv.org/abs/1907.05600)。
+- **结论 3（离散扩散与连续 SDE/ODE 统一）**：DDPM 前向链在连续极限下收敛为 VP-SDE，逆向过程由 Anderson 公式确定，且经 Fokker-Planck 方程存在一条同边际密度的确定性概率流 ODE [[5]](https://doi.org/10.1016/0304-4149%2882%2990051-5) [[8]](https://arxiv.org/abs/2006.11239) [[10]](https://arxiv.org/abs/2011.13456)。
+  - 切换到概率流 ODE 与高阶求解器（DDIM / EDM），免重训即可把采样步数压至数十次前向 [[9]](https://arxiv.org/abs/2010.02502) [[11]](https://arxiv.org/abs/2206.00364)。
+- **结论 4（流匹配与 Reflow 拉直轨道）**：条件流匹配证明回归单样本条件速度场与回归不可算边际速度场梯度完全等价 [[12]](https://arxiv.org/abs/2210.02747)；Rectified Flow 沿线性插值 $`\mathbf{x}_t = (1-t)\mathbf{x}_0 + t\mathbf{x}_1`$ 回归恒定速度 $`\mathbf{x}_1 - \mathbf{x}_0`$ [[13]](https://arxiv.org/abs/2209.03003)。
+  - 实证中 1-RF 曲率 $`S = 1.5616`$ 虽比 VP-ODE（4.8816）降 3.13 倍，但 49.28% 的独立耦合交叉仍在起点拉弯轨道；一次 Reflow 消除交叉后曲率归零（$`< 10^{-25}`$），单步欧拉 $`W_1 = 0.00652`$ 已低于 VP-ODE 50 步的 0.01148。
 - **结论 5（工业级组合范式）**：现代高分辨率文生图与视频模型普遍以 VAE 压缩潜空间，再在潜空间用 Rectified Flow 配合 Logit-Normal 时间采样偏置与 MMDiT 回归速度场 [[14]](https://arxiv.org/abs/2403.03206)。
 
 本篇位于全书「架构、生成与数值」维度中段：承接 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 不对称性与 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md) 的高维测度集中，并为 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的低精度数值稳定与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 的 DPO 配分函数消去铺路。
@@ -61,7 +65,9 @@ $$
 p_0(x) = 0.5\,\mathcal{N}(x;\,-3,\,0.5^2) + 0.5\,\mathcal{N}(x;\,3,\,0.5^2)
 $$
 
-峰顶 $`p_0(3) = 0.398942`$，而两峰中央谷底 $`x=0`$ 处远离两中心 6 倍标准差，密度骤落至 $`1.215 \times 10^{-8}`$，峰谷对数势垒高达 17.307。运行单尺度 Langevin 动力学 $`x_{k+1} = x_k + \frac{\eta}{2}\nabla_x\log p_0(x_k) + \sqrt{\eta}\epsilon_k`$，从右峰附近 $`x = +2.5`$ 起步的粒子一旦飘向 $`x = 0.5`$ 就会遭遇 +9.9999 的猛烈右推力，第 4.3 节 1000 条独立链全部锁死在右峰（左峰占比 0.000）。真实图像集中在高维空间的低维流形上（见 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md)），流形外空白区域甚至没有训练样本，单尺度得分与采样必然崩溃 [[7]](https://arxiv.org/abs/1907.05600)。
+峰顶 $`p_0(3) = 0.398942`$，而两峰中央谷底 $`x=0`$ 处远离两中心 6 倍标准差，密度骤落至 $`1.215 \times 10^{-8}`$，峰谷对数势垒高达 17.307。运行单尺度 Langevin 动力学 $`x_{k+1} = x_k + \frac{\eta}{2}\nabla_x\log p_0(x_k) + \sqrt{\eta}\epsilon_k`$，从右峰附近 $`x = +2.5`$ 起步的粒子一旦飘向 $`x = 0.5`$ 就会遭遇 +9.9999 的猛烈右推力，第 4.3 节 1000 条独立链全部锁死在右峰（左峰占比 0.000）。
+
+真实图像集中在高维空间的低维流形上（见 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md)），流形外空白区域甚至没有训练样本，单尺度得分与采样必然崩溃 [[7]](https://arxiv.org/abs/1907.05600)。
 
 ### 1.3 动机算例三：弯曲扩散轨道为何逼出上千步迭代
 
@@ -71,7 +77,7 @@ $$
 \mathbf{x}(t + \Delta t) = \mathbf{x}(t) + \Delta t\,\mathbf{v}(\mathbf{x}(t), t) + \frac{1}{2}(\Delta t)^2 \frac{d^2\mathbf{x}}{dt^2}(\xi)
 $$
 
-单步截断误差直接受轨迹二阶导数（弯曲程度）控制。匀速直线轨道（$`d^2\mathbf{x}/dt^2 \equiv \mathbf{0}`$）即使单步 $`\Delta t = 1`$ 也是零误差；而扩散 SDE 的指数噪声调度造出强弯曲轨道，迫使采样器把步长切得极细。这三条痛点构成 fig-01 的演进主线：ELBO 绕开似然积分，得分匹配消去 $`Z`$ 并多尺度架桥，流匹配与 Rectified Flow 拉直传输轨道。
+单步截断误差直接受轨迹二阶导数（弯曲程度）控制。匀速直线轨道（$`d^2\mathbf{x}/dt^2 \equiv \mathbf{0}`$）即使单步 $`\Delta t = 1`$ 也是零误差；而扩散 SDE 的指数噪声调度造出强弯曲轨道，迫使采样器把步长切得极细。这三条障碍构成 fig-01 的演进主线：ELBO 绕开似然积分，得分匹配消去 $`Z`$ 并多尺度架桥，流匹配与 Rectified Flow 拉直传输轨道。
 
 ---
 
@@ -176,7 +182,9 @@ $$
 
 由 Gibbs 不等式知 $`D_{\mathrm{KL}} \ge 0`$（见 [MATH-06](./06-information-theory-entropy-and-kl.md)）；再将 $`p_\theta(\mathbf{x},\mathbf{z}) = p_\theta(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})`$ 代入第一项即得重构减先验 KL 分解。证毕。
 
-路径二表明 Jensen 丢掉的松弛项正是变分后验与不可算真实后验的 Reverse KL。要对编码器参数 $`\phi`$ 求梯度，随机采样节点阻断了直接反传；传统得分函数估计器（REINFORCE）$`\mathbb{E}_{q_\phi}[f(\mathbf{z})\nabla_\phi\log q_\phi]`$ 忽略解码器梯度方向，方差随 $`1/\sigma_\phi^2`$ 恶化。Kingma 与 Welling [[1]](https://arxiv.org/abs/1312.6114) 及 Rezende 等人 [[2]](https://arxiv.org/abs/1401.4082) 提出重参数化 $`\mathbf{z} = g_\phi(\boldsymbol{\epsilon}, \mathbf{x}) = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}`$（$`\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})`$），把随机性移出参数依赖：
+路径二表明 Jensen 丢掉的松弛项正是变分后验与不可算真实后验的 Reverse KL。要对编码器参数 $`\phi`$ 求梯度，随机采样节点阻断了直接反传；传统得分函数估计器（REINFORCE）$`\mathbb{E}_{q_\phi}[f(\mathbf{z})\nabla_\phi\log q_\phi]`$ 忽略解码器梯度方向，方差随 $`1/\sigma_\phi^2`$ 恶化。
+
+Kingma 与 Welling [[1]](https://arxiv.org/abs/1312.6114) 及 Rezende 等人 [[2]](https://arxiv.org/abs/1401.4082) 提出重参数化 $`\mathbf{z} = g_\phi(\boldsymbol{\epsilon}, \mathbf{x}) = \boldsymbol{\mu}_\phi(\mathbf{x}) + \boldsymbol{\sigma}_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}`$（$`\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})`$），把随机性移出参数依赖：
 
 $$
 \nabla_\phi \mathbb{E}_{q_\phi}[f(\mathbf{z})] = \mathbb{E}_{\boldsymbol{\epsilon}}\bigl[\nabla_{\mathbf{z}} f(g_\phi(\boldsymbol{\epsilon}, \mathbf{x}))\,\nabla_\phi g_\phi(\boldsymbol{\epsilon}, \mathbf{x})\bigr]
@@ -221,7 +229,9 @@ $$
 \tilde{\boldsymbol{\mu}}_t(\mathbf{x}_t, \mathbf{x}_0) = \frac{1}{\sqrt{\alpha_t}}\!\left(\mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\boldsymbol{\epsilon}\right), \qquad \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t
 $$
 
-把整条链的 ELBO 拆成逐时刻高斯 KL 并参数化为噪声预测器，省略复杂步数权重即得 DDPM 简化损失 $`L_{\text{simple}}(\theta) = \mathbb{E}_{t,\mathbf{x}_0,\boldsymbol{\epsilon}}[\|\boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\|_2^2]`$ [[8]](https://arxiv.org/abs/2006.11239)。Song 等人 [[10]](https://arxiv.org/abs/2011.13456) 证明当 $`T \to \infty`$、$`\beta_t = \beta(t)\Delta t`$ 时，DDPM 收敛到 VP-SDE $`d\mathbf{x} = -\frac{1}{2}\beta(t)\mathbf{x}\,dt + \sqrt{\beta(t)}\,d\mathbf{w}`$（边际系数 $`\alpha(t) = e^{-\frac{1}{2}\int_0^t \beta(s)ds},\;\sigma(t) = \sqrt{1-\alpha(t)^2}`$），而 NCSN [[7]](https://arxiv.org/abs/1907.05600) 收敛到 VE-SDE，统一纳入一般前向伊藤 SDE：$`d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\,dt + g(t)\,d\mathbf{w}`$。
+把整条链的 ELBO 拆成逐时刻高斯 KL 并参数化为噪声预测器，省略复杂步数权重即得 DDPM 简化损失 $`L_{\text{simple}}(\theta) = \mathbb{E}_{t,\mathbf{x}_0,\boldsymbol{\epsilon}}[\|\boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\|_2^2]`$ [[8]](https://arxiv.org/abs/2006.11239)。
+
+Song 等人 [[10]](https://arxiv.org/abs/2011.13456) 证明当 $`T \to \infty`$、$`\beta_t = \beta(t)\Delta t`$ 时，DDPM 收敛到 VP-SDE $`d\mathbf{x} = -\frac{1}{2}\beta(t)\mathbf{x}\,dt + \sqrt{\beta(t)}\,d\mathbf{w}`$（边际系数 $`\alpha(t) = e^{-\frac{1}{2}\int_0^t \beta(s)ds},\;\sigma(t) = \sqrt{1-\alpha(t)^2}`$），而 NCSN [[7]](https://arxiv.org/abs/1907.05600) 收敛到 VE-SDE，统一纳入一般前向伊藤 SDE：$`d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\,dt + g(t)\,d\mathbf{w}`$。
 
 **定理 3（Anderson 逆向时间 SDE 与概率流 ODE 边际等价定理）**
 设前向 SDE $`d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\,dt + g(t)\,d\mathbf{w}`$ 在 $`t \in [0, 1]`$ 诱导光滑边际密度族 $`p_t(\mathbf{x})`$，则：
@@ -258,8 +268,12 @@ $$
 既然采样只需要满足连续性方程的速度场，Flow Matching [[12]](https://arxiv.org/abs/2210.02747)、Rectified Flow [[13]](https://arxiv.org/abs/2209.03003) 与 Stochastic Interpolants [[16]](https://arxiv.org/abs/2209.15571) 直接绕过 SDE，在先验 $`\pi_0`$（$`t=0`$）与数据 $`\pi_1`$（$`t=1`$）之间设计简洁的概率路径并回归速度场。
 
 **定理 4（条件流匹配无偏性与 Rectified Flow 拉直性质）**
-1. **条件流匹配（CFM）等价** [[12]](https://arxiv.org/abs/2210.02747)：设条件变量 $`\mathbf{z}\sim q(\mathbf{z})`$ 诱导条件路径 $`p_t(\mathbf{x}\mid\mathbf{z})`$ 与条件速度场 $`\mathbf{u}_t(\mathbf{x}\mid\mathbf{z})`$（满足条件连续性方程）。则边际速度场 $`\mathbf{u}_t(\mathbf{x}) = \mathbb{E}[\mathbf{u}_t(\mathbf{x}\mid\mathbf{z}) \mid \mathbf{x}_t = \mathbf{x}]`$ 精确生成边际密度 $`p_t(\mathbf{x}) = \int p_t(\mathbf{x}\mid\mathbf{z})q(\mathbf{z})\,d\mathbf{z}`$，且条件流匹配损失 $`\mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{t,\mathbf{z},\mathbf{x}\sim p_t(\cdot\mid\mathbf{z})}[\|\mathbf{v}_\theta(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x}\mid\mathbf{z})\|_2^2]`$ 与边际损失 $`\mathcal{L}_{\mathrm{FM}}(\theta)`$ 对参数 $`\theta`$ 的梯度完全相等。
-2. **Rectified Flow 与 Reflow** [[13]](https://arxiv.org/abs/2209.03003)：对耦合 $`(\mathbf{X}_0, \mathbf{X}_1)`$ 取线性插值 $`\mathbf{X}_t = (1-t)\mathbf{X}_0 + t\mathbf{X}_1`$，最小化 $`\int_0^1 \mathbb{E}[\|(\mathbf{X}_1 - \mathbf{X}_0) - \mathbf{v}(\mathbf{X}_t, t)\|_2^2]\,dt`$ 得最优速度 $`\mathbf{v}^*(\mathbf{x}, t) = \mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t = \mathbf{x}]`$。由 $`d\mathbf{Z}_t/dt = \mathbf{v}^*(\mathbf{Z}_t, t)`$（$`\mathbf{Z}_0 = \mathbf{X}_0`$）生成的轨迹满足：（a）任意时刻 $`\mathbf{Z}_t \stackrel{d}{=} \mathbf{X}_t`$；（b）对任意凸函数 $`c`$，确定性配对不增传输代价 $`\mathbb{E}[c(\mathbf{Z}_1 - \mathbf{Z}_0)] \le \mathbb{E}[c(\mathbf{X}_1 - \mathbf{X}_0)]`$；（c）把 $`(\mathbf{Z}_0, \mathbf{Z}_1)`$ 作为新耦合递归回归（Reflow）可令路径直度误差
+1. **条件流匹配（CFM）等价** [[12]](https://arxiv.org/abs/2210.02747)：设条件变量 $`\mathbf{z}\sim q(\mathbf{z})`$ 诱导条件路径 $`p_t(\mathbf{x}\mid\mathbf{z})`$ 与条件速度场 $`\mathbf{u}_t(\mathbf{x}\mid\mathbf{z})`$（满足条件连续性方程）。
+   - 边际速度场 $`\mathbf{u}_t(\mathbf{x}) = \mathbb{E}[\mathbf{u}_t(\mathbf{x}\mid\mathbf{z}) \mid \mathbf{x}_t = \mathbf{x}]`$ 精确生成边际密度 $`p_t(\mathbf{x}) = \int p_t(\mathbf{x}\mid\mathbf{z})q(\mathbf{z})\,d\mathbf{z}`$。
+   - 条件流匹配损失 $`\mathcal{L}_{\mathrm{CFM}}(\theta) = \mathbb{E}_{t,\mathbf{z},\mathbf{x}\sim p_t(\cdot\mid\mathbf{z})}[\|\mathbf{v}_\theta(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x}\mid\mathbf{z})\|_2^2]`$ 与边际损失 $`\mathcal{L}_{\mathrm{FM}}(\theta)`$ 对参数 $`\theta`$ 的梯度完全相等。
+2. **Rectified Flow 与 Reflow** [[13]](https://arxiv.org/abs/2209.03003)：对耦合 $`(\mathbf{X}_0, \mathbf{X}_1)`$ 取线性插值 $`\mathbf{X}_t = (1-t)\mathbf{X}_0 + t\mathbf{X}_1`$，最小化 $`\int_0^1 \mathbb{E}[\|(\mathbf{X}_1 - \mathbf{X}_0) - \mathbf{v}(\mathbf{X}_t, t)\|_2^2]\,dt`$ 得最优速度 $`\mathbf{v}^*(\mathbf{x}, t) = \mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t = \mathbf{x}]`$。由 $`d\mathbf{Z}_t/dt = \mathbf{v}^*(\mathbf{Z}_t, t)`$（$`\mathbf{Z}_0 = \mathbf{X}_0`$）生成的轨迹满足：
+   - （a）任意时刻 $`\mathbf{Z}_t \stackrel{d}{=} \mathbf{X}_t`$；（b）对任意凸函数 $`c`$，确定性配对不增传输代价 $`\mathbb{E}[c(\mathbf{Z}_1 - \mathbf{Z}_0)] \le \mathbb{E}[c(\mathbf{X}_1 - \mathbf{X}_0)]`$；
+   - （c）把 $`(\mathbf{Z}_0, \mathbf{Z}_1)`$ 作为新耦合递归回归（Reflow）可令路径直度误差
 $$
 S(\mathbf{Z}) \triangleq \int_0^1 \mathbb{E}\bigl[\|(\mathbf{Z}_1 - \mathbf{Z}_0) - \mathbf{v}(\mathbf{Z}_t, t)\|_2^2\bigr]\,dt
 $$
@@ -283,7 +297,9 @@ $$
 v_1(x, t) = \sum_{k=1}^2 r_k(x, t)\!\left[\mu_k + \frac{t\sigma_k^2 - (1-t)}{(1-t)^2 + t^2\sigma_k^2}(x - t\mu_k)\right]
 $$
 
-在 $`t=0`$ 处它化简为 $`v_1(x, 0) = \mathbb{E}[X_1] - x`$，直接暴露了独立耦合交叉导致的起点向均值弯折；而经 Reflow 输入非交叉配对后，一维单调 ODE 映射与一维最优传输（Brenier 映射）重合，2-RF 理论曲率一步塌缩至 0；在高维空间（$`d \ge 2`$）中，不交叉流仍可绕行微弯，通常需一至两轮 Reflow 或时间采样偏置进一步压低曲率 [[13]](https://arxiv.org/abs/2209.03003) [[14]](https://arxiv.org/abs/2403.03206)。
+在 $`t=0`$ 处它化简为 $`v_1(x, 0) = \mathbb{E}[X_1] - x`$，直接暴露了独立耦合交叉导致的起点向均值弯折；经 Reflow 输入非交叉配对后，一维单调 ODE 映射与一维最优传输（Brenier 映射）重合，2-RF 理论曲率一步塌缩至 0。
+
+在高维空间（$`d \ge 2`$）中，不交叉流仍可绕行微弯，通常需一至两轮 Reflow 或时间采样偏置进一步压低曲率 [[13]](https://arxiv.org/abs/2209.03003) [[14]](https://arxiv.org/abs/2403.03206)。
 
 ---
 
@@ -297,13 +313,13 @@ $$
 
 | 变分分布 $`q`$ | $`\mu_q`$ | $`\sigma_q`$ | 重构项 | 先验 KL | $`\mathrm{ELBO}(q)`$ | 后验 KL | 恒等式残差 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `prior_q` | 0.0000 | 1.0000 | -4.98486 | 0.00000 | -4.98486 | 2.97474 | $`4.44 \times 10^{-16}`$ |
-| `shifted_q` | 0.5000 | 0.8000 | -2.68212 | 0.16814 | -2.85027 | 0.84015 | $`4.44 \times 10^{-16}`$ |
-| `narrow_q` | 1.2000 | 0.2000 | -0.76611 | 1.84944 | -2.61555 | 0.60542 | $`0.00`$ |
-| `wide_q` | 1.0000 | 1.5000 | -4.72119 | 0.71953 | -5.44072 | 3.43060 | $`4.44 \times 10^{-16}`$ |
-| `exact_posterior` | 0.9343 | 0.4706 | -1.20920 | 0.80092 | -2.01012 | 0.00000 | $`4.44 \times 10^{-16}`$ |
+| prior_q | 0.0000 | 1.0000 | -4.98486 | 0.00000 | -4.98486 | 2.97474 | $`4.44 \times 10^{-16}`$ |
+| shifted_q | 0.5000 | 0.8000 | -2.68212 | 0.16814 | -2.85027 | 0.84015 | $`4.44 \times 10^{-16}`$ |
+| narrow_q | 1.2000 | 0.2000 | -0.76611 | 1.84944 | -2.61555 | 0.60542 | $`0.00`$ |
+| wide_q | 1.0000 | 1.5000 | -4.72119 | 0.71953 | -5.44072 | 3.43060 | $`4.44 \times 10^{-16}`$ |
+| exact_posterior | 0.9343 | 0.4706 | -1.20920 | 0.80092 | -2.01012 | 0.00000 | $`4.44 \times 10^{-16}`$ |
 
-五组结果全部满足 $`\mathrm{ELBO} + D_{\mathrm{KL}}(q \| p_{\text{post}}) = -2.010120`$，最大残差仅 $`4.44 \times 10^{-16}`$，与数值积分最大偏差 $`2.04 \times 10^{-14}`$。其中 `narrow_q` 虽重构分最高（-0.76611），却因过度收窄被先验 KL 罚掉 1.84944，总 ELBO 劣于精确后验；`prior_q` 则展示先验 KL 为 0 时的后验坍缩代价（差距 2.97474）。
+五组结果全部满足 $`\mathrm{ELBO} + D_{\mathrm{KL}}(q \| p_{\text{post}}) = -2.010120`$，最大残差仅 $`4.44 \times 10^{-16}`$，与数值积分最大偏差 $`2.04 \times 10^{-14}`$。其中 narrow_q 虽重构分最高（-0.76611），却因过度收窄被先验 KL 罚掉 1.84944，总 ELBO 劣于精确后验；prior_q 则展示先验 KL 为 0 时的后验坍缩代价（差距 2.97474）。
 
 ### 4.2 实证二：重参数化技巧 vs REINFORCE 梯度方差
 
@@ -360,7 +376,9 @@ def rf1_velocity(x: float, t: float) -> float:
 
 ![拉直轨道后单步欧拉误差已低于弯曲扩散五十步](assets/13-generative-models-vae-diffusion-and-flow/fig-05.svg)
 
-数据揭示了两条容易被忽略的事实。第一，1-RF 在对称多峰上并非天然单步收敛：因 $`t=0`$ 处独立耦合交叉平均化给出 $`v_1(x,0) = -x`$，单步欧拉将全体粒子送往原点（$`W_1 = 3.00000`$），且在 $`N=4\text{--}50`$ 间起点拐弯仍使其欧拉误差高于起步平缓的 VP-ODE。第二，Reflow 一旦清零交叉，轨道沿程匀速直线，任意步数的离散误差皆为 0（残余 $`W_1 = 0.00652`$ 仅来自 500 对有限样本拟合底座），以 **1 步欧拉** 便击败了 VP-ODE 50 步（$`W_1 = 0.01148`$）。
+数据揭示了两条容易被忽略的事实。第一，1-RF 在对称多峰上并不会自动实现单步收敛：因 $`t=0`$ 处独立耦合交叉平均化给出 $`v_1(x,0) = -x`$，单步欧拉将全体粒子送往原点（$`W_1 = 3.00000`$），且在 $`N=4\text{--}50`$ 间起点拐弯仍使其欧拉误差高于起步平缓的 VP-ODE。
+
+第二，Reflow 一旦清零交叉，轨道沿程匀速直线，任意步数的离散误差皆为 0（残余 $`W_1 = 0.00652`$ 仅来自 500 对有限样本拟合底座），以 **1 步欧拉** 便击败了 VP-ODE 50 步（$`W_1 = 0.01148`$）。
 
 ### 4.5 边界条件与数值失效拆解
 
@@ -379,7 +397,7 @@ def rf1_velocity(x: float, t: float) -> float:
 ### 5.2 【公开案例】DDPM、DDIM、Score SDE 到 EDM：扩散模型的四连跳
 
 - **DDPM（NeurIPS 2020）**：Ho 等人 [[8]](https://arxiv.org/abs/2006.11239) 将 Sohl-Dickstein 等人 [[6]](https://arxiv.org/abs/1503.03585) 的扩散链与去噪得分匹配汇流，用简化噪声回归在无条件 CIFAR-10 上取得 Inception Score 9.46、FID 3.17，并在 256×256 LSUN 上追平 ProgressiveGAN。
-- **DDIM（ICLR 2021）**：Jiaming Song 等人 [[9]](https://arxiv.org/abs/2010.02502) 构造共享 DDPM 目标的非马尔可夫过程，免重训将墙钟采样提速 10 至 50 倍，并打通与 ODE 的确定性联系。
+- **DDIM（ICLR 2021）**：Jiaming Song 等人 [[9]](https://arxiv.org/abs/2010.02502) 构造共享 DDPM 目标的非马尔可夫过程，免重训将墙钟采样提速 10 至 50 倍，并建立起与 ODE 的确定性联系。
 - **Score SDE（ICLR 2021 Oral）**：Yang Song 等人 [[10]](https://arxiv.org/abs/2011.13456) 借 Anderson 逆向公式 [[5]](https://doi.org/10.1016/0304-4149%2882%2990051-5) 统一 VE/VP-SDE 与概率流 ODE，将无条件 CIFAR-10 推进至 IS 9.89、FID 2.20、精确似然 2.99 bits/dim，并首次生成 1024×1024 图像。
 - **EDM（NeurIPS 2022）**：Karras 等人 [[11]](https://arxiv.org/abs/2206.00364) 解耦噪声调度、预条件与二阶 Heun 求解器，仅用 35 次网络评估（35 NFE）就在 CIFAR-10 上达类条件 FID 1.79、无条件 FID 1.97，在 ImageNet-64 上达 FID 1.36。
 
@@ -387,7 +405,9 @@ def rf1_velocity(x: float, t: float) -> float:
 
 2023 年，Lipman 等人提出 Flow Matching [[12]](https://arxiv.org/abs/2210.02747)，Liu 等人提出 Rectified Flow 与递归 Reflow [[13]](https://arxiv.org/abs/2209.03003)，Albergo 与 Vanden-Eijnden 提出 Stochastic Interpolants [[16]](https://arxiv.org/abs/2209.15571)，共同建立无模拟速度场回归范式。
 
-2024 年，Esser 等人在 ICML 2024 发表 Stable Diffusion 3 [[14]](https://arxiv.org/abs/2403.03206)，在工业级高分辨率文生图上验证了 Rectified Flow 对既有扩散配方的规模化优势。其两项核心设计与本章数学一一呼应：一是引入 Logit-Normal 感知时间采样偏置，将训练算力从易拟合的两端（$`t \approx 0, 1`$）集中到决定语义分叉与轨迹交叉的中段时间窗；二是在 VAE 潜空间中以 MMDiT 双向多模态 Transformer 为图像与文本分配独立权重，显著提升排版与指令遵循，且验证损失随规模平滑缩放并与人类偏好正相关 [[14]](https://arxiv.org/abs/2403.03206)。这一「VAE 潜空间 + Rectified Flow + 多模态 DiT」范式也成为后续 Flux 等架构的通用底座。
+2024 年，Esser 等人在 ICML 2024 发表 Stable Diffusion 3 [[14]](https://arxiv.org/abs/2403.03206)，在工业级高分辨率文生图上验证了 Rectified Flow 对既有扩散配方的规模化优势。其第一项核心设计与本章数学呼应：引入 Logit-Normal 感知时间采样偏置，将训练算力从易拟合的两端（$`t \approx 0, 1`$）集中到决定语义分叉与轨迹交叉的中段时间窗。
+
+第二项设计是在 VAE 潜空间中以 MMDiT 双向多模态 Transformer 为图像与文本分配独立权重，显著提升排版与指令遵循，且验证损失随规模平滑缩放并与人类偏好正相关 [[14]](https://arxiv.org/abs/2403.03206)。这一「VAE 潜空间 + Rectified Flow + 多模态 DiT」范式也成为后续 Flux 等架构的通用底座。
 
 ### 5.4 【示意】多模态生产服务的生成模型与采样器选型
 
@@ -433,7 +453,7 @@ def rf1_velocity(x: float, t: float) -> float:
 | 2 | 重参数化 | 随机潜变量采样是否拆成无参数噪声 $`\boldsymbol{\epsilon}`$ 的可微映射 | 编码器梯度断裂或方差过大 |
 | 3 | 后验利用率 | VAE 训练中 KL 是否跌近零引发后验坍缩 | 不同潜码输出雷同均值图像 |
 | 4 | 噪声与时间 | 噪声阶梯或时间采样是否覆盖跨峰融合尺度与中段交叉区 | 多峰漏失、构图语义失真 |
-| 5 | 端点预条件 | $`t \to 0`$ 是否改回归噪声/速度或加信噪比预条件防除零 | 梯度爆炸、`NaN` 频发 |
+| 5 | 端点预条件 | $`t \to 0`$ 是否改回归噪声/速度或加信噪比预条件防除零 | 梯度爆炸、NaN 频发 |
 | 6 | 曲率与步数 | 少步推理是否评估轨道直度并配 Reflow 或二阶 ODE 求解器 | 降步后细节糊化或色彩过曝 |
 | 7 | 积分精度 | 概率流 ODE / SDE 状态累加是否保持 FP32 避免舍入漂移 | BF16/FP8 出现条纹噪点偏色 |
 | 8 | 模态匹配 | 连续高维信号是否经 VAE 进潜空间再流匹配，离散符号走 AR | 像素算力爆表或离散量化失真 |

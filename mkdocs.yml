@@ -82,6 +82,9 @@ extra:
     优化与随机逼近: 优化与随机逼近
     现代AI架构与生成: 现代AI架构与生成
     决策与强化学习对齐: 决策与强化学习对齐
+  nav_appendix:
+    症状速查与符号表: quickref.md
+    五卷工程实战算题: exercises.md
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/zyaochen

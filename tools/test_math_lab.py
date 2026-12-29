@@ -82,6 +82,11 @@ class MathLabTests(unittest.TestCase):
             rc, _ = math_lab.run_script(path, quiet=True)
             self.assertEqual(rc, 0, f"calc/{num}.py failed")
 
+    def test_verify_exercises_passes(self):
+        path = Path(math_lab.ROOT) / "tools" / "verify_exercises.py"
+        rc, _ = math_lab.run_script(path, quiet=True)
+        self.assertEqual(rc, 0, "tools/verify_exercises.py failed")
+
 
 if __name__ == "__main__":
     unittest.main()

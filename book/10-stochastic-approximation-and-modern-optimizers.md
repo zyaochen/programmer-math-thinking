@@ -16,7 +16,8 @@
 - **结论 2（Dvoretzky 统一框架）**：Dvoretzky（1956）定理 [[2]](https://projecteuclid.org/euclid.bsmsp/1200501645) 将增量求均值、Robbins-Monro、SGD 以及强化学习时序差分（TD）统一到递归 $`\Delta_{k+1} = (1-\alpha_k)\Delta_k + \beta_k\eta_k`$ 之下 [[3]](https://doi.org/10.1007/978-981-97-3944-8)。
 - **结论 3（曲率瓶颈与惯性加速）**：高条件数 $`\kappa = L/\mu`$ 将纯梯度下降收敛率锁在 $`(\kappa-1)/(\kappa+1)`$；Polyak 重球 [[5]](https://doi.org/10.1016/0041-5553%2864%2990137-5) 与 Nesterov 前瞻 [[6]](https://proceedings.mlr.press/v28/sutskever13.html) 通过抵消陡壁交替震荡，把速率改善至 $`(\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)`$。
 - **结论 4（自适应预条件与解耦衰减）**：Adam [[9]](https://arxiv.org/abs/1412.6980) 借一二阶指数平均与偏差修正实现对角缩放不变性，但短期二阶矩遗忘存在非收敛反例 [[10]](https://arxiv.org/abs/1904.09237)，且 L2 正则会被分母扭曲；AdamW 解耦权重衰减，恢复跨坐标均匀收缩 [[11]](https://arxiv.org/abs/1711.05101)。
-- **结论 5（谱范数与 Muon）**：按模块化对偶视角 [[13]](https://arxiv.org/abs/2409.20325) [[14]](https://arxiv.org/abs/2410.21265)，SGD 对应 $`\ell_2`$ 球，无动量 Adam 逼近 $`\ell_\infty`$ 立方体，Muon [[15]](https://kellerjordan.github.io/posts/muon/) 对 2D 动量矩阵做 5 步五次 Newton-Schulz 迭代近似极分解 $`\mathbf{U}\mathbf{V}^\top`$；补齐权重衰减与更新尺度对齐后，Muon 在万亿 token MoE 训练中取得约两倍计算最优效率 [[16]](https://arxiv.org/abs/2502.16982)。
+- **结论 5（谱范数与 Muon）**：按模块化对偶视角 [[13]](https://arxiv.org/abs/2409.20325) [[14]](https://arxiv.org/abs/2410.21265)，SGD 对应 $`\ell_2`$ 球，无动量 Adam 逼近 $`\ell_\infty`$ 立方体。
+  - Muon [[15]](https://kellerjordan.github.io/posts/muon/) 对 2D 动量矩阵做 5 步五次 Newton-Schulz 迭代近似极分解 $`\mathbf{U}\mathbf{V}^\top`$；补齐权重衰减与更新尺度对齐后，在万亿 token MoE 训练中取得约两倍计算最优效率 [[16]](https://arxiv.org/abs/2502.16982)。
 
 本篇为全书「收敛与优化」维度的收官章：承接 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的确定性曲率与 [MATH-09](./09-fixed-points-and-contraction-mapping.md) 的压缩映射，将迭代理论推入含噪随机世界，并为 [MATH-11](./11-transformer-attention-and-rope-geometry.md) 的 Transformer 几何与 [MATH-18](./18-monte-carlo-and-temporal-difference.md) 的 TD/Q-learning 收敛分析奠基。
 
@@ -55,7 +56,8 @@ $$
 
 自适应优化器 Adam 试图为每个标量参数分别拉平梯度尺度，却引发两处反直觉问题：
 
-1. **同名不同效的权重衰减**：在 SGD 中，损失加 $`\frac{\lambda}{2}\|\mathbf{w}\|_2^2`$ 与每步乘 $`(1-\eta\lambda)`$ 代数等价；但在 Adam 中，惩罚梯度 $`\lambda w_i`$ 先进入动量再除以 $`\sqrt{\hat{v}_{t,i}} + \epsilon`$ [[11]](https://arxiv.org/abs/1711.05101)，导致大梯度参数几乎不受正则、小梯度参数被过度压扁（第 4.3 节实测畸变高达 70.7 倍）。
+1. **同名不同效的权重衰减**：在 SGD 中，损失加 $`\frac{\lambda}{2}\|\mathbf{w}\|_2^2`$ 与每步乘 $`(1-\eta\lambda)`$ 代数等价。
+   - 在 Adam 中，惩罚梯度 $`\lambda w_i`$ 先进入动量再除以 $`\sqrt{\hat{v}_{t,i}} + \epsilon`$ [[11]](https://arxiv.org/abs/1711.05101)，导致大梯度参数几乎不受正则、小梯度参数被过度压扁（第 4.3 节实测畸变高达 70.7 倍）。
 2. **把矩阵拆成独立标量的浪费**：Transformer 隐藏层主力参数是二维矩阵 $`\mathbf{W} \in \mathbb{R}^{m \times n}`$。AdamW 为每个元素存两份 FP32 状态（显存翻倍），却无视矩阵的奇异谱结构——梯度能量常集中在少数大奇异方向。Muon 直接对 2D 动量矩阵做快速近似正交化，抬升弱奇异方向并砍半状态显存 [[15]](https://kellerjordan.github.io/posts/muon/) [[16]](https://arxiv.org/abs/2502.16982)。
 
 ---
@@ -86,7 +88,9 @@ $$
 \mathbb{E}[\bar{\mathbf{g}}_k \mid \mathbf{w}_k] = \nabla J(\mathbf{w}_k), \qquad \mathrm{Cov}(\bar{\mathbf{g}}_k \mid \mathbf{w}_k) = \frac{1}{B}\boldsymbol{\Sigma}(\mathbf{w}_k)
 $$
 
-代入 $`L`$-光滑二阶上界 $`\mathbb{E}[J(\mathbf{w}_{k+1}) - J(\mathbf{w}_k)] \le -\eta\|\nabla J\|_2^2 + \frac{L\eta^2}{2}\bigl(\|\nabla J\|_2^2 + \frac{1}{B}\mathrm{tr}(\boldsymbol{\Sigma})\bigr)`$，可立刻读出两条工程边界。其一，存在临界批量 $`B_{\mathrm{crit}} = \mathrm{tr}(\boldsymbol{\Sigma})/\|\nabla J\|_2^2`$：超过此拐点后继续加倍 $`B`$ 几乎不再减少收敛步数。其二，固定步长下的扩散强度正比于「噪声温度」$`\eta / B`$——适度噪声提供隐式正则化，将轨迹推出尖锐极小坑，落进更平坦、泛化更好的宽盆地。
+代入 $`L`$-光滑二阶上界 $`\mathbb{E}[J(\mathbf{w}_{k+1}) - J(\mathbf{w}_k)] \le -\eta\|\nabla J\|_2^2 + \frac{L\eta^2}{2}\bigl(\|\nabla J\|_2^2 + \frac{1}{B}\mathrm{tr}(\boldsymbol{\Sigma})\bigr)`$，可立刻读出两条工程边界。其一，存在临界批量 $`B_{\mathrm{crit}} = \mathrm{tr}(\boldsymbol{\Sigma})/\|\nabla J\|_2^2`$：超过此拐点后继续加倍 $`B`$ 几乎不再减少收敛步数。
+
+其二，固定步长下的扩散强度正比于「噪声温度」$`\eta / B`$——适度噪声提供隐式正则化，将轨迹推出尖锐极小坑，落进更平坦、泛化更好的宽盆地。
 
 ### 2.3 曲率与几何范数视角：对偶映射统一 SGD、Adam 与 Muon
 
@@ -99,8 +103,10 @@ $$
 其中 $`\mathbf{m}`$ 是当前梯度或动量。仅仅更换单位球 $`\|\cdot\|`$，三代优化器便自然长出：
 
 1. **欧氏 $`\ell_2`$ 球（$`\|\boldsymbol{\delta}\|_2 \le \eta`$）**：由 Cauchy-Schwarz 不等式，极小方向沿 $`-\mathbf{m}`$，对应 SGD 与动量 SGD；各向同性假设使其在狭长峡谷中反复碰壁。
-2. **最大模 $`\ell_\infty`$ 立方体（$`\|\boldsymbol{\delta}\|_\infty \le \eta`$）**：每坐标顶到边界 $`\delta_i = -\eta\,\mathrm{sign}(m_i)`$，即 SignSGD；关闭指数平均（$`\beta_1=\beta_2=0`$）且忽略 $`\epsilon`$ 时，Adam 精确退化为 $`\ell_\infty`$ 最速下降 [[13]](https://arxiv.org/abs/2409.20325)，免疫单坐标梯度爆炸，却无视矩阵行列耦合。
-3. **2D 矩阵谱范数球（$`\|\boldsymbol{\Delta}\|_2 = \sigma_{\max}(\boldsymbol{\Delta}) \le \eta`$）**：线性层 $`\mathbf{y} = \mathbf{W}\mathbf{x}`$ 满足 $`\|\Delta\mathbf{y}\|_2 \le \|\Delta\mathbf{W}\|_2\|\mathbf{x}\|_2`$，控制前向激活扰动的是谱范数 [[14]](https://arxiv.org/abs/2410.21265)。在谱范数球内最小化 $`\mathrm{tr}(\mathbf{M}^\top\boldsymbol{\Delta})`$，唯一最优方向是将 $`\mathbf{M} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$ 全部非零奇异值拉齐为 1 的极分解正交因子 $`-\eta \mathbf{U}\mathbf{V}^\top`$，这正是 Muon 的几何底座 [[15]](https://kellerjordan.github.io/posts/muon/)。
+2. **最大模 $`\ell_\infty`$ 立方体（$`\|\boldsymbol{\delta}\|_\infty \le \eta`$）**：每坐标顶到边界 $`\delta_i = -\eta\,\mathrm{sign}(m_i)`$，即 SignSGD。
+   - 关闭指数平均（$`\beta_1=\beta_2=0`$）且忽略 $`\epsilon`$ 时，Adam 精确退化为 $`\ell_\infty`$ 最速下降 [[13]](https://arxiv.org/abs/2409.20325)，免疫单坐标梯度爆炸，但无视矩阵行列耦合。
+3. **2D 矩阵谱范数球（$`\|\boldsymbol{\Delta}\|_2 = \sigma_{\max}(\boldsymbol{\Delta}) \le \eta`$）**：线性层 $`\mathbf{y} = \mathbf{W}\mathbf{x}`$ 满足 $`\|\Delta\mathbf{y}\|_2 \le \|\Delta\mathbf{W}\|_2\|\mathbf{x}\|_2`$，控制前向激活扰动的是谱范数 [[14]](https://arxiv.org/abs/2410.21265)。
+   - 在谱范数球内最小化 $`\mathrm{tr}(\mathbf{M}^\top\boldsymbol{\Delta})`$，唯一最优方向是将 $`\mathbf{M} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$ 全部非零奇异值拉齐为 1 的极分解正交因子 $`-\eta \mathbf{U}\mathbf{V}^\top`$，构成 Muon 的几何底座 [[15]](https://kellerjordan.github.io/posts/muon/)。
 
 ---
 
@@ -142,17 +148,19 @@ $$
   w_\infty = 3\left(1 - \prod_{k=1}^{\infty}\left(1 - \frac{1/2}{k^2}\right)\right) = 3\left(1 - \frac{\sin(\pi/\sqrt{2})}{\pi/\sqrt{2}}\right) \approx 1.9254
   $$
   迭代距真解 3.0 仍差 1.0746 便永久止步。
-- **为何必须 $`\sum a_k^2 < \infty`$**：把噪声累积项从中间下标 $`M`$ 切为两段，后段受限于级数余项 $`\sigma^2\sum_{k>M} a_k^2`$，前段乘以趋零尾积 $`P_{M+1,N}`$，合推均方误差趋零；进一步套用 Robbins-Siegmund 几乎超鞅引理（$`\sum a_k e_k^2 < \infty`$ a.s. 结合 $`\sum a_k = \infty`$）即得概率 1 收敛。对调和步长 $`a_k = 1/k`$ 与 $`g(w)=w-3, w_1=0`$，展开得 $`e_{k+1} = -\frac{1}{k}\sum_{j=1}^k \eta_j`$，理论标准差 $`\sigma/\sqrt{k}`$（$`k=2000, \sigma=1`$ 时为 0.0224）。反之若取常数步长 $`a \in (0, 2)`$，由方差稳态方程 $`V = (1-a)^2 V + a^2\sigma^2`$ 解得稳态噪声球 [[4]](https://doi.org/10.1137/16M1080173)：
-  $$
-  \mathrm{Var}(w_\infty) = \frac{a \sigma^2}{2 - a}
-  $$
-  代入 $`a = 0.15, \sigma = 1`$ 得稳态方差 0.08108、标准差 0.2847，误差永不归零。
+- **为何必须 $`\sum a_k^2 < \infty`$**：将噪声累积项从中间下标 $`M`$ 切为两段，后段受限于级数余项 $`\sigma^2\sum_{k>M} a_k^2`$，前段乘以趋零尾积 $`P_{M+1,N}`$，合推均方误差趋零；套用 Robbins-Siegmund 几乎超鞅引理（$`\sum a_k e_k^2 < \infty`$ a.s. 结合 $`\sum a_k = \infty`$）即得概率 1 收敛。
+  - **调和步长对照**：对 $`a_k = 1/k`$ 与 $`g(w)=w-3, w_1=0`$，展开得 $`e_{k+1} = -\frac{1}{k}\sum_{j=1}^k \eta_j`$，理论标准差为 $`\sigma/\sqrt{k}`$（$`k=2000, \sigma=1`$ 时为 0.0224）。
+  - **常数步长稳态球**：若取常数步长 $`a \in (0, 2)`$，由稳态方程 $`V = (1-a)^2 V + a^2\sigma^2`$ 解得 [[4]](https://doi.org/10.1137/16M1080173)：
+    $$
+    \mathrm{Var}(w_\infty) = \frac{a \sigma^2}{2 - a}
+    $$
+    代入 $`a = 0.15, \sigma = 1`$ 得稳态方差 0.08108、标准差 0.2847，误差永不归零。
 
 ![调和步长让误差趋零，常数陷噪声球，过快衰减提前冻结](assets/10-stochastic-approximation-and-modern-optimizers/fig-02.svg)
 
 图 fig-02 清晰呈现这三种命运：调和步长均方根误差一路滑向 0（500 步降至 0.043，2000 步降至 0.021）；常数 0.15 落入理论稳态线 0.285 附近长期震荡；过快衰减 $`0.5/k^2`$ 第 10 步后即锁死在 1.15 左右。
 
-### 3.2 Dvoretzky 统一收敛定理：打通均值、SGD 与强化学习 TD
+### 3.2 Dvoretzky 统一收敛定理：统一均值、SGD 与强化学习 TD
 
 Robbins-Monro 依赖光滑单调函数 $`g(w)`$，而强化学习时序差分（TD）中的收缩因子本身是随机的。Dvoretzky（1956）[[2]](https://projecteuclid.org/euclid.bsmsp/1200501645) 将证明抽象为不依赖梯度形式的统一框架（赵世钰第 6 章以简化版串联全书无模型算法 [[3]](https://doi.org/10.1007/978-981-97-3944-8)）。
 
@@ -221,20 +229,22 @@ $$
 
 1. **AdaGrad（Duchi 等, 2011）** [[7]](https://jmlr.org/papers/v12/duchi11a.html)：累积全部历史梯度平方 $`\mathbf{G}_t = \sum_{\tau=1}^t \mathbf{g}_\tau^{\odot 2}`$ 并除以 $`\sqrt{\mathbf{G}_t}+\epsilon`$；稀疏凸优化理论最优，但非凸深网中分母单调增长导致步长过早归零。
 2. **RMSProp（Tieleman & Hinton, 2012）** [[8]](https://www.cs.toronto.edu/~tijmen/csc321/slides/lecture_slides_lec6.pdf)：改用指数移动平均 $`\mathbf{v}_t = \beta_2 \mathbf{v}_{t-1} + (1-\beta_2)\mathbf{g}_t^{\odot 2}`$，只记近期梯度能量，防止步长熄火。
-3. **Adam（Kingma & Ba, 2015）** [[9]](https://arxiv.org/abs/1412.6980)：合并一阶动量 $`\mathbf{m}_t`$ 与二阶矩 $`\mathbf{v}_t`$。由于零初始化 $`\mathbf{m}_0 = \mathbf{v}_0 = \mathbf{0}`$，展开期望得 $`\mathbb{E}[\mathbf{v}_t] \approx (1-\beta_2^t)\mathbb{E}[\mathbf{g}_t^{\odot 2}]`$，第 1 步在 $`\beta_2 = 0.999`$ 下被低估千倍，故引入偏差修正：
+3. **Adam（Kingma & Ba, 2015）** [[9]](https://arxiv.org/abs/1412.6980)：合并一阶动量 $`\mathbf{m}_t`$ 与二阶矩 $`\mathbf{v}_t`$。由于零初始化 $`\mathbf{m}_0 = \mathbf{v}_0 = \mathbf{0}`$，期望满足 $`\mathbb{E}[\mathbf{v}_t] \approx (1-\beta_2^t)\mathbb{E}[\mathbf{g}_t^{\odot 2}]`$，第 1 步在 $`\beta_2 = 0.999`$ 下被低估千倍，因此引入偏差修正：
    $$
    \hat{\mathbf{m}}_t = \frac{\mathbf{m}_t}{1 - \beta_1^t}, \qquad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1 - \beta_2^t}, \qquad \mathbf{w}_{t+1} = \mathbf{w}_t - \eta \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}
    $$
-   若对梯度左乘任意正对角阵 $`\mathbf{D}`$，分子分母同比例抵消，因此 Adam 对逐坐标梯度重缩放天然不变 [[9]](https://arxiv.org/abs/1412.6980)。
+   - 对梯度左乘任意正对角阵 $`\mathbf{D}`$ 时分子分母同比例抵消，因此 Adam 对逐坐标梯度重缩放天然不变 [[9]](https://arxiv.org/abs/1412.6980)。
 
 但二阶矩指数平均埋下了两处经典陷阱：
 
-- **非收敛反例与 AMSGrad（Reddi 等, ICLR 2018）** [[10]](https://arxiv.org/abs/1904.09237)：收敛证明要求逆步长增量 $`\frac{\sqrt{\mathbf{v}_t}}{\eta_t} - \frac{\sqrt{\mathbf{v}_{t-1}}}{\eta_{t-1}}`$ 始终半正定。在周期性「罕见大梯度 + 多次反向小梯度」序列下（如 $`+10, -1, -1`$ 循环，真最优 $`x^* = -1`$），小 $`\beta_2`$ 令 $`v_t`$ 快速遗忘大梯度，反将迭代推向最差端点 $`x = +1`$。AMSGrad 维护历史最大值 $`\tilde{\mathbf{v}}_t = \max(\tilde{\mathbf{v}}_{t-1}, \mathbf{v}_t)`$ 恢复了凸收敛保证。
-- **L2 与权重衰减不等价及 AdamW（Loshchilov & Hutter, ICLR 2019）** [[11]](https://arxiv.org/abs/1711.05101)：在 SGD 中，L2 惩罚给出 $`\mathbf{w}_{t+1} = (1-\eta\lambda)\mathbf{w}_t - \eta\mathbf{g}_t`$，与权重衰减完全等价；但在 Adam 中，把 $`\lambda\mathbf{w}_t`$ 混入梯度后再除以 $`\sqrt{\hat{\mathbf{v}}_t}+\epsilon`$，实际衰减率被扭曲为 $`\lambda_{\mathrm{eff},i} \approx \lambda / (\sqrt{\hat{v}_{t,i}}+\epsilon)`$——大梯度参数正则缩水、小梯度参数被过度压缩。AdamW 将权重衰减彻底解耦出梯度计算：
-  $$
-  \mathbf{w}_{t+1} = (1 - \eta_t \lambda)\mathbf{w}_t - \eta_t \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}
-  $$
-  搭配 Cosine Annealing 学习率调度 [[12]](https://arxiv.org/abs/1608.03983) 后，AdamW 成为大型 Transformer 预训练的通用基座。
+- **非收敛反例与 AMSGrad（Reddi 等, ICLR 2018）** [[10]](https://arxiv.org/abs/1904.09237)：收敛证明要求逆步长增量 $`\frac{\sqrt{\mathbf{v}_t}}{\eta_t} - \frac{\sqrt{\mathbf{v}_{t-1}}}{\eta_{t-1}}`$ 始终半正定。
+  - 在周期性「罕见大梯度 + 多次反向小梯度」序列下（如 $`+10, -1, -1`$ 循环，真最优 $`x^* = -1`$），小 $`\beta_2`$ 令 $`v_t`$ 快速遗忘大梯度，反将迭代推向最差端点 $`x = +1`$；AMSGrad 维护历史最大值 $`\tilde{\mathbf{v}}_t = \max(\tilde{\mathbf{v}}_{t-1}, \mathbf{v}_t)`$ 恢复了凸收敛保证。
+- **L2 与权重衰减不等价及 AdamW（Loshchilov & Hutter, ICLR 2019）** [[11]](https://arxiv.org/abs/1711.05101)：SGD 中 L2 惩罚与权重衰减等价（$`\mathbf{w}_{t+1} = (1-\eta\lambda)\mathbf{w}_t - \eta\mathbf{g}_t`$），但 Adam 将 $`\lambda\mathbf{w}_t`$ 混入梯度再除以 $`\sqrt{\hat{\mathbf{v}}_t}+\epsilon`$，实际衰减率被扭曲为 $`\lambda_{\mathrm{eff},i} \approx \lambda / (\sqrt{\hat{v}_{t,i}}+\epsilon)`$——大梯度参数正则缩水、小梯度参数被过度压缩。
+  - AdamW 将权重衰减彻底解耦出梯度计算：
+    $$
+    \mathbf{w}_{t+1} = (1 - \eta_t \lambda)\mathbf{w}_t - \eta_t \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}
+    $$
+    搭配 Cosine Annealing 学习率调度 [[12]](https://arxiv.org/abs/1608.03983) 后，AdamW 成为大型 Transformer 预训练的通用基座。
 
 ### 3.5 前沿突破：Muon 优化器与 5 步五次 Newton-Schulz 极分解
 
@@ -258,7 +268,7 @@ $$
 \varphi(\mathbf{X}_k) = \mathbf{U}\bigl(a\boldsymbol{\Sigma}_k + b\boldsymbol{\Sigma}_k^3 + c\boldsymbol{\Sigma}_k^5\bigr)\mathbf{V}^\top
 $$
 
-经典精确收敛至 1 的基线系数 $`(2, -1.5, 0.5)`$ 原点斜率仅为 2，面对极小奇异值（如 0.005）5 步最多放大 32 倍。Keller Jordan 等人放宽渐近精确度，在不动点区间 $`\lim_{N\to\infty}\varphi^N(x) \in [0.7, 1.3]`$ 约束下最大化原点斜率，求出调优系数 $`(a, b, c) = (3.4445, -4.7750, 2.0315)`$ [[15]](https://kellerjordan.github.io/posts/muon/)：5 步理论线性增益高达 $`3.4445^5 \approx 485`$ 倍，全流程由规整 `bfloat16` GEMM 构成。
+经典精确收敛至 1 的基线系数 $`(2, -1.5, 0.5)`$ 原点斜率仅为 2，面对极小奇异值（如 0.005）5 步最多放大 32 倍。Keller Jordan 等人放宽渐近精确度，在不动点区间 $`\lim_{N\to\infty}\varphi^N(x) \in [0.7, 1.3]`$ 约束下最大化原点斜率，求出调优系数 $`(a, b, c) = (3.4445, -4.7750, 2.0315)`$ [[15]](https://kellerjordan.github.io/posts/muon/)：5 步理论线性增益高达 $`3.4445^5 \approx 485`$ 倍，全流程由规整 bfloat16 GEMM 构成。
 
 计算与显存开销同样直观：对 $`n \times m`$（$`m \le n`$）矩阵，单步耗时 $`2(2nm^2 + m^3)`$ FLOPs（方阵上界 $`6nm^2`$），5 步上界 $`30nm^2`$；相对单层在总批量 $`B_{\mathrm{tok}}`$ 个 token 上前反向总算力 $`6 B_{\mathrm{tok}} n m`$，额外计算占比至多 $`5m / B_{\mathrm{tok}}`$（百万级批量下低于 1%），而因省去二阶矩缓存，2D 权重的优化器状态显存直接比 AdamW 减半。
 
@@ -325,16 +335,16 @@ def newton_schulz5_step(X, a=3.4445, b=-4.7750, c=2.0315):
 
 | 步数 $`k`$ | Muon 正交误差 $`\lVert\mathbf{X}^\top\mathbf{X}-\mathbf{I}\rVert_F`$ | Muon 极因子误差 $`\lVert\mathbf{X}-\mathbf{U}\mathbf{V}^\top\rVert_F`$ | Muon 奇异值 $`[\sigma_1, \sigma_2, \sigma_3]`$ | 基线正交误差 | 基线 $`\sigma_3`$ |
 |---|---|---|---|---|---|
-| 0 | 1.4072 | 1.3420 | `[0.9950, 0.0995, 0.0050]` | 1.4072 | 0.0050 |
-| 1 | 1.4273 | 1.2212 | `[0.7047, 0.3381, 0.0171]` | 1.3868 | 0.0100 |
-| 2 | 1.0231 | 0.9474 | `[1.1093, 0.9889, 0.0590]` | 1.3140 | 0.0199 |
-| 3 | 1.1852 | 0.8954 | `[0.7153, 0.7097, 0.2023]` | 1.1296 | 0.0398 |
-| 4 | 0.6405 | 0.3703 | `[1.1034, 1.0967, 0.6578]` | 0.9962 | 0.0795 |
-| 5 | 0.7870 | 0.4453 | `[1.1568, 0.7087, 0.7020]` | 0.9750 | 0.1582 |
+| 0 | 1.4072 | 1.3420 | [0.9950, 0.0995, 0.0050] | 1.4072 | 0.0050 |
+| 1 | 1.4273 | 1.2212 | [0.7047, 0.3381, 0.0171] | 1.3868 | 0.0100 |
+| 2 | 1.0231 | 0.9474 | [1.1093, 0.9889, 0.0590] | 1.3140 | 0.0199 |
+| 3 | 1.1852 | 0.8954 | [0.7153, 0.7097, 0.2023] | 1.1296 | 0.0398 |
+| 4 | 0.6405 | 0.3703 | [1.1034, 1.0967, 0.6578] | 0.9962 | 0.0795 |
+| 5 | 0.7870 | 0.4453 | [1.1568, 0.7087, 0.7020] | 0.9750 | 0.1582 |
 
 ![五步 Newton-Schulz 把两百倍奇异值跨度压进近正交带](assets/10-stochastic-approximation-and-modern-optimizers/fig-04.svg)
 
-图 fig-04 与表格清楚印证了系数调优的取舍：基线 $`(2, -1.5, 0.5)`$ 虽将前两奇异值压到 1.0005 与 1.0000，第 5 步最小奇异值仅爬至 0.1582（极因子误差 0.8418）；Muon 调优系数用 `[0.7, 1.3]` 轻微抖动换取将极小奇异值 0.0050 猛抬 140 倍至 0.7020，把 200 倍条件数一举压到 1.65（极因子误差 0.4453）。
+图 fig-04 与表格清楚印证了系数调优的取舍：基线 $`(2, -1.5, 0.5)`$ 虽将前两奇异值压到 1.0005 与 1.0000，第 5 步最小奇异值仅爬至 0.1582（极因子误差 0.8418）；Muon 调优系数用 [0.7, 1.3] 轻微抖动换取将极小奇异值 0.0050 猛抬 140 倍至 0.7020，把 200 倍条件数一举压到 1.65（极因子误差 0.4453）。
 
 ### 4.5 实验五：Reddi et al. (2018) Adam 非收敛反例复现
 
@@ -350,7 +360,9 @@ Kingma 与 Ba 在 ICLR 2015 提出 Adam [[9]](https://arxiv.org/abs/1412.6980) �
 
 ### 5.2 【公开案例】从 NanoGPT 竞速到 Moonlight MoE：Muon 跨越规模门槛的两处修正
 
-2024 年末，Keller Jordan 等人发布 Muon 并在 NanoGPT 与 CIFAR-10 竞速中刷新纪录 [[15]](https://kellerjordan.github.io/posts/muon/)，但早期版本未加权重衰减、尚未经大规模预训练验证。2025 年初，Liu 等人（Moonshot AI）在《Muon is Scalable for LLM Training》[[16]](https://arxiv.org/abs/2502.16982) 中定位了两处扩展瓶颈并给出解法：（1）显式补齐解耦权重衰减以防长周期权重范数漂移；（2）按矩阵尺寸对齐每参数更新的 RMS 尺度，使学习率与权重衰减可直接从已验证的 AdamW 配方迁移。凭借这两项修正与通信高效实现，作者用 Muon 训练了 3B 激活 / 16B 总参数的 MoE 模型 Moonlight（5.7T tokens），在计算最优缩放实验中展现约两倍于 AdamW 的算力效率 [[16]](https://arxiv.org/abs/2502.16982)。同时，两项工作均严格遵守模块化对偶边界 [[14]](https://arxiv.org/abs/2410.21265)：只对隐藏层 2D 权重用 Muon，词表 Embedding、输出分类头与 1D 归一化层全部留给 AdamW。
+2024 年末，Keller Jordan 等人发布 Muon 并在 NanoGPT 与 CIFAR-10 竞速中刷新纪录 [[15]](https://kellerjordan.github.io/posts/muon/)，但早期版本未加权重衰减、尚未经大规模预训练验证。2025 年初，Liu 等人（Moonshot AI）在《Muon is Scalable for LLM Training》[[16]](https://arxiv.org/abs/2502.16982) 中定位了两处扩展瓶颈并给出解法：（1）显式补齐解耦权重衰减以防长周期权重范数漂移；（2）按矩阵尺寸对齐每参数更新的 RMS 尺度，使学习率与权重衰减可直接从已验证的 AdamW 配方迁移。
+
+凭借这两项修正与通信高效实现，作者用 Muon 训练了 3B 激活 / 16B 总参数的 MoE 模型 Moonlight（5.7T tokens），在计算最优缩放实验中展现约两倍于 AdamW 的算力效率 [[16]](https://arxiv.org/abs/2502.16982)。同时，两项工作均严格遵守模块化对偶边界 [[14]](https://arxiv.org/abs/2410.21265)：只对隐藏层 2D 权重用 Muon，词表 Embedding、输出分类头与 1D 归一化层全部留给 AdamW。
 
 ### 5.3 【示意】十亿参数 Transformer 的混合优化器切分与排障
 
@@ -378,7 +390,7 @@ $`1/k`$ 是单峰凸目标无限步渐近收敛的充分条件；有限预算的
 
 **Q4：Muon 仅用 5 步矩阵乘就近似极分解，为何不能接管词表 Embedding 与输出头？**
 
-由模块化对偶决定 [[14]](https://arxiv.org/abs/2410.21265) [[15]](https://kellerjordan.github.io/posts/muon/)：隐藏矩阵把稠密向量映到稠密向量，控制激活变化的恰是谱范数；而词表 Embedding 接收 one-hot 索引，本质是 $`V`$ 个稀疏词向量的独立查表，高频词与生僻词更新频次悬殊，天然需要 AdamW 的逐行自适应缩放。输出头直连 Softmax 概率分布，几何亦异于隐藏线性层，硬套 Muon 必然串扰掉点。
+由模块化对偶决定 [[14]](https://arxiv.org/abs/2410.21265) [[15]](https://kellerjordan.github.io/posts/muon/)：隐藏矩阵把稠密向量映到稠密向量，控制激活变化的恰是谱范数；而词表 Embedding 接收 one-hot 索引，相当于 $`V`$ 个稀疏词向量的独立查表，高频词与生僻词更新频次悬殊，天然需要 AdamW 的逐行自适应缩放。输出头直连 Softmax 概率分布，几何亦异于隐藏线性层，硬套 Muon 必然串扰掉点。
 
 **Q5：本章的 Robbins-Monro、Dvoretzky 与后续强化学习的 TD、Q-learning 是什么关系？**
 
@@ -391,7 +403,7 @@ $`1/k`$ 是单峰凸目标无限步渐近收敛的充分条件；有限预算的
 | 序号 | 检查维度 | 必问自检问题 | 典型缺陷信号 |
 |---|---|---|---|
 | 1 | 步长与退火 | 末期是否安排衰减以压缩稳态噪声球 | 损失进平台后长期大幅震荡不降 |
-| 2 | 冷启动护栏 | 初期是否配线性 Warmup 与梯度裁剪 | 前几百步出现 NaN 或损失尖峰 |
+| 2 | 冷启动保护 | 初期是否配线性 Warmup 与梯度裁剪 | 前几百步出现 NaN 或损失尖峰 |
 | 3 | 解耦权重衰减 | 自适应优化器是否确认用 AdamW 而非 L2 | 调学习率时正则强度同步漂移 |
 | 4 | 免衰减豁免 | Bias 与 1D Norm 权重是否排除权重衰减 | 归一化缩放因子被不当压小 |
 | 5 | 批大小与步长 | 扩大全局 batch 后是否同步校正学习率与预热 | 吞吐翻倍但同 epoch 精度掉点 |

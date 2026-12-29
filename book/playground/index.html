@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>程序员的数学思维 · 手绘交互实验室</title>
+<style>
+  :root {
+    --bg: #FCFBF7;
+    --dot: #E3DCCD;
+    --card: #FFFFFF;
+    --card-soft: #F7F4EC;
+    --ink: #1E293B;
+    --muted: #526071;
+    --border: #CBD5E1;
+    --border-strong: #334155;
+    --hl: rgba(250, 204, 21, 0.42);
+    --sticky-bg: #FEF9C3;
+    --sticky-bd: #CA8A04;
+    --blue: #2563EB;
+    --amber: #D97706;
+    --red: #DC2626;
+    --green: #16A34A;
+    --purple: #7C3AED;
+    --teal: #0D9488;
+    --slate: #64748B;
+    --grid-line: #E2E8F0;
+    --shadow: 0 3px 0 rgba(30, 41, 59, 0.08);
+  }
+  [data-theme="eye"] {
+    --bg: #F3EFE3;
+    --dot: #DDD6C3;
+    --card: #FAF7EE;
+    --card-soft: #EFEADA;
+    --ink: #27303F;
+    --muted: #5B6472;
+    --border: #CFC6B2;
+    --border-strong: #475569;
+    --sticky-bg: #F6ECC3;
+    --grid-line: #DFD8C5;
+  }
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --dot: #1E293B;
+    --card: #162033;
+    --card-soft: #1E293B;
+    --ink: #E2E8F0;
+    --muted: #94A3B8;
+    --border: #334155;
+    --border-strong: #64748B;
+    --hl: rgba(234, 179, 8, 0.25);
+    --sticky-bg: #2B2614;
+    --sticky-bd: #CA8A04;
+    --blue: #60A5FA;
+    --amber: #FBBF24;
+    --red: #F87171;
+    --green: #4ADE80;
+    --purple: #A78BFA;
+    --teal: #2DD4BF;
+    --slate: #94A3B8;
+    --grid-line: #273449;
+    --shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
+    background-size: 18px 18px;
+    line-height: 1.55;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--card);
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .brand-title {
+    font-weight: 800; font-size: 17px;
+    background: linear-gradient(transparent 58%, var(--hl) 58%);
+    padding: 0 4px;
+  }
+  .brand-sub { font-size: 12.5px; color: var(--muted); }
+  .nav-links {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px;
+  }
+  .theme-switch {
+    display: inline-flex; border: 1.5px solid var(--border-strong); border-radius: 999px; overflow: hidden;
+  }
+  .theme-switch button {
+    border: 0; background: transparent; color: var(--ink); cursor: pointer;
+    padding: 4px 10px; font-size: 12px; font-weight: 600;
+  }
+  .theme-switch button.active {
+    background: var(--ink); color: var(--bg);
+  }
+
+  .tabs-wrap {
+    background: var(--card-soft);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs { display: inline-flex; gap: 8px; }
+  .tab-btn {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .tab-btn.active {
+    border-color: var(--border-strong);
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .vol-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+
+  main { max-width: 1180px; margin: 18px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .lab-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .lab-title {
+    margin: 0; font-size: 21px; font-weight: 800;
+    background: linear-gradient(transparent 62%, var(--hl) 62%);
+    display: inline-block; padding: 0 4px;
+  }
+  .lab-meta { font-size: 13px; color: var(--muted); }
+
+  .grid-2 {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  }
+  .grid-ctrl {
+    display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .grid-2, .grid-ctrl { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    margin: 0 0 10px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--card-soft); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  .ctrl-row { margin-bottom: 10px; }
+  .ctrl-row label {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px;
+  }
+  .ctrl-row .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--blue); }
+  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+  select {
+    width: 100%; padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+    background: var(--card-soft); color: var(--ink); font-size: 13px;
+  }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .btn {
+    border: 1.5px solid var(--border-strong);
+    background: var(--card-soft);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--ink); color: var(--bg); }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px; margin-top: 10px;
+  }
+  .metric {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v {
+    font-size: 16px; font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .sticky {
+    margin-top: 14px;
+    background: var(--sticky-bg);
+    border: 1.5px dashed var(--sticky-bd);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+  .sticky strong { color: var(--ink); }
+
+  svg.chart {
+    width: 100%; height: auto; display: block;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  footer {
+    max-width: 1180px; margin: 20px auto 36px; padding: 0 16px;
+    font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-title">程序员的数学思维 · 手绘交互实验室</span>
+    <span class="brand-sub">10 台覆盖五卷 26 章的离线数学实验台（纯原生 SVG，零外部依赖）</span>
+  </div>
+  <div class="nav-links">
+    <a href="../">← 全书目录</a>
+    <a href="../quickref/">症状速查</a>
+    <a href="../exercises/">五卷算题</a>
+    <div class="theme-switch" role="group" aria-label="色温切换">
+      <button type="button" data-t="light" class="active">暖白纸</button>
+      <button type="button" data-t="eye">柔光</button>
+      <button type="button" data-t="dark">深色</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="实验台切换">
+  <div class="tabs" id="tabBar">
+    <button class="tab-btn active" data-tab="svd"><span class="vol-dot" style="background:var(--blue)"></span>01 线性映射与 SVD</button>
+    <button class="tab-btn" data-tab="bayes"><span class="vol-dot" style="background:var(--blue)"></span>02 基率与扇出 P99</button>
+    <button class="tab-btn" data-tab="queue"><span class="vol-dot" style="background:var(--amber)"></span>03 排队与 USL 拐点</button>
+    <button class="tab-btn" data-tab="bloom"><span class="vol-dot" style="background:var(--amber)"></span>04 Bloom 与生日碰撞</button>
+    <button class="tab-btn" data-tab="pid"><span class="vol-dot" style="background:var(--amber)"></span>05 延迟 PID 与 AIMD</button>
+    <button class="tab-btn" data-tab="opt"><span class="vol-dot" style="background:var(--teal)"></span>06 病态山谷优化器</button>
+    <button class="tab-btn" data-tab="banach"><span class="vol-dot" style="background:var(--teal)"></span>07 不动点蛛网压缩</button>
+    <button class="tab-btn" data-tab="attn"><span class="vol-dot" style="background:var(--purple)"></span>08 Softmax 与 RoPE</button>
+    <button class="tab-btn" data-tab="bandit"><span class="vol-dot" style="background:var(--green)"></span>09 多臂老虎机竞速</button>
+    <button class="tab-btn" data-tab="rl"><span class="vol-dot" style="background:var(--green)"></span>10 值迭代与 RLHF</button>
+  </div>
+</nav>
+
+<main>
+  <!-- TAB 01: SVD -->
+  <section class="panel active" id="panel-svd">
+    <div class="lab-header">
+      <h2 class="lab-title">01 · 2×2 线性映射把单位圆变成主轴为 σ₁, σ₂ 的椭圆</h2>
+      <span class="lab-meta">卷一 · <a href="../03-linear-algebra-operators-and-svd/">MATH-03 线性代数与 SVD</a> · <a href="../04-numerical-linear-algebra-and-sparsity/">MATH-04 条件数</a></span>
+    </div>
+    <div class="grid-ctrl">
+      <div class="card">
+        <h3>矩阵元素 A = [[a, b], [c, d]] <span class="badge">调参</span></h3>
+        <div class="preset-row">
+          <button class="btn" data-svd="1.6,0.6,0.2,1.1">拉伸+倾斜</button>
+          <button class="btn" data-svd="0.71,-0.71,0.71,0.71">纯旋转 45°</button>
+          <button class="btn" data-svd="1.0,1.2,0.0,1.0">水平剪切</button>
+          <button class="btn" data-svd="1.8,1.5,1.2,1.05">病态近奇异</button>
+        </div>
+        <div class="ctrl-row"><label>a (A₁₁)<span class="val" id="v-svd-a">1.60</span></label><input id="svd-a" type="range" min="-2.5" max="2.5" step="0.05" value="1.6"></div>
+        <div class="ctrl-row"><label>b (A₁₂)<span class="val" id="v-svd-b">0.60</span></label><input id="svd-b" type="range" min="-2.5" max="2.5" step="0.05" value="0.6"></div>
+        <div class="ctrl-row"><label>c (A₂₁)<span class="val" id="v-svd-c">0.20</span></label><input id="svd-c" type="range" min="-2.5" max="2.5" step="0.05" value="0.2"></div>
+        <div class="ctrl-row"><label>d (A₂₂)<span class="val" id="v-svd-d">1.10</span></label><input id="svd-d" type="range" min="-2.5" max="2.5" step="0.05" value="1.1"></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">最大奇异值 σ₁</div><div class="v" id="m-svd-s1">-</div></div>
+          <div class="metric"><div class="k">最小奇异值 σ₂</div><div class="v" id="m-svd-s2">-</div></div>
+          <div class="metric"><div class="k">条件数 κ = σ₁/σ₂</div><div class="v" id="m-svd-k">-</div></div>
+          <div class="metric"><div class="k">行列式 det(A)</div><div class="v" id="m-svd-det">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>几何映射：单位圆（虚线）→ 椭圆与奇异主轴（实线）</h3>
+        <svg id="svg-svd" class="chart" viewBox="0 0 640 360"></svg>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--slate)"></i>输入单位圆 ||x||=1</span>
+          <span><i class="swatch" style="background:var(--blue)"></i>像椭圆 Ax</span>
+          <span><i class="swatch" style="background:var(--red)"></i>主轴 σ₁u₁</span>
+          <span><i class="swatch" style="background:var(--green)"></i>副轴 σ₂u₂</span>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-svd"></div>
+  </section>
+
+  <!-- TAB 02: BAYES & FANOUT -->
+  <section class="panel" id="panel-bayes">
+    <div class="lab-header">
+      <h2 class="lab-title">02 · 低基率让高检出率告警沦为误报，大扇出让单机 P99 放大成全链路超时</h2>
+      <span class="lab-meta">卷一 · <a href="../05-probability-bayes-and-heavy-tails/">MATH-05 概率、贝叶斯与长尾分布</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>贝叶斯告警精确率（基率谬误）</h3>
+        <div class="ctrl-row"><label>真实故障基率 P(D)<span class="val" id="v-by-p">0.10%</span></label><input id="by-p" type="range" min="0.01" max="5" step="0.01" value="0.10"></div>
+        <div class="ctrl-row"><label>检出率 P(+|D)<span class="val" id="v-by-tp">99.0%</span></label><input id="by-tp" type="range" min="50" max="100" step="0.5" value="99"></div>
+        <div class="ctrl-row"><label>假阳性率 P(+|¬D)<span class="val" id="v-by-fp">1.00%</span></label><input id="by-fp" type="range" min="0.05" max="5" step="0.05" value="1.00"></div>
+        <svg id="svg-bayes" class="chart" viewBox="0 0 520 190"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">真阳性后验 P(D|+)</div><div class="v" id="m-by-post">-</div></div>
+          <div class="metric"><div class="k">告警中误报占比</div><div class="v" id="m-by-false">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>微服务并行扇出尾延迟放大 1 − (1 − p)ᴺ</h3>
+        <div class="ctrl-row"><label>并行调用下游节点数 N<span class="val" id="v-fo-n">100</span></label><input id="fo-n" type="range" min="1" max="200" step="1" value="100"></div>
+        <div class="ctrl-row"><label>单节点慢请求概率 p（1% = P99）<span class="val" id="v-fo-p">1.00%</span></label><input id="fo-p" type="range" min="0.1" max="5" step="0.1" value="1.0"></div>
+        <svg id="svg-fanout" class="chart" viewBox="0 0 520 220"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">整单命中慢请求率</div><div class="v" id="m-fo-hit">-</div></div>
+          <div class="metric"><div class="k">要守住整单 P99 单机须≤</div><div class="v" id="m-fo-req">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-bayes"></div>
+  </section>
+
+  <!-- TAB 03: QUEUE & USL -->
+  <section class="panel" id="panel-queue">
+    <div class="lab-header">
+      <h2 class="lab-title">03 · 利用率逼近 1 制造排队极点，一致性争用 β 让多核扩展越过 N* 后倒退</h2>
+      <span class="lab-meta">卷二 · <a href="../21-queueing-theory-and-performance/">MATH-21 排队论与系统性能数学</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>M/M/c 池化与 Kingman 方差放大</h3>
+        <div class="ctrl-row"><label>系统利用率 ρ<span class="val" id="v-q-rho">0.80</span></label><input id="q-rho" type="range" min="0.10" max="0.95" step="0.01" value="0.80"></div>
+        <div class="ctrl-row"><label>共享服务台数 c<span class="val" id="v-q-c">4</span></label><input id="q-c" type="range" min="1" max="12" step="1" value="4"></div>
+        <div class="ctrl-row"><label>服务时间变异系数平方 cₛ²（1=指数）<span class="val" id="v-q-cs2">1.0</span></label><input id="q-cs2" type="range" min="0" max="6" step="0.2" value="1.0"></div>
+        <svg id="svg-queue" class="chart" viewBox="0 0 520 220"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">Erlang-C 排队概率</div><div class="v" id="m-q-ec">-</div></div>
+          <div class="metric"><div class="k">共享队列 Wq / E[S]</div><div class="v" id="m-q-wq">-</div></div>
+          <div class="metric"><div class="k">独立分片 Wq / E[S]</div><div class="v" id="m-q-sep">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Gunther 通用可扩展定律（USL）拐点</h3>
+        <div class="ctrl-row"><label>串行争用比例 α<span class="val" id="v-u-a">0.050</span></label><input id="u-a" type="range" min="0" max="0.15" step="0.005" value="0.05"></div>
+        <div class="ctrl-row"><label>跨核一致性同步系数 β<span class="val" id="v-u-b">0.0010</span></label><input id="u-b" type="range" min="0" max="0.005" step="0.0001" value="0.001"></div>
+        <svg id="svg-usl" class="chart" viewBox="0 0 520 250"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">理论最佳并发拐点 N*</div><div class="v" id="m-u-nstar">-</div></div>
+          <div class="metric"><div class="k">峰值吞吐加速比 C(N*)</div><div class="v" id="m-u-cmax">-</div></div>
+          <div class="metric"><div class="k">N=64 相对峰值</div><div class="v" id="m-u-c64">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-queue"></div>
+  </section>
+
+  <!-- TAB 04: BLOOM & BIRTHDAY -->
+  <section class="panel" id="panel-bloom">
+    <div class="lab-header">
+      <h2 class="lab-title">04 · Bloom Filter 误报率在 k* = (m/n)ln2 处触底，ID 碰撞在 √M 量级爆发</h2>
+      <span class="lab-meta">卷二 · <a href="../22-combinatorics-hashing-and-probabilistic-ds/">MATH-22 组合计数、哈希与概率数据结构</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Bloom Filter 误报率曲线</h3>
+        <div class="ctrl-row"><label>每键分配比特数 m/n<span class="val" id="v-bf-mn">10</span></label><input id="bf-mn" type="range" min="4" max="24" step="1" value="10"></div>
+        <div class="ctrl-row"><label>当前哈希函数个数 k<span class="val" id="v-bf-k">7</span></label><input id="bf-k" type="range" min="1" max="18" step="1" value="7"></div>
+        <svg id="svg-bloom" class="chart" viewBox="0 0 520 230"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">当前假阳性率</div><div class="v" id="m-bf-fpr">-</div></div>
+          <div class="metric"><div class="k">最优哈希数 k*</div><div class="v" id="m-bf-kstar">-</div></div>
+          <div class="metric"><div class="k">理论谷底误报率</div><div class="v" id="m-bf-min">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>生日悖论：ID 位宽与碰撞概率</h3>
+        <div class="ctrl-row">
+          <label>键空间类型</label>
+          <select id="bd-bits">
+            <option value="32">32 位整数 / CRC-32（M = 2³²）</option>
+            <option value="48">48 位短 ID（M = 2⁴⁸）</option>
+            <option value="64" selected>64 位雪花 / 哈希（M = 2⁶⁴）</option>
+            <option value="122">UUID v4 随机位（M = 2¹²²）</option>
+          </select>
+        </div>
+        <div class="ctrl-row"><label>已生成键数 log₁₀(n)<span class="val" id="v-bd-n">10⁹（10 亿）</span></label><input id="bd-n" type="range" min="3" max="15" step="0.2" value="9"></div>
+        <svg id="svg-bday" class="chart" viewBox="0 0 520 210"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">当前碰撞概率</div><div class="v" id="m-bd-p">-</div></div>
+          <div class="metric"><div class="k">50% 碰撞阈值 n₅₀</div><div class="v" id="m-bd-n50">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-bloom"></div>
+  </section>
+
+  <!-- TAB 05: PID & AIMD -->
+  <section class="panel" id="panel-pid">
+    <div class="lab-header">
+      <h2 class="lab-title">05 · 观测延迟叠加高增益引发扩缩容震荡，AIMD 乘性减让双流收敛至公平点</h2>
+      <span class="lab-meta">卷二 · <a href="../26-feedback-control-timeseries-and-scheduling/">MATH-26 反馈控制、时间序列与资源调度</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>带延迟自动扩缩容 PID 阶跃响应（目标 N*=15）</h3>
+        <div class="preset-row">
+          <button class="btn" data-pid="1.5,0,0,0">纯 P 静差</button>
+          <button class="btn" data-pid="0.65,0.35,0,4">高增益 PI + 延迟发散</button>
+          <button class="btn" data-pid="0.65,0.35,0.65,4">加微分拉稳</button>
+          <button class="btn" data-pid="0.35,0.14,0.35,4">匹配延迟 PID</button>
+        </div>
+        <div class="ctrl-row"><label>Kp<span class="val" id="v-pid-p">0.65</span></label><input id="pid-p" type="range" min="0" max="1.6" step="0.05" value="0.65"></div>
+        <div class="ctrl-row"><label>Ki<span class="val" id="v-pid-i">0.35</span></label><input id="pid-i" type="range" min="0" max="0.6" step="0.02" value="0.35"></div>
+        <div class="ctrl-row"><label>Kd<span class="val" id="v-pid-d">0.65</span></label><input id="pid-d" type="range" min="0" max="1.2" step="0.05" value="0.65"></div>
+        <div class="ctrl-row"><label>观测+冷启动总延迟 d（周期）<span class="val" id="v-pid-lag">4</span></label><input id="pid-lag" type="range" min="0" max="5" step="1" value="4"></div>
+        <svg id="svg-pid" class="chart" viewBox="0 0 520 205"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">峰值超调</div><div class="v" id="m-pid-os">-</div></div>
+          <div class="metric"><div class="k">t=60 终态实例数</div><div class="v" id="m-pid-end">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>TCP 双流相平面：AIMD vs AIAD（容量 C=100）</h3>
+        <div class="ctrl-row"><label>乘性退避因子 b（Reno=0.5 / CUBIC=0.7）<span class="val" id="v-ai-b">0.50</span></label><input id="ai-b" type="range" min="0.35" max="0.85" step="0.05" value="0.50"></div>
+        <div class="ctrl-row"><label>流 1 初始速率 x₁(0)<span class="val" id="v-ai-x1">15</span></label><input id="ai-x1" type="range" min="5" max="45" step="5" value="15"></div>
+        <svg id="svg-aimd" class="chart" viewBox="0 0 520 295"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">AIMD 末端 Jain 指数</div><div class="v" id="m-ai-jain">-</div></div>
+          <div class="metric"><div class="k">AIAD 末端 Jain 指数</div><div class="v" id="m-ai-aiad">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-pid"></div>
+  </section>
+
+  <!-- TAB 06: OPTIMIZERS -->
+  <section class="panel" id="panel-opt">
+    <div class="lab-header">
+      <h2 class="lab-title">06 · 病态山谷中 SGD 步长超 2/L 即发散，动量与自适应二阶矩抹平震荡</h2>
+      <span class="lab-meta">卷三 · <a href="../08-convex-optimization-duality-and-curvature/">MATH-08 凸优化与曲率</a> · <a href="../10-stochastic-approximation-and-modern-optimizers/">MATH-10 现代优化器</a></span>
+    </div>
+    <div class="grid-ctrl">
+      <div class="card">
+        <h3>目标 f(x, y) = ½(x² + κy²) <span class="badge">60 步竞速</span></h3>
+        <div class="ctrl-row"><label>条件数 κ = L / μ<span class="val" id="v-opt-k">25</span></label><input id="opt-k" type="range" min="2" max="60" step="1" value="25"></div>
+        <div class="ctrl-row"><label>SGD / Momentum 步长 η<span class="val" id="v-opt-lr">0.070</span></label><input id="opt-lr" type="range" min="0.005" max="0.20" step="0.005" value="0.07"></div>
+        <div class="ctrl-row"><label>动量系数 β₁<span class="val" id="v-opt-m">0.85</span></label><input id="opt-m" type="range" min="0.0" max="0.95" step="0.05" value="0.85"></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">SGD 稳定红线 2/L</div><div class="v" id="m-opt-lim">-</div></div>
+          <div class="metric"><div class="k">SGD 60 步后 f</div><div class="v" id="m-opt-sgd">-</div></div>
+          <div class="metric"><div class="k">Momentum 60 步后 f</div><div class="v" id="m-opt-mom">-</div></div>
+          <div class="metric"><div class="k">AdamW 60 步后 f</div><div class="v" id="m-opt-adam">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>二维等高线与三优化器轨迹（起点 (-2.6, 0.85)）</h3>
+        <svg id="svg-opt" class="chart" viewBox="0 0 640 350"></svg>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--red)"></i>SGD</span>
+          <span><i class="swatch" style="background:var(--blue)"></i>Momentum</span>
+          <span><i class="swatch" style="background:var(--green)"></i>AdamW (lr=0.18)</span>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-opt"></div>
+  </section>
+
+  <!-- TAB 07: BANACH -->
+  <section class="panel" id="panel-banach">
+    <div class="lab-header">
+      <h2 class="lab-title">07 · 局部压缩率 |T'(x*)| &lt; 1 决定蛛网几何收敛，跨过 1 立刻震荡发散</h2>
+      <span class="lab-meta">卷三 · <a href="../09-fixed-points-and-contraction-mapping/">MATH-09 不动点与压缩映射定理</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>一维不动点迭代 xₖ₊₁ = T(xₖ) 蛛网图</h3>
+        <div class="ctrl-row"><label>压缩斜率参数 γ = |T'(x*)|<span class="val" id="v-bn-g">0.70</span></label><input id="bn-g" type="range" min="0.20" max="1.30" step="0.05" value="0.70"></div>
+        <div class="ctrl-row"><label>初值 x₀<span class="val" id="v-bn-x0">0.20</span></label><input id="bn-x0" type="range" min="0.05" max="1.95" step="0.05" value="0.20"></div>
+        <svg id="svg-cobweb" class="chart" viewBox="0 0 520 300"></svg>
+      </div>
+      <div class="card">
+        <h3>误差对数衰减曲线 log₁₀|xₖ − x*| 与 γᵏ 包络</h3>
+        <svg id="svg-bnerr" class="chart" viewBox="0 0 520 300"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">不动点 x*</div><div class="v">1.000</div></div>
+          <div class="metric"><div class="k">第 20 步误差</div><div class="v" id="m-bn-e20">-</div></div>
+          <div class="metric"><div class="k">达 10⁻⁶ 所需步数</div><div class="v" id="m-bn-steps">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-banach"></div>
+  </section>
+
+  <!-- TAB 08: ATTENTION & ROPE -->
+  <section class="panel" id="panel-attn">
+    <div class="lab-header">
+      <h2 class="lab-title">08 · 除以 √dₖ 避免高维 Softmax 熵坍缩，RoPE 以二维旋转群实现精确相对位置</h2>
+      <span class="lab-meta">卷四 · <a href="../11-transformer-attention-and-rope-geometry/">MATH-11 注意力机制与 Transformer 几何</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>缩放 vs 未缩放点积的 Softmax 分布</h3>
+        <div class="ctrl-row"><label>头维度 dₖ<span class="val" id="v-at-dk">256</span></label><input id="at-dk" type="range" min="16" max="1024" step="16" value="256"></div>
+        <div class="ctrl-row"><label>温度系数 τ<span class="val" id="v-at-tau">1.00</span></label><input id="at-tau" type="range" min="0.25" max="2.50" step="0.05" value="1.00"></div>
+        <svg id="svg-attn" class="chart" viewBox="0 0 520 220"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">缩放后香农熵 (bits)</div><div class="v" id="m-at-hs">-</div></div>
+          <div class="metric"><div class="k">未缩放香农熵 (bits)</div><div class="v" id="m-at-hu">-</div></div>
+          <div class="metric"><div class="k">未缩放最大概率</div><div class="v" id="m-at-pmax">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>RoPE SO(2) 旋转与相对内积不变性</h3>
+        <div class="ctrl-row"><label>Query 位置 m<span class="val" id="v-rp-m">5</span></label><input id="rp-m" type="range" min="0" max="24" step="1" value="5"></div>
+        <div class="ctrl-row"><label>Key 位置 n<span class="val" id="v-rp-n">11</span></label><input id="rp-n" type="range" min="0" max="24" step="1" value="11"></div>
+        <svg id="svg-rope" class="chart" viewBox="0 0 520 220"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">相对距离 n − m</div><div class="v" id="m-rp-diff">-</div></div>
+          <div class="metric"><div class="k">(Rₘq)ᵀ(Rₙk)</div><div class="v" id="m-rp-dot">-</div></div>
+          <div class="metric"><div class="k">与 qᵀRₙ₋ₘk 残差</div><div class="v" id="m-rp-err">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-attn"></div>
+  </section>
+
+  <!-- TAB 09: BANDITS -->
+  <section class="panel" id="panel-bandit">
+    <div class="lab-header">
+      <h2 class="lab-title">09 · 固定 ε-greedy 承受线性 O(T) 后悔，UCB1 与 Thompson 采样压到 O(log T)</h2>
+      <span class="lab-meta">卷五 · <a href="../16-bandits-online-learning-and-regret/">MATH-16 多臂老虎机与在线学习</a></span>
+    </div>
+    <div class="grid-ctrl">
+      <div class="card">
+        <h3>5 臂伯努利环境 μ = [0.25, 0.42, 0.55, 0.68, 0.78]</h3>
+        <div class="ctrl-row"><label>总决策步数 T<span class="val" id="v-bd-t">1500</span></label><input id="bd-t" type="range" min="300" max="3000" step="100" value="1500"></div>
+        <div class="ctrl-row"><label>固定探索率 ε<span class="val" id="v-bd-eps">0.10</span></label><input id="bd-eps" type="range" min="0.02" max="0.30" step="0.02" value="0.10"></div>
+        <div class="preset-row"><button class="btn" id="btn-bandit-seed">换随机种子重跑</button></div>
+        <div class="metrics">
+          <div class="metric"><div class="k">ε-greedy 终态后悔</div><div class="v" id="m-ba-eg">-</div></div>
+          <div class="metric"><div class="k">UCB1 终态后悔</div><div class="v" id="m-ba-ucb">-</div></div>
+          <div class="metric"><div class="k">Thompson 终态后悔</div><div class="v" id="m-ba-ts">-</div></div>
+          <div class="metric"><div class="k">Thompson 最优臂占比</div><div class="v" id="m-ba-opt">-</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>累积期望后悔 R(t) 随步数演化</h3>
+        <svg id="svg-bandit" class="chart" viewBox="0 0 640 340"></svg>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--red)"></i>固定 ε-greedy（线性）</span>
+          <span><i class="swatch" style="background:var(--blue)"></i>UCB1（对数）</span>
+          <span><i class="swatch" style="background:var(--green)"></i>Beta Thompson 采样</span>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-bandit"></div>
+  </section>
+
+  <!-- TAB 10: BELLMAN & RLHF -->
+  <section class="panel" id="panel-rl">
+    <div class="lab-header">
+      <h2 class="lab-title">10 · 折现率 γ 改变最优策略几何形态，KL 惩罚 β 控制 RLHF 奖励过优化拐点</h2>
+      <span class="lab-meta">卷五 · <a href="../17-mdp-bellman-equations-and-dp/">MATH-17 MDP 与贝尔曼方程</a> · <a href="../20-llm-post-training-rlhf-dpo-and-grpo/">MATH-20 RLHF/DPO/GRPO</a></span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>5×5 Grid World Bellman 值迭代（红格=禁区 -5，绿格=目标 +10）</h3>
+        <div class="ctrl-row"><label>折现因子 γ<span class="val" id="v-rl-g">0.90</span></label><input id="rl-g" type="range" min="0.40" max="0.98" step="0.02" value="0.90"></div>
+        <div class="ctrl-row"><label>迭代轮数 k<span class="val" id="v-rl-k">30</span></label><input id="rl-k" type="range" min="1" max="50" step="1" value="30"></div>
+        <svg id="svg-grid" class="chart" viewBox="0 0 520 270"></svg>
+      </div>
+      <div class="card">
+        <h3>RLHF 闭式玻尔兹曼策略：KL 惩罚 β 与 Goodhart 拐点</h3>
+        <div class="ctrl-row"><label>当前 KL 惩罚系数 β<span class="val" id="v-rl-beta">0.20</span></label><input id="rl-beta" type="range" min="0.03" max="1.20" step="0.01" value="0.20"></div>
+        <svg id="svg-rlhf" class="chart" viewBox="0 0 520 270"></svg>
+        <div class="metrics">
+          <div class="metric"><div class="k">代理奖励 E[r̂]</div><div class="v" id="m-rl-proxy">-</div></div>
+          <div class="metric"><div class="k">真实奖励 E[r*]</div><div class="v" id="m-rl-true">-</div></div>
+          <div class="metric"><div class="k">KL 偏移 D_KL</div><div class="v" id="m-rl-kl">-</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sticky" id="note-rl"></div>
+  </section>
+</main>
+
+<footer>
+  <span>《程序员的数学思维》配套离线交互实验台 · 数值与全书 26 份纯标准库脚本同口径</span>
+  <span><a href="../">返回全书目录</a> · <a href="../quickref/">线上症状速查</a> · <a href="../exercises/">五卷工程算题</a></span>
+</footer>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    }
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  // Theme
+  const savedTheme = localStorage.getItem("pmt-pg-theme") || "light";
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t === "light" ? "" : t);
+    document.querySelectorAll(".theme-switch button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.t === t);
+    });
+    localStorage.setItem("pmt-pg-theme", t);
+    renderActive();
+  }
+  document.querySelectorAll(".theme-switch button").forEach((b) => {
+    b.addEventListener("click", () => applyTheme(b.dataset.t));
+  });
+
+  // Tabs
+  let activeTab = (location.hash || "").replace("#", "") || "svd";
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const validTabs = new Set(tabBtns.map((b) => b.dataset.tab));
+  if (!validTabs.has(activeTab)) activeTab = "svd";
+
+  function switchTab(name) {
+    activeTab = name;
+    tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+    history.replaceState(null, "", "#" + name);
+    renderActive();
+  }
+  tabBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+  // Axis helper
+  function drawAxes(svg, box, xMin, xMax, yMin, yMax, xLabel, yLabel, xTicks, yTicks) {
+    const { x, y, w, h } = box;
+    const gx = (v) => x + ((v - xMin) / (xMax - xMin)) * w;
+    const gy = (v) => y + h - ((v - yMin) / (yMax - yMin)) * h;
+    const gridCol = css("--grid-line");
+    const inkCol = css("--ink");
+    const mutedCol = css("--muted");
+
+    (xTicks || []).forEach((t) => {
+      const px = gx(t);
+      svg.appendChild(el("line", { x1: px, y1: y, x2: px, y2: y + h, stroke: gridCol, "stroke-dasharray": "3,3" }));
+      svg.appendChild(el("text", { x: px, y: y + h + 15, "text-anchor": "middle", "font-size": 11, fill: mutedCol }, t));
+    });
+    (yTicks || []).forEach((t) => {
+      const py = gy(t);
+      svg.appendChild(el("line", { x1: x, y1: py, x2: x + w, y2: py, stroke: gridCol, "stroke-dasharray": "3,3" }));
+      svg.appendChild(el("text", { x: x - 6, y: py + 4, "text-anchor": "end", "font-size": 11, fill: mutedCol }, t));
+    });
+    svg.appendChild(el("line", { x1: x, y1: y + h, x2: x + w, y2: y + h, stroke: inkCol, "stroke-width": 1.5 }));
+    svg.appendChild(el("line", { x1: x, y1: y, x2: x, y2: y + h, stroke: inkCol, "stroke-width": 1.5 }));
+    if (xLabel) svg.appendChild(el("text", { x: x + w / 2, y: y + h + 30, "text-anchor": "middle", "font-size": 11.5, fill: inkCol }, xLabel));
+    if (yLabel) svg.appendChild(el("text", { x: x + 4, y: y - 8, "text-anchor": "start", "font-size": 11.5, fill: inkCol }, yLabel));
+    return { gx, gy };
+  }
+
+  function polyPath(pts, gx, gy) {
+    return pts.map((p, i) => (i === 0 ? "M" : "L") + gx(p[0]).toFixed(1) + "," + gy(p[1]).toFixed(1)).join(" ");
+  }
+
+  // ==================== 01. SVD ====================
+  function renderSVD() {
+    const a = parseFloat($("svd-a").value);
+    const b = parseFloat($("svd-b").value);
+    const c = parseFloat($("svd-c").value);
+    const d = parseFloat($("svd-d").value);
+    $("v-svd-a").textContent = a.toFixed(2);
+    $("v-svd-b").textContent = b.toFixed(2);
+    $("v-svd-c").textContent = c.toFixed(2);
+    $("v-svd-d").textContent = d.toFixed(2);
+
+    // Compute exact 2x2 SVD via A^T A eigen-decomposition
+    const g11 = a * a + c * c;
+    const g12 = a * b + c * d;
+    const g22 = b * b + d * d;
+    const tr = g11 + g22;
+    const diff = g11 - g22;
+    const disc = Math.sqrt(diff * diff + 4 * g12 * g12);
+    const l1 = Math.max(0, 0.5 * (tr + disc));
+    const l2 = Math.max(0, 0.5 * (tr - disc));
+    const s1 = Math.sqrt(l1);
+    const s2 = Math.sqrt(l2);
+    const det = a * d - b * c;
+    const kappa = s2 > 1e-6 ? (s1 / s2) : Infinity;
+
+    const theta = 0.5 * Math.atan2(2 * g12, g11 - g22);
+    const v1 = [Math.cos(theta), Math.sin(theta)];
+    const v2 = [-Math.sin(theta), Math.cos(theta)];
+    const av1 = [a * v1[0] + b * v1[1], c * v1[0] + d * v1[1]];
+    const av2 = [a * v2[0] + b * v2[1], c * v2[0] + d * v2[1]];
+
+    $("m-svd-s1").textContent = s1.toFixed(3);
+    $("m-svd-s2").textContent = s2.toFixed(3);
+    $("m-svd-k").textContent = Number.isFinite(kappa) ? kappa.toFixed(2) : "∞";
+    $("m-svd-det").textContent = det.toFixed(3);
+
+    const svg = $("svg-svd");
+    clear(svg);
+    const cx = 320, cy = 180;
+    const maxR = Math.max(2.2, s1 * 1.18);
+    const scale = 148 / maxR;
+    const px = (x) => cx + x * scale;
+    const py = (y) => cy - y * scale;
+
+    // Grid
+    for (let k = -3; k <= 3; k++) {
+      svg.appendChild(el("line", { x1: px(k), y1: 16, x2: px(k), y2: 344, stroke: css("--grid-line"), "stroke-dasharray": "3,3" }));
+      svg.appendChild(el("line", { x1: 24, y1: py(k), x2: 616, y2: py(k), stroke: css("--grid-line"), "stroke-dasharray": "3,3" }));
+    }
+    svg.appendChild(el("line", { x1: 24, y1: cy, x2: 616, y2: cy, stroke: css("--ink"), "stroke-width": 1.2 }));
+    svg.appendChild(el("line", { x1: cx, y1: 16, x2: cx, y2: 344, stroke: css("--ink"), "stroke-width": 1.2 }));
+
+    // Unit circle
+    svg.appendChild(el("circle", { cx, cy, r: scale, fill: "none", stroke: css("--slate"), "stroke-width": 1.8, "stroke-dasharray": "6,4" }));
+
+    // Transformed ellipse
+    const pts = [];
+    for (let i = 0; i <= 96; i++) {
+      const ang = (i / 96) * Math.PI * 2;
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      pts.push([a * ux + b * uy, c * ux + d * uy]);
+    }
+    const dStr = pts.map((p, i) => (i === 0 ? "M" : "L") + px(p[0]).toFixed(1) + "," + py(p[1]).toFixed(1)).join(" ") + " Z";
+    svg.appendChild(el("path", { d: dStr, fill: css("--blue"), "fill-opacity": 0.12, stroke: css("--blue"), "stroke-width": 2.4 }));
+
+    // Principal axes
+    svg.appendChild(el("line", { x1: cx, y1: cy, x2: px(av1[0]), y2: py(av1[1]), stroke: css("--red"), "stroke-width": 2.8 }));
+    svg.appendChild(el("circle", { cx: px(av1[0]), cy: py(av1[1]), r: 4.5, fill: css("--red") }));
+    svg.appendChild(el("text", { x: px(av1[0]) + 8, y: py(av1[1]) - 6, "font-size": 12, "font-weight": 700, fill: css("--red") }, `σ₁=${s1.toFixed(2)}`));
+
+    svg.appendChild(el("line", { x1: cx, y1: cy, x2: px(av2[0]), y2: py(av2[1]), stroke: css("--green"), "stroke-width": 2.6 }));
+    svg.appendChild(el("circle", { cx: px(av2[0]), cy: py(av2[1]), r: 4.2, fill: css("--green") }));
+    svg.appendChild(el("text", { x: px(av2[0]) + 8, y: py(av2[1]) + 14, "font-size": 12, "font-weight": 700, fill: css("--green") }, `σ₂=${s2.toFixed(2)}`));
+
+    const energy1 = (s1 * s1 + s2 * s2) > 1e-9 ? (100 * s1 * s1 / (s1 * s1 + s2 * s2)) : 0;
+    const status = !Number.isFinite(kappa) || kappa > 15
+      ? "矩阵已接近奇异（极扁椭圆），微小右端扰动会被放大 κ 倍。"
+      : kappa < 1.25
+        ? "矩阵近似正交等距变换（κ 接近 1），数值求解极稳定。"
+        : `第一奇异方向已承载 ${energy1.toFixed(1)}% 矩阵能量，这正是低秩近似与 LoRA 压缩的几何底座。`;
+    $("note-svd").innerHTML = `<strong>当前数学判断：</strong>单位圆面积 π 被映射为面积 |det(A)|π = ${Math.abs(det).toFixed(2)}π 的椭圆；${status}`;
+  }
+  ["svd-a", "svd-b", "svd-c", "svd-d"].forEach((id) => $(id).addEventListener("input", renderSVD));
+  document.querySelectorAll("[data-svd]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [a, b, c, d] = btn.dataset.svd.split(",");
+      $("svd-a").value = a; $("svd-b").value = b; $("svd-c").value = c; $("svd-d").value = d;
+      renderSVD();
+    });
+  });
+
+  // ==================== 02. BAYES & FANOUT ====================
+  function renderBayes() {
+    const pD = parseFloat($("by-p").value) / 100;
+    const tp = parseFloat($("by-tp").value) / 100;
+    const fp = parseFloat($("by-fp").value) / 100;
+    $("v-by-p").textContent = (pD * 100).toFixed(2) + "%";
+    $("v-by-tp").textContent = (tp * 100).toFixed(1) + "%";
+    $("v-by-fp").textContent = (fp * 100).toFixed(2) + "%";
+
+    const num = pD * tp;
+    const den = num + (1 - pD) * fp;
+    const post = den > 0 ? num / den : 0;
+    $("m-by-post").textContent = (post * 100).toFixed(2) + "%";
+    $("m-by-false").textContent = ((1 - post) * 100).toFixed(2) + "%";
+
+    const svgB = $("svg-bayes");
+    clear(svgB);
+    const barX = 24, barY = 58, barW = 472, barH = 44;
+    const wTrue = Math.max(2, barW * post);
+    svgB.appendChild(el("text", { x: barX, y: 34, "font-size": 12.5, "font-weight": 700, fill: css("--ink") }, "所有触发告警中的真实构成（左：真故障，右：误报）"));
+    svgB.appendChild(el("rect", { x: barX, y: barY, width: wTrue, height: barH, rx: 6, fill: css("--green") }));
+    svgB.appendChild(el("rect", { x: barX + wTrue, y: barY, width: Math.max(0, barW - wTrue), height: barH, rx: 6, fill: css("--red"), "fill-opacity": 0.78 }));
+    svgB.appendChild(el("text", { x: barX + 6, y: barY + barH + 24, "font-size": 12, fill: css("--green"), "font-weight": 700 }, `真阳性：${(post * 100).toFixed(2)}%`));
+    svgB.appendChild(el("text", { x: barX + barW - 6, y: barY + barH + 24, "text-anchor": "end", "font-size": 12, fill: css("--red"), "font-weight": 700 }, `假阳性误报：${((1 - post) * 100).toFixed(2)}%`));
+    svgB.appendChild(el("text", { x: barX, y: 164, "font-size": 11.5, fill: css("--muted") }, `每 100,000 次检测约触发 ${Math.round(den * 100000)} 条告警，其中真实故障仅 ${Math.round(num * 100000)} 条。`));
+
+    // Fan-out
+    const N = parseInt($("fo-n").value, 10);
+    const p = parseFloat($("fo-p").value) / 100;
+    $("v-fo-n").textContent = N;
+    $("v-fo-p").textContent = (p * 100).toFixed(2) + "%";
+    const hit = 1 - Math.pow(1 - p, N);
+    const reqP = 1 - Math.pow(0.99, 1 / N);
+    $("m-fo-hit").textContent = (hit * 100).toFixed(1) + "%";
+    $("m-fo-req").textContent = (reqP * 100).toFixed(4) + "%";
+
+    const svgF = $("svg-fanout");
+    clear(svgF);
+    const { gx, gy } = drawAxes(svgF, { x: 46, y: 20, w: 452, h: 158 }, 1, 200, 0, 100, "扇出节点数 N", "整单慢请求率 (%)", [1, 50, 100, 150, 200], [0, 25, 50, 75, 100]);
+    const pts = [];
+    for (let n = 1; n <= 200; n += 2) pts.push([n, 100 * (1 - Math.pow(1 - p, n))]);
+    svgF.appendChild(el("path", { d: polyPath(pts, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.4 }));
+    svgF.appendChild(el("circle", { cx: gx(N), cy: gy(hit * 100), r: 5, fill: css("--red") }));
+    svgF.appendChild(el("text", { x: Math.min(430, gx(N) + 8), y: Math.max(34, gy(hit * 100) - 8), "font-size": 11.5, "font-weight": 700, fill: css("--red") }, `N=${N}: ${(hit * 100).toFixed(1)}%`));
+
+    $("note-bayes").innerHTML = `<strong>当前数学判断：</strong>故障基率仅 ${(pD * 100).toFixed(2)}% 时，即便检出率达 ${(tp * 100).toFixed(1)}%，单条告警为真故障的概率也只有 <b>${(post * 100).toFixed(2)}%</b>；同时 ${N} 路并行扇出会把 ${(p * 100).toFixed(1)}% 的单机尾延迟放大到整单 <b>${(hit * 100).toFixed(1)}%</b>。`;
+  }
+  ["by-p", "by-tp", "by-fp", "fo-n", "fo-p"].forEach((id) => $(id).addEventListener("input", renderBayes));
+
+  // ==================== 03. QUEUE & USL ====================
+  function erlangC(c, rho) {
+    const a = c * rho;
+    let sum = 0, term = 1;
+    for (let k = 0; k < c; k++) {
+      if (k > 0) term *= a / k;
+      sum += term;
+    }
+    const last = term * (a / c) / (1 - rho);
+    return last / (sum + last);
+  }
+  function renderQueue() {
+    const rho = parseFloat($("q-rho").value);
+    const c = parseInt($("q-c").value, 10);
+    const cs2 = parseFloat($("q-cs2").value);
+    $("v-q-rho").textContent = rho.toFixed(2);
+    $("v-q-c").textContent = c;
+    $("v-q-cs2").textContent = cs2.toFixed(1);
+
+    const varFactor = 0.5 * (1 + cs2); // Poisson arrival ca^2 = 1
+    const ec = erlangC(c, rho);
+    const wqShared = (ec / (c * (1 - rho))) * varFactor;
+    const wqSep = (rho / (1 - rho)) * varFactor;
+    $("m-q-ec").textContent = (ec * 100).toFixed(1) + "%";
+    $("m-q-wq").textContent = wqShared.toFixed(2) + "×";
+    $("m-q-sep").textContent = wqSep.toFixed(2) + "×";
+
+    const svgQ = $("svg-queue");
+    clear(svgQ);
+    const maxY = Math.min(24, Math.max(6, Math.ceil(wqSep * 1.4)));
+    const { gx, gy } = drawAxes(svgQ, { x: 46, y: 20, w: 452, h: 158 }, 0.1, 0.95, 0, maxY, "利用率 ρ", "Wq / E[S]", [0.1, 0.3, 0.5, 0.7, 0.9], [0, Math.round(maxY / 2), maxY]);
+    const pShared = [], pSep = [];
+    for (let r = 0.1; r <= 0.94; r += 0.02) {
+      const y1 = Math.min(maxY, (erlangC(c, r) / (c * (1 - r))) * varFactor);
+      const y2 = Math.min(maxY, (r / (1 - r)) * varFactor);
+      pShared.push([r, y1]);
+      pSep.push([r, y2]);
+    }
+    svgQ.appendChild(el("path", { d: polyPath(pSep, gx, gy), fill: "none", stroke: css("--red"), "stroke-width": 2, "stroke-dasharray": "5,4" }));
+    svgQ.appendChild(el("path", { d: polyPath(pShared, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.6 }));
+    svgQ.appendChild(el("circle", { cx: gx(rho), cy: gy(Math.min(maxY, wqShared)), r: 4.5, fill: css("--blue") }));
+    svgQ.appendChild(el("circle", { cx: gx(rho), cy: gy(Math.min(maxY, wqSep)), r: 4.5, fill: css("--red") }));
+
+    // USL
+    const alpha = parseFloat($("u-a").value);
+    const beta = parseFloat($("u-b").value);
+    $("v-u-a").textContent = alpha.toFixed(3);
+    $("v-u-b").textContent = beta.toFixed(4);
+    const usl = (n) => n / (1 + alpha * (n - 1) + beta * n * (n - 1));
+    const nStar = beta > 0 ? Math.sqrt((1 - alpha) / beta) : Infinity;
+    const cMax = Number.isFinite(nStar) ? usl(nStar) : usl(64);
+    const c64 = usl(64);
+    $("m-u-nstar").textContent = Number.isFinite(nStar) ? nStar.toFixed(1) : "∞ (Amdahl)";
+    $("m-u-cmax").textContent = cMax.toFixed(2) + "×";
+    $("m-u-c64").textContent = (100 * c64 / cMax).toFixed(0) + "%";
+
+    const svgU = $("svg-usl");
+    clear(svgU);
+    const yTop = Math.max(10, Math.ceil(Math.max(cMax, usl(64)) * 1.25));
+    const { gx: ux, gy: uy } = drawAxes(svgU, { x: 46, y: 20, w: 452, h: 185 }, 1, 64, 0, yTop, "并发核心 / 节点数 N", "加速比 C(N)", [1, 16, 32, 48, 64], [0, Math.round(yTop / 2), yTop]);
+    const pUsl = [], pAmd = [];
+    for (let n = 1; n <= 64; n++) {
+      pUsl.push([n, usl(n)]);
+      pAmd.push([n, Math.min(yTop, n / (1 + alpha * (n - 1)))]);
+    }
+    svgU.appendChild(el("path", { d: polyPath(pAmd, ux, uy), fill: "none", stroke: css("--slate"), "stroke-width": 1.6, "stroke-dasharray": "4,4" }));
+    svgU.appendChild(el("path", { d: polyPath(pUsl, ux, uy), fill: "none", stroke: css("--amber"), "stroke-width": 2.6 }));
+    if (Number.isFinite(nStar) && nStar <= 64) {
+      svgU.appendChild(el("circle", { cx: ux(nStar), cy: uy(cMax), r: 5, fill: css("--red") }));
+      svgU.appendChild(el("text", { x: Math.min(410, ux(nStar) + 8), y: Math.max(34, uy(cMax) - 8), "font-size": 11.5, "font-weight": 700, fill: css("--red") }, `拐点 N*=${nStar.toFixed(1)}`));
+    }
+    const ratio = wqShared > 1e-6 ? (wqSep / wqShared).toFixed(1) : "1.0";
+    $("note-queue").innerHTML = `<strong>当前数学判断：</strong>在 ρ=${rho.toFixed(2)}、c=${c} 下，共享队列排队等待比 ${c} 条独立分片队列短 <b>${ratio} 倍</b>；USL 在 β=${beta.toFixed(4)} 时于 <b>N*=${Number.isFinite(nStar) ? nStar.toFixed(1) : "∞"}</b> 见顶，继续加并发总吞吐反而下滑。`;
+  }
+  ["q-rho", "q-c", "q-cs2", "u-a", "u-b"].forEach((id) => $(id).addEventListener("input", renderQueue));
+
+  // ==================== 04. BLOOM & BIRTHDAY ====================
+  function renderBloom() {
+    const mn = parseInt($("bf-mn").value, 10);
+    const kCur = parseInt($("bf-k").value, 10);
+    $("v-bf-mn").textContent = mn;
+    $("v-bf-k").textContent = kCur;
+    const fpr = (k) => Math.pow(1 - Math.exp(-k / mn), k);
+    const kStar = mn * Math.LN2;
+    const fCur = fpr(kCur);
+    const fMin = Math.pow(0.5, kStar);
+    $("m-bf-fpr").textContent = (fCur * 100).toFixed(3) + "%";
+    $("m-bf-kstar").textContent = kStar.toFixed(2);
+    $("m-bf-min").textContent = (fMin * 100).toFixed(3) + "%";
+
+    const svgB = $("svg-bloom");
+    clear(svgB);
+    const pts = [];
+    for (let k = 1; k <= 18; k++) pts.push([k, Math.max(-7, Math.log10(Math.max(1e-7, fpr(k))))]);
+    const { gx, gy } = drawAxes(svgB, { x: 48, y: 20, w: 450, h: 165 }, 1, 18, -6, 0, "哈希函数个数 k", "log₁₀(假阳性率)", [1, 4, 7, 10, 14, 18], [-6, -4, -2, 0]);
+    svgB.appendChild(el("path", { d: polyPath(pts, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.4 }));
+    if (kStar <= 18) {
+      svgB.appendChild(el("line", { x1: gx(kStar), y1: 20, x2: gx(kStar), y2: 185, stroke: css("--green"), "stroke-dasharray": "4,3", "stroke-width": 1.6 }));
+      svgB.appendChild(el("text", { x: Math.min(430, gx(kStar) + 5), y: 34, "font-size": 11, "font-weight": 700, fill: css("--green") }, `k*=${kStar.toFixed(1)}`));
+    }
+    const yCur = Math.max(-6, Math.log10(Math.max(1e-7, fCur)));
+    svgB.appendChild(el("circle", { cx: gx(kCur), cy: gy(yCur), r: 5, fill: css("--red") }));
+
+    // Birthday
+    const bits = parseInt($("bd-bits").value, 10);
+    const logN = parseFloat($("bd-n").value);
+    const n = Math.pow(10, logN);
+    $("v-bd-n").textContent = `10^${logN.toFixed(1)} (${n.toExponential(1)})`;
+    // log2(M) = bits -> ln(M) = bits * ln2
+    const lnM = bits * Math.LN2;
+    const exponent = Math.exp(2 * Math.log(n) - Math.log(2) - lnM);
+    const pColl = exponent > 50 ? 1.0 : (exponent < 1e-12 ? exponent : 1 - Math.exp(-exponent));
+    const n50 = Math.exp(0.5 * (lnM + Math.log(2 * Math.LN2)));
+    $("m-bd-p").textContent = pColl < 1e-4 ? pColl.toExponential(2) : (pColl * 100).toFixed(2) + "%";
+    $("m-bd-n50").textContent = n50.toExponential(2);
+
+    const svgD = $("svg-bday");
+    clear(svgD);
+    const { gx: dx, gy: dy } = drawAxes(svgD, { x: 48, y: 20, w: 450, h: 145 }, 3, 15, 0, 100, "样本规模 log₁₀(n)", "碰撞概率 (%)", [3, 6, 9, 12, 15], [0, 50, 100]);
+    const bpts = [];
+    for (let lx = 3; lx <= 15; lx += 0.25) {
+      const nv = Math.pow(10, lx);
+      const ex = Math.exp(2 * Math.log(nv) - Math.log(2) - lnM);
+      const pv = ex > 50 ? 1 : 1 - Math.exp(-ex);
+      bpts.push([lx, pv * 100]);
+    }
+    svgD.appendChild(el("path", { d: polyPath(bpts, dx, dy), fill: "none", stroke: css("--purple"), "stroke-width": 2.4 }));
+    svgD.appendChild(el("circle", { cx: dx(logN), cy: dy(pColl * 100), r: 5, fill: css("--red") }));
+
+    $("note-bloom").innerHTML = `<strong>当前数学判断：</strong>每键 ${mn} bit 时最优哈希数是 <b>k*=${kStar.toFixed(2)}</b>（谷底误报率 ${(fMin * 100).toFixed(3)}%）；${bits} 位空间在约 <b>${n50.toExponential(2)}</b> 条记录时碰撞概率突破 50%，而非空间总数 2^${bits}。`;
+  }
+  ["bf-mn", "bf-k", "bd-bits", "bd-n"].forEach((id) => $(id).addEventListener("input", renderBloom));
+
+  // ==================== 05. PID & AIMD ====================
+  function renderPID() {
+    const kp = parseFloat($("pid-p").value);
+    const ki = parseFloat($("pid-i").value);
+    const kd = parseFloat($("pid-d").value);
+    const lag = parseInt($("pid-lag").value, 10);
+    $("v-pid-p").textContent = kp.toFixed(2);
+    $("v-pid-i").textContent = ki.toFixed(2);
+    $("v-pid-d").textContent = kd.toFixed(2);
+    $("v-pid-lag").textContent = lag;
+
+    // Step load 10 -> 15 at t=5, discrete plant with delay lag
+    const T = 60, target = 15;
+    const N = new Array(T + 1).fill(10);
+    const cmdQ = new Array(lag + 1).fill(10);
+    let integ = 0, prevY = 10, maxN = 10;
+    for (let t = 0; t < T; t++) {
+      const ref = t < 5 ? 10 : target;
+      const y = N[Math.max(0, t - lag)];
+      const e = ref - y;
+      integ = Math.max(-15, Math.min(15, integ + e));
+      const dy = y - prevY;
+      prevY = y;
+      const u = Math.max(2, Math.min(35, 10 + kp * e + ki * integ - kd * dy));
+      cmdQ.push(u);
+      const applied = cmdQ.shift();
+      N[t + 1] = 0.65 * N[t] + 0.35 * applied;
+      if (N[t + 1] > maxN) maxN = N[t + 1];
+    }
+    const os = Math.max(0, ((maxN - target) / 5) * 100);
+    $("m-pid-os").textContent = os.toFixed(1) + "%";
+    $("m-pid-end").textContent = N[T].toFixed(2);
+
+    const svgP = $("svg-pid");
+    clear(svgP);
+    const yHi = Math.max(22, Math.ceil(maxN * 1.12));
+    const { gx, gy } = drawAxes(svgP, { x: 44, y: 18, w: 454, h: 145 }, 0, T, 5, yHi, "控制周期 t", "实例数 Nₜ", [0, 15, 30, 45, 60], [5, 15, yHi]);
+    svgP.appendChild(el("line", { x1: gx(0), y1: gy(target), x2: gx(T), y2: gy(target), stroke: css("--green"), "stroke-dasharray": "5,4", "stroke-width": 1.6 }));
+    const pts = N.map((v, i) => [i, Math.min(yHi, Math.max(5, v))]);
+    svgP.appendChild(el("path", { d: polyPath(pts, gx, gy), fill: "none", stroke: os > 60 ? css("--red") : css("--blue"), "stroke-width": 2.4 }));
+
+    // AIMD vs AIAD phase plane (C = 100)
+    const b = parseFloat($("ai-b").value);
+    const x10 = parseFloat($("ai-x1").value);
+    const x20 = 80 - x10;
+    $("v-ai-b").textContent = b.toFixed(2);
+    $("v-ai-x1").textContent = x10;
+
+    const C = 100;
+    function simFlow(mode) {
+      let x1 = x10, x2 = x20;
+      const tr = [[x1, x2]];
+      for (let i = 0; i < 65; i++) {
+        if (x1 + x2 < C) {
+          x1 += 3; x2 += 3;
+        } else if (mode === "aimd") {
+          x1 *= b; x2 *= b;
+        } else {
+          x1 = Math.max(2, x1 - 18); x2 = Math.max(2, x2 - 18);
+        }
+        tr.push([x1, x2]);
+      }
+      const jain = Math.pow(x1 + x2, 2) / (2 * (x1 * x1 + x2 * x2));
+      return { tr, jain };
+    }
+    const aimd = simFlow("aimd");
+    const aiad = simFlow("aiad");
+    $("m-ai-jain").textContent = aimd.jain.toFixed(4);
+    $("m-ai-aiad").textContent = aiad.jain.toFixed(4);
+
+    const svgA = $("svg-aimd");
+    clear(svgA);
+    const { gx: ax, gy: ay } = drawAxes(svgA, { x: 46, y: 18, w: 260, h: 235 }, 0, 100, 0, 100, "流 1 速率 x₁", "流 2 速率 x₂", [0, 50, 100], [0, 50, 100]);
+    // Fairness line x1 = x2 and capacity line x1 + x2 = 100
+    svgA.appendChild(el("line", { x1: ax(0), y1: ay(0), x2: ax(100), y2: ay(100), stroke: css("--green"), "stroke-dasharray": "4,3", "stroke-width": 1.5 }));
+    svgA.appendChild(el("line", { x1: ax(0), y1: ay(100), x2: ax(100), y2: ay(0), stroke: css("--amber"), "stroke-dasharray": "4,3", "stroke-width": 1.5 }));
+    svgA.appendChild(el("path", { d: polyPath(aiad.tr, ax, ay), fill: "none", stroke: css("--red"), "stroke-width": 1.6, "stroke-dasharray": "3,3" }));
+    svgA.appendChild(el("path", { d: polyPath(aimd.tr, ax, ay), fill: "none", stroke: css("--blue"), "stroke-width": 2.2 }));
+    svgA.appendChild(el("circle", { cx: ax(50), cy: ay(50), r: 5, fill: css("--green") }));
+    svgA.appendChild(el("text", { x: 324, y: 76, "font-size": 12, "font-weight": 700, fill: css("--blue") }, "— AIMD（收敛至公平点）"));
+    svgA.appendChild(el("text", { x: 324, y: 102, "font-size": 12, "font-weight": 700, fill: css("--red") }, "-- AIAD（沿平行线往返）"));
+    svgA.appendChild(el("text", { x: 324, y: 128, "font-size": 11.5, fill: css("--green") }, "绿虚线：公平线 x₁ = x₂"));
+    svgA.appendChild(el("text", { x: 324, y: 152, "font-size": 11.5, fill: css("--amber") }, "橙虚线：满载线 x₁ + x₂ = C"));
+
+    $("note-pid").innerHTML = `<strong>当前数学判断：</strong>延迟 d=${lag} 周期下峰值超调 <b>${os.toFixed(1)}%</b>（终态 ${N[T].toFixed(2)} vs 目标 15）；在 TCP 相平面中，AIMD 每次乘性减把双流差值压缩为 b=${b.toFixed(2)} 倍，Jain 公平指数收敛至 <b>${aimd.jain.toFixed(4)}</b>，而 AIAD 永远停在 <b>${aiad.jain.toFixed(4)}</b>。`;
+  }
+  ["pid-p", "pid-i", "pid-d", "pid-lag", "ai-b", "ai-x1"].forEach((id) => $(id).addEventListener("input", renderPID));
+  document.querySelectorAll("[data-pid]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [p, i, d, l] = btn.dataset.pid.split(",");
+      $("pid-p").value = p; $("pid-i").value = i; $("pid-d").value = d; $("pid-lag").value = l;
+      renderPID();
+    });
+  });
+
+  // ==================== 06. OPTIMIZERS ====================
+  function renderOpt() {
+    const kappa = parseFloat($("opt-k").value);
+    const lr = parseFloat($("opt-lr").value);
+    const beta1 = parseFloat($("opt-m").value);
+    $("v-opt-k").textContent = kappa;
+    $("v-opt-lr").textContent = lr.toFixed(3);
+    $("v-opt-m").textContent = beta1.toFixed(2);
+    const lim = 2 / kappa;
+    $("m-opt-lim").textContent = lim.toFixed(3);
+
+    const f = (x, y) => 0.5 * (x * x + kappa * y * y);
+    const start = [-2.6, 0.85];
+    const steps = 60;
+
+    // SGD
+    const pSgd = [[...start]];
+    let [sx, sy] = start;
+    for (let t = 0; t < steps; t++) {
+      sx -= lr * sx;
+      sy -= lr * kappa * sy;
+      if (Math.abs(sx) > 10 || Math.abs(sy) > 10) { pSgd.push([Math.max(-3.5, Math.min(3.5, sx)), Math.max(-1.4, Math.min(1.4, sy))]); break; }
+      pSgd.push([sx, sy]);
+    }
+    // Momentum
+    const pMom = [[...start]];
+    let [mx, my] = start, vx = 0, vy = 0;
+    for (let t = 0; t < steps; t++) {
+      vx = beta1 * vx + mx;
+      vy = beta1 * vy + kappa * my;
+      mx -= lr * vx;
+      my -= lr * vy;
+      if (Math.abs(mx) > 10 || Math.abs(my) > 10) { pMom.push([Math.max(-3.5, Math.min(3.5, mx)), Math.max(-1.4, Math.min(1.4, my))]); break; }
+      pMom.push([mx, my]);
+    }
+    // AdamW
+    const pAdam = [[...start]];
+    let [ax, ay] = start, m1x = 0, m1y = 0, v1x = 0, v1y = 0;
+    const alr = 0.18, b1 = 0.9, b2 = 0.999, wd = 0.01;
+    for (let t = 1; t <= steps; t++) {
+      const gx = ax, gy = kappa * ay;
+      m1x = b1 * m1x + (1 - b1) * gx;
+      m1y = b1 * m1y + (1 - b1) * gy;
+      v1x = b2 * v1x + (1 - b2) * gx * gx;
+      v1y = b2 * v1y + (1 - b2) * gy * gy;
+      const mhx = m1x / (1 - Math.pow(b1, t));
+      const mhy = m1y / (1 - Math.pow(b1, t));
+      const vhx = v1x / (1 - Math.pow(b2, t));
+      const vhy = v1y / (1 - Math.pow(b2, t));
+      ax = ax * (1 - alr * wd) - alr * mhx / (Math.sqrt(vhx) + 1e-8);
+      ay = ay * (1 - alr * wd) - alr * mhy / (Math.sqrt(vhy) + 1e-8);
+      pAdam.push([ax, ay]);
+    }
+
+    const fSgd = f(sx, sy), fMom = f(mx, my), fAdam = f(ax, ay);
+    $("m-opt-sgd").textContent = fSgd > 100 ? "发散" : fSgd.toExponential(1);
+    $("m-opt-mom").textContent = fMom > 100 ? "发散" : fMom.toExponential(1);
+    $("m-opt-adam").textContent = fAdam.toExponential(1);
+
+    const svg = $("svg-opt");
+    clear(svg);
+    const { gx, gy } = drawAxes(svg, { x: 48, y: 20, w: 564, h: 285 }, -3.2, 3.2, -1.3, 1.3, "平缓方向 x", "陡峭方向 y", [-3, -1.5, 0, 1.5, 3], [-1, 0, 1]);
+    // Contours
+    [0.2, 0.8, 2.5, 6, 12].forEach((lv) => {
+      const rx = Math.sqrt(2 * lv);
+      const ry = Math.sqrt(2 * lv / kappa);
+      svg.appendChild(el("ellipse", {
+        cx: gx(0), cy: gy(0),
+        rx: (rx / 6.4) * 564,
+        ry: (ry / 2.6) * 285,
+        fill: "none", stroke: css("--border"), "stroke-width": 1.1
+      }));
+    });
+    svg.appendChild(el("path", { d: polyPath(pSgd, gx, gy), fill: "none", stroke: css("--red"), "stroke-width": 2 }));
+    svg.appendChild(el("path", { d: polyPath(pMom, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.2 }));
+    svg.appendChild(el("path", { d: polyPath(pAdam, gx, gy), fill: "none", stroke: css("--green"), "stroke-width": 2.4 }));
+    svg.appendChild(el("circle", { cx: gx(0), cy: gy(0), r: 4.5, fill: css("--ink") }));
+
+    $("note-opt").innerHTML = `<strong>当前数学判断：</strong>最大曲率 L = κ = ${kappa}，SGD 严格稳定上界为 <b>2/L = ${lim.toFixed(3)}</b>；当前步长 η = ${lr.toFixed(3)} ${lr >= lim ? "已越过红线，陡峭方向必然发散" : "落在稳定区内，但受条件数限制呈之字震荡"}，而 AdamW 逐坐标归一化二阶矩后直接对齐山谷轴线。`;
+  }
+  ["opt-k", "opt-lr", "opt-m"].forEach((id) => $(id).addEventListener("input", renderOpt));
+
+  // ==================== 07. BANACH ====================
+  function renderBanach() {
+    const g = parseFloat($("bn-g").value);
+    const x0 = parseFloat($("bn-x0").value);
+    $("v-bn-g").textContent = g.toFixed(2);
+    $("v-bn-x0").textContent = x0.toFixed(2);
+
+    // T(x) = 1 - g * (x - 1) -> fixed point x* = 1, slope = -g (oscillating cobweb)
+    const T = (x) => 1 - g * (x - 1);
+    const xs = [x0];
+    for (let k = 0; k < 25; k++) xs.push(T(xs[xs.length - 1]));
+
+    const e20 = Math.abs(xs[20] - 1);
+    $("m-bn-e20").textContent = e20 > 1e4 ? ">10⁴" : e20.toExponential(2);
+    $("m-bn-steps").textContent = g < 1 ? Math.ceil(Math.log(1e-6 / Math.max(1e-9, Math.abs(x0 - 1))) / Math.log(g)) : "不收敛";
+
+    const svgC = $("svg-cobweb");
+    clear(svgC);
+    const { gx, gy } = drawAxes(svgC, { x: 44, y: 18, w: 454, h: 240 }, 0, 2, 0, 2, "xₖ", "xₖ₊₁ = T(xₖ)", [0, 0.5, 1, 1.5, 2], [0, 0.5, 1, 1.5, 2]);
+    svgC.appendChild(el("line", { x1: gx(0), y1: gy(0), x2: gx(2), y2: gy(2), stroke: css("--slate"), "stroke-dasharray": "4,3", "stroke-width": 1.6 }));
+    // T(x) line clipped to [0,2]
+    const tpts = [];
+    for (let x = 0; x <= 2; x += 0.04) {
+      const y = T(x);
+      if (y >= 0 && y <= 2) tpts.push([x, y]);
+    }
+    svgC.appendChild(el("path", { d: polyPath(tpts, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.4 }));
+    const cob = [[xs[0], 0]];
+    for (let k = 0; k < 14; k++) {
+      const y = Math.max(0, Math.min(2, xs[k + 1]));
+      const x = Math.max(0, Math.min(2, xs[k]));
+      cob.push([x, y], [y, y]);
+    }
+    svgC.appendChild(el("path", { d: polyPath(cob, gx, gy), fill: "none", stroke: g < 1 ? css("--teal") : css("--red"), "stroke-width": 1.8 }));
+    svgC.appendChild(el("circle", { cx: gx(1), cy: gy(1), r: 4.5, fill: css("--amber") }));
+
+    const svgE = $("svg-bnerr");
+    clear(svgE);
+    const { gx: ex, gy: ey } = drawAxes(svgE, { x: 48, y: 18, w: 450, h: 240 }, 0, 20, -8, 3, "迭代步数 k", "log₁₀|xₖ − x*|", [0, 5, 10, 15, 20], [-8, -5, -2, 0, 3]);
+    const epts = [];
+    for (let k = 0; k <= 20; k++) {
+      const lv = Math.max(-8, Math.min(3, Math.log10(Math.max(1e-10, Math.abs(xs[k] - 1)))));
+      epts.push([k, lv]);
+    }
+    svgE.appendChild(el("path", { d: polyPath(epts, ex, ey), fill: "none", stroke: g < 1 ? css("--green") : css("--red"), "stroke-width": 2.5 }));
+    $("note-banach").innerHTML = `<strong>当前数学判断：</strong>${g < 1 ? `映射满足压缩率 γ = ${g.toFixed(2)} < 1，误差严格按 γᵏ 指数收缩，这也是 PageRank 与 Bellman 最优算子必然收敛的共同定理。` : `斜率 |T'(x*)| = ${g.toFixed(2)} ≥ 1，破坏 Banach 压缩条件，蛛网螺旋向外发散。`}`;
+  }
+  ["bn-g", "bn-x0"].forEach((id) => $(id).addEventListener("input", renderBanach));
+
+  // ==================== 08. ATTENTION & ROPE ====================
+  function renderAttn() {
+    const dk = parseInt($("at-dk").value, 10);
+    const tau = parseFloat($("at-tau").value);
+    $("v-at-dk").textContent = dk;
+    $("v-at-tau").textContent = tau.toFixed(2);
+
+    // Deterministic unit-variance raw logits representing N(0,1) normalized scores
+    const baseZ = [-1.42, -0.58, 0.15, 0.88, 1.54, -0.21, 0.44, -0.95];
+    function softmax(arr) {
+      const m = Math.max(...arr);
+      const ex = arr.map((v) => Math.exp(v - m));
+      const s = ex.reduce((a, b) => a + b, 0);
+      return ex.map((v) => v / s);
+    }
+    function entropy(ps) {
+      return -ps.reduce((acc, p) => acc + (p > 1e-15 ? p * Math.log2(p) : 0), 0);
+    }
+    const pScaled = softmax(baseZ.map((z) => z / tau));
+    const pUnscaled = softmax(baseZ.map((z) => (z * Math.sqrt(dk)) / tau));
+    const hS = entropy(pScaled), hU = entropy(pUnscaled);
+    $("m-at-hs").textContent = hS.toFixed(2);
+    $("m-at-hu").textContent = hU.toFixed(3);
+    $("m-at-pmax").textContent = (Math.max(...pUnscaled) * 100).toFixed(2) + "%";
+
+    const svgA = $("svg-attn");
+    clear(svgA);
+    const { gx, gy } = drawAxes(svgA, { x: 44, y: 18, w: 454, h: 160 }, 0, 8, 0, 1, "Key 槽位 i", "注意力权重", [1, 2, 3, 4, 5, 6, 7], [0, 0.5, 1]);
+    for (let i = 0; i < 8; i++) {
+      const x0 = gx(i + 0.15);
+      const bw = 18;
+      const h1 = pScaled[i] * 160;
+      const h2 = pUnscaled[i] * 160;
+      svgA.appendChild(el("rect", { x: x0, y: gy(pScaled[i]), width: bw, height: h1, fill: css("--blue"), rx: 3 }));
+      svgA.appendChild(el("rect", { x: x0 + bw + 3, y: gy(pUnscaled[i]), width: bw, height: h2, fill: css("--red"), "fill-opacity": 0.78, rx: 3 }));
+    }
+
+    // RoPE
+    const m = parseInt($("rp-m").value, 10);
+    const n = parseInt($("rp-n").value, 10);
+    $("v-rp-m").textContent = m;
+    $("v-rp-n").textContent = n;
+    const th = 0.22;
+    const q = [0.92, 0.39], k = [0.55, 0.83];
+    const rot = (v, ang) => [v[0] * Math.cos(ang) - v[1] * Math.sin(ang), v[0] * Math.sin(ang) + v[1] * Math.cos(ang)];
+    const qm = rot(q, m * th), kn = rot(k, n * th);
+    const dotAbs = qm[0] * kn[0] + qm[1] * kn[1];
+    const kRel = rot(k, (n - m) * th);
+    const dotRel = q[0] * kRel[0] + q[1] * kRel[1];
+    const err = Math.abs(dotAbs - dotRel);
+    $("m-rp-diff").textContent = n - m;
+    $("m-rp-dot").textContent = dotAbs.toFixed(4);
+    $("m-rp-err").textContent = err.toExponential(1);
+
+    const svgR = $("svg-rope");
+    clear(svgR);
+    const cx = 260, cy = 112, R = 84;
+    svgR.appendChild(el("circle", { cx, cy, r: R, fill: "none", stroke: css("--border"), "stroke-dasharray": "4,3" }));
+    svgR.appendChild(el("line", { x1: cx - R - 18, y1: cy, x2: cx + R + 18, y2: cy, stroke: css("--grid-line") }));
+    svgR.appendChild(el("line", { x1: cx, y1: cy - R - 12, x2: cx, y2: cy + R + 12, stroke: css("--grid-line") }));
+    svgR.appendChild(el("line", { x1: cx, y1: cy, x2: cx + qm[0] * R, y2: cy - qm[1] * R, stroke: css("--blue"), "stroke-width": 2.8 }));
+    svgR.appendChild(el("circle", { cx: cx + qm[0] * R, cy: cy - qm[1] * R, r: 4.5, fill: css("--blue") }));
+    svgR.appendChild(el("text", { x: cx + qm[0] * R + 8, y: cy - qm[1] * R, "font-size": 12, "font-weight": 700, fill: css("--blue") }, `R_${m} q`));
+    svgR.appendChild(el("line", { x1: cx, y1: cy, x2: cx + kn[0] * R, y2: cy - kn[1] * R, stroke: css("--purple"), "stroke-width": 2.8 }));
+    svgR.appendChild(el("circle", { cx: cx + kn[0] * R, cy: cy - kn[1] * R, r: 4.5, fill: css("--purple") }));
+    svgR.appendChild(el("text", { x: cx + kn[0] * R + 8, y: cy - kn[1] * R, "font-size": 12, "font-weight": 700, fill: css("--purple") }, `R_${n} k`));
+
+    $("note-attn").innerHTML = `<strong>当前数学判断：</strong>dₖ=${dk} 时不除以 √dₖ=${Math.sqrt(dk).toFixed(1)} 会把 Softmax 熵从 <b>${hS.toFixed(2)} bits</b> 压塌至 <b>${hU.toFixed(3)} bits</b>（近乎 one-hot、梯度消失）；RoPE 将绝对位置 m=${m}, n=${n} 转为夹角差 (n−m)θ，代数恒等误差仅 ${err.toExponential(1)}。`;
+  }
+  ["at-dk", "at-tau", "rp-m", "rp-n"].forEach((id) => $(id).addEventListener("input", renderAttn));
+
+  // ==================== 09. BANDITS ====================
+  let banditSeed = 20261229;
+  function mulberry32(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s += 0x6D2B79F5;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function sampleGamma(shape, rng) {
+    if (shape < 1) return sampleGamma(shape + 1, rng) * Math.pow(rng(), 1 / shape);
+    const d = shape - 1 / 3, c = 1 / Math.sqrt(9 * d);
+    while (true) {
+      let u1 = Math.max(1e-12, rng()), u2 = rng();
+      let x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      let v = 1 + c * x;
+      if (v <= 0) continue;
+      v = v * v * v;
+      const u = rng();
+      if (u < 1 - 0.0331 * x * x * x * x) return d * v;
+      if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+    }
+  }
+  function sampleBeta(a, b, rng) {
+    const x = sampleGamma(a, rng), y = sampleGamma(b, rng);
+    return x / (x + y);
+  }
+  function renderBandit() {
+    const T = parseInt($("bd-t").value, 10);
+    const eps = parseFloat($("bd-eps").value);
+    $("v-bd-t").textContent = T;
+    $("v-bd-eps").textContent = eps.toFixed(2);
+    const mus = [0.25, 0.42, 0.55, 0.68, 0.78];
+    const muStar = 0.78, K = mus.length;
+
+    function runAlgo(kind, seed) {
+      const rng = mulberry32(seed);
+      const cnt = new Array(K).fill(0), rew = new Array(K).fill(0);
+      const reg = [];
+      let cum = 0, optHits = 0;
+      for (let t = 1; t <= T; t++) {
+        let a = 0;
+        if (kind === "eg") {
+          if (rng() < eps) a = Math.floor(rng() * K);
+          else {
+            let best = -1;
+            for (let i = 0; i < K; i++) {
+              const q = cnt[i] ? rew[i] / cnt[i] : 0;
+              if (q > best) { best = q; a = i; }
+            }
+          }
+        } else if (kind === "ucb") {
+          if (t <= K) a = t - 1;
+          else {
+            let best = -1;
+            for (let i = 0; i < K; i++) {
+              const u = rew[i] / cnt[i] + Math.sqrt((2 * Math.log(t)) / cnt[i]);
+              if (u > best) { best = u; a = i; }
+            }
+          }
+        } else {
+          let best = -1;
+          for (let i = 0; i < K; i++) {
+            const s = sampleBeta(1 + rew[i], 1 + cnt[i] - rew[i], rng);
+            if (s > best) { best = s; a = i; }
+          }
+        }
+        const r = rng() < mus[a] ? 1 : 0;
+        cnt[a]++; rew[a] += r;
+        cum += (muStar - mus[a]);
+        if (a === K - 1) optHits++;
+        if (t % Math.max(1, Math.floor(T / 100)) === 0 || t === T) reg.push([t, cum]);
+      }
+      return { reg, final: cum, optRate: optHits / T };
+    }
+    const eg = runAlgo("eg", banditSeed);
+    const ucb = runAlgo("ucb", banditSeed + 7);
+    const ts = runAlgo("ts", banditSeed + 19);
+    $("m-ba-eg").textContent = eg.final.toFixed(1);
+    $("m-ba-ucb").textContent = ucb.final.toFixed(1);
+    $("m-ba-ts").textContent = ts.final.toFixed(1);
+    $("m-ba-opt").textContent = (ts.optRate * 100).toFixed(1) + "%";
+
+    const svg = $("svg-bandit");
+    clear(svg);
+    const yMax = Math.max(40, Math.ceil(Math.max(eg.final, ucb.final, ts.final) * 1.12));
+    const { gx, gy } = drawAxes(svg, { x: 48, y: 20, w: 564, h: 275 }, 0, T, 0, yMax, "交互步数 t", "累积期望后悔 R(t)", [0, Math.round(T / 4), Math.round(T / 2), Math.round(3 * T / 4), T], [0, Math.round(yMax / 2), yMax]);
+    svg.appendChild(el("path", { d: polyPath(eg.reg, gx, gy), fill: "none", stroke: css("--red"), "stroke-width": 2.4 }));
+    svg.appendChild(el("path", { d: polyPath(ucb.reg, gx, gy), fill: "none", stroke: css("--blue"), "stroke-width": 2.4 }));
+    svg.appendChild(el("path", { d: polyPath(ts.reg, gx, gy), fill: "none", stroke: css("--green"), "stroke-width": 2.6 }));
+
+    $("note-bandit").innerHTML = `<strong>当前数学判断：</strong>经过 ${T} 步，固定 ε=${eps.toFixed(2)} 仍持续随机拉次优臂导致累积后悔升至 <b>${eg.final.toFixed(1)}</b>；UCB1（<b>${ucb.final.toFixed(1)}</b>）与 Thompson 采样（<b>${ts.final.toFixed(1)}</b>）迅速锁定最优臂，曲线呈对数弯平。`;
+  }
+  ["bd-t", "bd-eps"].forEach((id) => $(id).addEventListener("input", renderBandit));
+  $("btn-bandit-seed").addEventListener("click", () => { banditSeed = (banditSeed + 9973) >>> 0; renderBandit(); });
+
+  // ==================== 10. BELLMAN & RLHF ====================
+  function renderRL() {
+    const gamma = parseFloat($("rl-g").value);
+    const iters = parseInt($("rl-k").value, 10);
+    const beta = parseFloat($("rl-beta").value);
+    $("v-rl-g").textContent = gamma.toFixed(2);
+    $("v-rl-k").textContent = iters;
+    $("v-rl-beta").textContent = beta.toFixed(2);
+
+    // 5x5 Grid World: goal (4,4)=+10 terminal, forbidden cells=-5, step=-0.2
+    const N = 5;
+    const forb = new Set(["1,1", "1,2", "2,2", "3,1", "3,3"]);
+    const dirs = [[-1, 0, "↑"], [1, 0, "↓"], [0, -1, "←"], [0, 1, "→"]];
+    let V = Array.from({ length: N }, () => new Array(N).fill(0));
+    let Pol = Array.from({ length: N }, () => new Array(N).fill("·"));
+    for (let it = 0; it < iters; it++) {
+      const nV = Array.from({ length: N }, () => new Array(N).fill(0));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (r === 4 && c === 4) { nV[r][c] = 0; Pol[r][c] = "★"; continue; }
+          let best = -1e9, bestA = "·";
+          for (const [dr, dc, sym] of dirs) {
+            const nr = Math.max(0, Math.min(N - 1, r + dr));
+            const nc = Math.max(0, Math.min(N - 1, c + dc));
+            const hitWall = (nr === r && nc === c);
+            let rew = hitWall ? -1.0 : -0.2;
+            if (nr === 4 && nc === 4) rew = 10.0;
+            else if (forb.has(`${nr},${nc}`)) rew = -5.0;
+            const q = rew + gamma * V[nr][nc];
+            if (q > best) { best = q; bestA = sym; }
+          }
+          nV[r][c] = best; Pol[r][c] = bestA;
+        }
+      }
+      V = nV;
+    }
+
+    const svgG = $("svg-grid");
+    clear(svgG);
+    const cell = 46, ox = 142, oy = 18;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = ox + c * cell, y = oy + r * cell;
+        const key = `${r},${c}`;
+        let fill = css("--card");
+        if (r === 4 && c === 4) fill = css("--green");
+        else if (forb.has(key)) fill = css("--red");
+        else {
+          const norm = Math.max(0, Math.min(1, (V[r][c] + 2) / 12));
+          fill = `rgba(37, 99, 235, ${(0.08 + norm * 0.36).toFixed(2)})`;
+        }
+        svgG.appendChild(el("rect", { x, y, width: cell - 3, height: cell - 3, rx: 6, fill, stroke: css("--border-strong"), "stroke-width": 1.2 }));
+        const tc = (r === 4 && c === 4) || forb.has(key) ? "#FFFFFF" : css("--ink");
+        svgG.appendChild(el("text", { x: x + (cell - 3) / 2, y: y + 18, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: tc }, Pol[r][c]));
+        svgG.appendChild(el("text", { x: x + (cell - 3) / 2, y: y + 35, "text-anchor": "middle", "font-size": 10.5, fill: tc }, (r === 4 && c === 4) ? "+10" : V[r][c].toFixed(1)));
+      }
+    }
+
+    // RLHF closed-form Boltzmann policy over 24 candidate responses
+    // True reward r* vs hacked proxy r_hat (one rare outlier has slightly higher proxy 2.15 but poor true reward -0.35)
+    const cands = [];
+    for (let i = 0; i < 24; i++) {
+      const rTrue = -0.6 + (i / 22) * 2.4;
+      const rProxy = i === 23 ? 2.18 : (rTrue + Math.sin(i * 1.7) * 0.12);
+      const rTrueAdj = i === 23 ? -0.35 : rTrue;
+      const pRef = i === 23 ? 0.008 : (1 - 0.008) / 23;
+      cands.push({ pRef, rProxy, rTrue: rTrueAdj });
+    }
+    function evalBeta(bVal) {
+      const logits = cands.map((c) => Math.log(c.pRef) + c.rProxy / bVal);
+      const m = Math.max(...logits);
+      const ex = logits.map((v) => Math.exp(v - m));
+      const Z = ex.reduce((a, b) => a + b, 0);
+      let eProxy = 0, eTrue = 0, kl = 0;
+      for (let i = 0; i < cands.length; i++) {
+        const pi = ex[i] / Z;
+        eProxy += pi * cands[i].rProxy;
+        eTrue += pi * cands[i].rTrue;
+        if (pi > 1e-15) kl += pi * Math.log(pi / cands[i].pRef);
+      }
+      return { eProxy, eTrue, kl };
+    }
+    const cur = evalBeta(beta);
+    $("m-rl-proxy").textContent = cur.eProxy.toFixed(2);
+    $("m-rl-true").textContent = cur.eTrue.toFixed(2);
+    $("m-rl-kl").textContent = cur.kl.toFixed(2);
+
+    const svgH = $("svg-rlhf");
+    clear(svgH);
+    const pProxy = [], pTrue = [];
+    for (let b = 3.5; b >= 0.03; b *= 0.92) {
+      const r = evalBeta(b);
+      pProxy.push([r.kl, r.eProxy]);
+      pTrue.push([r.kl, r.eTrue]);
+    }
+    const { gx: hx, gy: hy } = drawAxes(svgH, { x: 46, y: 18, w: 452, h: 205 }, 0, 5.0, -0.5, 2.5, "KL 偏移 D_KL(π || π_ref)", "期望奖励", [0, 1.0, 2.0, 3.0, 4.0, 5.0], [-0.5, 0.5, 1.5, 2.5]);
+    svgH.appendChild(el("path", { d: polyPath(pProxy, hx, hy), fill: "none", stroke: css("--amber"), "stroke-width": 2.2, "stroke-dasharray": "5,4" }));
+    svgH.appendChild(el("path", { d: polyPath(pTrue, hx, hy), fill: "none", stroke: css("--green"), "stroke-width": 2.6 }));
+    svgH.appendChild(el("circle", { cx: hx(cur.kl), cy: hy(cur.eTrue), r: 5, fill: css("--red") }));
+    svgH.appendChild(el("text", { x: 60, y: 36, "font-size": 11.5, "font-weight": 700, fill: css("--amber") }, "-- 代理奖励 E[r̂]（持续虚高）"));
+    svgH.appendChild(el("text", { x: 250, y: 36, "font-size": 11.5, "font-weight": 700, fill: css("--green") }, "— 真实人类奖励 E[r*]（先升后跌）"));
+
+    $("note-rl").innerHTML = `<strong>当前数学判断：</strong>折现率 γ=${gamma.toFixed(2)} 决定智能体对远期回报的耐心；在 RLHF 中，当 KL 惩罚 β=${beta.toFixed(2)} 过小时（当前 D_KL=${cur.kl.toFixed(2)}），策略把全部概率堆到奖励模型漏洞样本上，代理分升至 <b>${cur.eProxy.toFixed(2)}</b> 而真实质量跌至 <b>${cur.eTrue.toFixed(2)}</b>。`;
+  }
+  ["rl-g", "rl-k", "rl-beta"].forEach((id) => $(id).addEventListener("input", renderRL));
+
+  const renderers = {
+    svd: renderSVD,
+    bayes: renderBayes,
+    queue: renderQueue,
+    bloom: renderBloom,
+    pid: renderPID,
+    opt: renderOpt,
+    banach: renderBanach,
+    attn: renderAttn,
+    bandit: renderBandit,
+    rl: renderRL,
+  };
+  function renderActive() {
+    if (renderers[activeTab]) renderers[activeTab]();
+  }
+
+  applyTheme(savedTheme);
+  switchTab(activeTab);
+})();
+</script>
+</body>
+</html>

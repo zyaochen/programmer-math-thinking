@@ -39,11 +39,13 @@
 
 ### 1.1 动机算例一：步长缩到 $`10^{-14}`$，有限差分反而越算越歪
 
-为自定义算子 $`g(x) = e^x \tanh(x)`$ 验证反向实现时，在 $`x = 1.1`$ 处用前向差分 $`(g(x+h)-g(x))/h`$ 探测导数。若按极限直觉把 $`h`$ 设小到 $`10^{-12}`$，绝对误差高达 $`3.92 \times 10^{-4}`$；继续压到 $`10^{-14}`$，误差反弹至 $`2.44 \times 10^{-2}`$。即便调到最优点 $`h = 10^{-8}`$，误差 $`3.39 \times 10^{-8}`$ 仍比双精度机器精度（$`2^{-52} \approx 2.22 \times 10^{-16}`$）差八个数量级。原因在于双精度仅有 53 位二进制尾数 [[11]](https://doi.org/10.1137/1.9780898718027)：$`h`$ 过小时 $`g(x+h)`$ 与 $`g(x)`$ 高位几乎重合，相减引发灾难性抵消，残余舍入噪声再除以 $`h`$ 被按 $`1/h`$ 放大 [[10]](https://doi.org/10.1007/978-0-387-40065-5)。
+为自定义算子 $`g(x) = e^x \tanh(x)`$ 验证反向实现时，在 $`x = 1.1`$ 处用前向差分 $`(g(x+h)-g(x))/h`$ 探测导数。若按极限直觉把 $`h`$ 设小到 $`10^{-12}`$，绝对误差高达 $`3.92 \times 10^{-4}`$；继续压到 $`10^{-14}`$，误差反弹至 $`2.44 \times 10^{-2}`$。
+
+即便调到最优点 $`h = 10^{-8}`$，误差 $`3.39 \times 10^{-8}`$ 仍比双精度机器精度（$`2^{-52} \approx 2.22 \times 10^{-16}`$）差八个数量级。原因在于双精度仅有 53 位二进制尾数 [[11]](https://doi.org/10.1137/1.9780898718027)：$`h`$ 过小时 $`g(x+h)`$ 与 $`g(x)`$ 高位几乎重合，相减引发灾难性抵消，残余舍入噪声再除以 $`h`$ 被按 $`1/h`$ 放大 [[10]](https://doi.org/10.1007/978-0-387-40065-5)。
 
 ### 1.2 动机算例二：三行 Logistic 迭代，符号微分膨胀出三万个算子
 
-Baydin 等人在自动微分综述中用离散 Logistic 映射 $`l_{k+1} = 4 l_k (1 - l_k)`$（$`l_0 = x`$）揭示了符号微分的表达瓶颈 [[5]](https://jmlr.org/papers/v18/17-468.html)。循环 10 步前向仅 30 次算术运算；可若把递推展开成代数树再反复套用乘积法则 $`4A'(1-A) - 4AA'`$，每步都会复制子树，10 步后朴素符号导数膨胀到 30,720 个算子（即便因式分解而不做公共子式消除也有 3,079 个）。加上真实代码充斥 `if/else` 与 `while` 循环，静态符号公式根本无法直接覆盖控制流。
+Baydin 等人在自动微分综述中用离散 Logistic 映射 $`l_{k+1} = 4 l_k (1 - l_k)`$（$`l_0 = x`$）揭示了符号微分的表达瓶颈 [[5]](https://jmlr.org/papers/v18/17-468.html)。循环 10 步前向仅 30 次算术运算；可若把递推展开成代数树再反复套用乘积法则 $`4A'(1-A) - 4AA'`$，每步都会复制子树，10 步后朴素符号导数膨胀到 30,720 个算子（即便因式分解而不做公共子式消除也有 3,079 个）。加上真实代码充斥 if/else 与 while 循环，静态符号公式根本无法直接覆盖控制流。
 
 ### 1.3 动机算例三：十亿参数标量损失，维度之墙淘汰 $`O(N)`$ 方案
 
@@ -53,7 +55,7 @@ Baydin 等人在自动微分综述中用离散 Logistic 映射 $`l_{k+1} = 4 l_k
 
 ## 第 2 章 · 形式化定义与矩阵/计算图视角：梯度、雅可比、海森与对偶数
 
-为了打通多元微积分与自动微分框架实现，本节将导数、矩阵算子与有向无环计算图统一到同一套符号口径下。
+为了将多元微积分与自动微分框架实现统一衔接，本节将导数、矩阵算子与有向无环计算图统一到同一套符号口径下。
 
 ### 2.1 梯度、方向导数与多元泰勒一阶/二阶展开
 
@@ -86,7 +88,9 @@ $$
 \end{bmatrix} \in \mathbb{R}^{M \times N}
 $$
 
-满足 $`\mathbf{f}(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{f}(\mathbf{x}) + \mathbf{J}_{\mathbf{f}}(\mathbf{x})\Delta\mathbf{x} + o(\|\Delta\mathbf{x}\|_2)`$。雅可比的第 $`i`$ 行是输出分量 $`f_i`$ 的梯度转置 $`\nabla f_i^\top`$，第 $`j`$ 列是全部输出对输入 $`x_j`$ 的偏导。当 $`M = 1`$ 时退化为行向量 $`\nabla f(\mathbf{x})^\top`$；对梯度映射 $`\nabla f: \mathbb{R}^N \to \mathbb{R}^N`$ 再取雅可比即得海森矩阵 $`\mathbf{H}_f = \mathbf{J}_{\nabla f}`$。
+满足 $`\mathbf{f}(\mathbf{x} + \Delta\mathbf{x}) = \mathbf{f}(\mathbf{x}) + \mathbf{J}_{\mathbf{f}}(\mathbf{x})\Delta\mathbf{x} + o(\|\Delta\mathbf{x}\|_2)`$。雅可比的第 $`i`$ 行是输出分量 $`f_i`$ 的梯度转置 $`\nabla f_i^\top`$，第 $`j`$ 列是全部输出对输入 $`x_j`$ 的偏导。
+
+当 $`M = 1`$ 时退化为行向量 $`\nabla f(\mathbf{x})^\top`$；对梯度映射 $`\nabla f: \mathbb{R}^N \to \mathbb{R}^N`$ 再取雅可比即得海森矩阵 $`\mathbf{H}_f = \mathbf{J}_{\nabla f}`$。
 
 对两段可微复合 $`\mathbf{h} = \mathbf{g} \circ \mathbf{f}`$（$`\mathbf{f}:\mathbb{R}^N \to \mathbb{R}^K`$，$`\mathbf{g}:\mathbb{R}^K \to \mathbb{R}^M`$），局部线性映射的复合即矩阵相乘，导出多变量链式法则：
 
@@ -97,7 +101,8 @@ $$
 推广到 $`L`$ 层深度网络，整体雅可比就是连乘 $`\mathbf{J} = \mathbf{J}_L \mathbf{J}_{L-1} \cdots \mathbf{J}_1`$。工程上不显式拼装高维局部矩阵，而是抽象出两种无矩阵线性算子 [[4]](https://doi.org/10.1137/1.9780898717761) [[14]](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html)：
 
 1. **雅可比-向量积（JVP，Forward Mode）**：给定切向量 $`\mathbf{v} \in \mathbb{R}^N`$，计算 $`\mathbf{J}\mathbf{v} \in \mathbb{R}^M`$；取 $`\mathbf{v} = \mathbf{e}_j`$ 即得雅可比第 $`j`$ 列。
-2. **向量-雅可比积（VJP，Reverse Mode）**：给定余切向量 $`\mathbf{u} \in \mathbb{R}^M`$，计算 $`\mathbf{u}^\top \mathbf{J} \in \mathbb{R}^{1 \times N}`$（列向量形式为 $`\mathbf{J}^\top \mathbf{u}`$）；取 $`\mathbf{u} = \mathbf{e}_i`$ 即得雅可比第 $`i`$ 行。对线性层 $`\mathbf{y} = \mathbf{W}\mathbf{x}`$，VJP 直接归结为 $`\bar{\mathbf{x}} = \mathbf{W}^\top \bar{\mathbf{y}}`$ 与 $`\bar{\mathbf{W}} = \bar{\mathbf{y}}\mathbf{x}^\top`$，全程只做稠密矩阵乘。
+2. **向量-雅可比积（VJP，Reverse Mode）**：给定余切向量 $`\mathbf{u} \in \mathbb{R}^M`$，计算 $`\mathbf{u}^\top \mathbf{J} \in \mathbb{R}^{1 \times N}`$（列向量形式为 $`\mathbf{J}^\top \mathbf{u}`$）；取 $`\mathbf{u} = \mathbf{e}_i`$ 即得雅可比第 $`i`$ 行。
+   - 对线性层 $`\mathbf{y} = \mathbf{W}\mathbf{x}`$，VJP 直接归结为 $`\bar{\mathbf{x}} = \mathbf{W}^\top \bar{\mathbf{y}}`$ 与 $`\bar{\mathbf{W}} = \bar{\mathbf{y}}\mathbf{x}^\top`$，全程只做稠密矩阵乘。
 
 ### 2.3 计算图与前向模式对偶数（Dual Numbers）
 
@@ -109,7 +114,7 @@ $$
 (a + \dot{a}\varepsilon)(b + \dot{b}\varepsilon) = ab + (\dot{a}b + a\dot{b})\varepsilon, \qquad \phi(a + \dot{a}\varepsilon) = \phi(a) + \phi'(a)\dot{a}\,\varepsilon
 $$
 
-因为所有二阶及以上高阶项在商环 $`\mathbb{R}[\varepsilon]/(\varepsilon^2)`$ 里严格归零，所以对偶数没有截断误差。输入端注入 $`x_i + v_i\varepsilon`$ 后按原程序流（包括 `if` 与 `for`）执行一遍，输出端的 $`\varepsilon`$ 系数就是精确的 $`\mathbf{J}\mathbf{v}`$，且无需保留历史激活，额外显存仅为 $`O(1)`$ 倍。
+因为所有二阶及以上高阶项在商环 $`\mathbb{R}[\varepsilon]/(\varepsilon^2)`$ 里严格归零，所以对偶数没有截断误差。输入端注入 $`x_i + v_i\varepsilon`$ 后按原程序流（包括 if 与 for）执行一遍，输出端的 $`\varepsilon`$ 系数就是精确的 $`\mathbf{J}\mathbf{v}`$，且无需保留历史激活，额外显存仅为 $`O(1)`$ 倍。
 
 ### 2.4 反向伴随量（Adjoint）与计算图拓扑逆序累加
 
@@ -136,7 +141,7 @@ $$
 | 5–6 | $`u = p + e,\; t = \tanh(u)`$ | 1.173753, 0.825471 | $`\bar{t} = 1,\; \bar{u} = \bar{t}(1 - t^2) = 0.318597`$ |
 | 7–9 | $`p^2,\; -0.5y^3,\; f`$ | 0.7056, 0.8640, 2.3951 | 种子 $`\bar{f} = 1.000000`$ |
 
-共享节点 $`p`$ 同时流向 $`u = p + e`$ 与 $`p^2`$，反向必须先按拓扑逆序收齐两条支路并用 `+=` 累加得到 $`\bar{p} = -1.361403`$，再向上传回 $`x, y`$；漏做拓扑排序或误用 `=` 覆盖都会造成静默错梯度。
+共享节点 $`p`$ 同时流向 $`u = p + e`$ 与 $`p^2`$，反向必须先按拓扑逆序收齐两条支路并用 `+=` 累加得到 $`\bar{p} = -1.361403`$，再向上传回 $`x, y`$；漏做拓扑排序或误用直接赋值覆盖都会造成静默错梯度。
 
 ---
 
@@ -149,8 +154,10 @@ $$
 **定理 1（有限差分最优步长与精度地板）**
 设 $`g: \mathbb{R} \to \mathbb{R}`$ 三阶连续可微，在单位舍入误差为 $`u = \epsilon_{\text{mach}}/2`$（双精度 $`u = 2^{-53} \approx 1.11 \times 10^{-16}`$）的 IEEE 754 算术下求值，满足 $`|\tilde{g}(x) - g(x)| \le u |g(x)|`$ [[10]](https://doi.org/10.1007/978-0-387-40065-5) [[11]](https://doi.org/10.1137/1.9780898718027)。则：
 
-1. **前向差分** $`(\tilde{g}(x+h)-\tilde{g}(x))/h`$ 的误差上界在 $`h^*_{\text{fwd}} = 2\sqrt{u|g(x)|/|g''(x)|} \sim \epsilon_{\text{mach}}^{1/2}`$ 处取极小值 $`E^*_{\text{fwd}} = 2\sqrt{u|g(x)||g''(x)|} \sim O(\epsilon_{\text{mach}}^{1/2})`$。
-2. **中心差分** $`(\tilde{g}(x+h)-\tilde{g}(x-h))/(2h)`$ 的误差上界在 $`h^*_{\text{ctr}} = \bigl(3u|g(x)|/|g'''(x)|\bigr)^{1/3} \sim \epsilon_{\text{mach}}^{1/3}`$ 处取极小值 $`E^*_{\text{ctr}} = \frac{1}{2}\bigl(9u^2|g(x)|^2|g'''(x)|\bigr)^{1/3} \sim O(\epsilon_{\text{mach}}^{2/3})`$。
+1. **前向差分** $`(\tilde{g}(x+h)-\tilde{g}(x))/h`$：最优步长为 $`h^*_{\text{fwd}} = 2\sqrt{u|g(x)|/|g''(x)|} \sim \epsilon_{\text{mach}}^{1/2}`$。
+   - 最小误差上界 $`E^*_{\text{fwd}} = 2\sqrt{u|g(x)||g''(x)|} \sim O(\epsilon_{\text{mach}}^{1/2})`$。
+2. **中心差分** $`(\tilde{g}(x+h)-\tilde{g}(x-h))/(2h)`$：最优步长为 $`h^*_{\text{ctr}} = \bigl(3u|g(x)|/|g'''(x)|\bigr)^{1/3} \sim \epsilon_{\text{mach}}^{1/3}`$。
+   - 最小误差上界 $`E^*_{\text{ctr}} = \frac{1}{2}\bigl(9u^2|g(x)|^2|g'''(x)|\bigr)^{1/3} \sim O(\epsilon_{\text{mach}}^{2/3})`$。
 
 **证明**
 
@@ -172,7 +179,9 @@ $$
 
 ![步长缩小时有限差分呈 U 形拐点，无法触及机器精度](assets/07-calculus-autodiff-and-backprop/fig-02.svg)
 
-图 fig-02 展示了 $`g(x) = e^x \tanh(x)`$ 在 $`x = 1.1`$ 处的实测 U 形曲线：左侧截断斜率精确为 -1（前向）与 -2（中心），越过理论谷底（$`h^*_{\text{fwd}} \approx 1.94 \times 10^{-8}`$、$`h^*_{\text{ctr}} \approx 6.89 \times 10^{-6}`$）后双双沿 +1 斜率回升；自动微分无步长 $`h`$，稳定贴在 $`4.44 \times 10^{-16}`$。在训练常用的 BF16（尾数仅 7 位，$`u \approx 3.9 \times 10^{-3}`$）下，$`\sqrt{u} \approx 0.06`$，有限差分甚至保不住两位有效数字（详见 [MATH-14](./14-floating-point-precision-and-numerical-stability.md)）。
+图 fig-02 展示了 $`g(x) = e^x \tanh(x)`$ 在 $`x = 1.1`$ 处的实测 U 形曲线：左侧截断斜率精确为 -1（前向）与 -2（中心），越过理论谷底（$`h^*_{\text{fwd}} \approx 1.94 \times 10^{-8}`$、$`h^*_{\text{ctr}} \approx 6.89 \times 10^{-6}`$）后双双沿 +1 斜率回升；自动微分无步长 $`h`$，稳定贴在 $`4.44 \times 10^{-16}`$。
+
+在训练常用的 BF16（尾数仅 7 位，$`u \approx 3.9 \times 10^{-3}`$）下，$`\sqrt{u} \approx 0.06`$，有限差分甚至保不住两位有效数字（详见 [MATH-14](./14-floating-point-precision-and-numerical-stability.md)）。
 
 ### 3.2 定理 2：矩阵结合律与 Baur-Strassen 反向复杂度界
 
@@ -319,7 +328,9 @@ class Val:
 
 ### 4.2 对偶数前向模式与 $`\mathbb{R}^2 \to \mathbb{R}^3`$ 雅可比校验
 
-对偶数实现无需建图与拓扑排序：只需在 `Dual(val, dot)` 上重载加法 `(a+b, a'+b')`、乘法 `(ab, a'b+ab')`、幂函数与 `exp`/`tanh` 即可沿原程序流同步前传切向量。在向量映射 $`\mathbf{F}(x, y) = [xy,\; e^x + y^2,\; \tanh(x - y)]^\top`$ 于 $`(0.7, -1.2)`$ 处检验 $`3 \times 2`$ 雅可比矩阵：`Dual` 喂入 $`(1,0)`$ 与 $`(0,1)`$ 仅需 2 次前向按列算齐，`Val` 对 3 个输出分量分别 `backward()` 需 3 次反向按行算齐，两者与解析矩阵的 6 个元素比特级全等（最大误差 0.0）。沿 $`\mathbf{v} = (0.6, 0.8)^\top`$ 做单次 JVP 得 $`[-0.160000,\; -0.711748,\; -0.017122]^\top`$，沿 $`\mathbf{u} = (1.0, -0.5, 2.0)^\top`$ 做单次 VJP 得 $`[-2.035657,\; 1.728780]^\top`$，误差均低于 $`10^{-15}`$。
+对偶数实现无需建图与拓扑排序：只需在 `Dual(val, dot)` 上重载加法 $`(a+b, a'+b')`$、乘法 $`(ab, a'b+ab')`$、幂函数与 exp/tanh 即可沿原程序流同步前传切向量。在向量映射 $`\mathbf{F}(x, y) = [xy,\; e^x + y^2,\; \tanh(x - y)]^\top`$ 于 $`(0.7, -1.2)`$ 处检验 $`3 \times 2`$ 雅可比矩阵：`Dual` 喂入 $`(1,0)`$ 与 $`(0,1)`$ 仅需 2 次前向按列算齐，`Val` 对 3 个输出分量分别 `backward()` 需 3 次反向按行算齐，两者与解析矩阵的 6 个元素比特级全等（最大误差 0.0）。
+
+沿 $`\mathbf{v} = (0.6, 0.8)^\top`$ 做单次 JVP 得 $`[-0.160000,\; -0.711748,\; -0.017122]^\top`$，沿 $`\mathbf{u} = (1.0, -0.5, 2.0)^\top`$ 做单次 VJP 得 $`[-2.035657,\; 1.728780]^\top`$，误差均低于 $`10^{-15}`$。
 
 ### 4.3 有限差分 U 形误差曲线与最优步长实测
 
@@ -338,7 +349,7 @@ class Val:
 | $`10^{-14}`$ | $`2.437\times 10^{-2}`$ | $`2.168\times 10^{-3}`$ | 仅剩约两位有效数字 |
 | 自动微分 | $`4.441\times 10^{-16}`$ | $`4.441\times 10^{-16}`$ | 无步长 $`h`$，直达机器精度 |
 
-工程中编写梯度单测（如 PyTorch `gradcheck`）必须使用双精度 `float64` 配中心差分，步长取 $`10^{-6}`$ 附近、容差设在 $`10^{-6}`$ 至 $`10^{-5}`$，切忌把步长设成 $`10^{-12}`$。
+工程中编写梯度单测（如 PyTorch `gradcheck`）必须使用双精度 float64 配中心差分，步长取 $`10^{-6}`$ 附近、容差设在 $`10^{-6}`$ 至 $`10^{-5}`$，切忌把步长设成 $`10^{-12}`$。
 
 ### 4.4 符号微分表达式膨胀 vs 计算图自动微分
 
@@ -356,7 +367,9 @@ class Val:
 
 ### 4.5 Pearlmutter 精确海森向量积验证
 
-在三元函数 $`h(x, y, z) = e^{xy} + \tanh(y + z) + 0.5(xz)^2`$ 上取点 $`(0.5, -0.4, 0.9)`$ 与方向 $`\mathbf{v} = (1.0, -2.0, 0.5)^\top`$。先用 `Val` 校验梯度为 $`[0.07750770,\; 1.19581311,\; 1.01144773]^\top`$，再对梯度算子直接用 `Dual` 执行一次前向套反向，产出 $`\mathbf{H}\mathbf{v} = [0.081027715568,\; 1.335912197999,\; 2.115292972075]^\top`$，与显式构造 $`3 \times 3`$ 解析海森矩阵再右乘 $`\mathbf{v}`$ 对比，最大绝对误差仅 $`5.551 \times 10^{-17}`$。
+在三元函数 $`h(x, y, z) = e^{xy} + \tanh(y + z) + 0.5(xz)^2`$ 上取点 $`(0.5, -0.4, 0.9)`$ 与方向 $`\mathbf{v} = (1.0, -2.0, 0.5)^\top`$。先用 `Val` 校验梯度为 $`[0.07750770,\; 1.19581311,\; 1.01144773]^\top`$。
+
+再对梯度算子直接用 `Dual` 执行一次前向套反向，产出 $`\mathbf{H}\mathbf{v} = [0.081027715568,\; 1.335912197999,\; 2.115292972075]^\top`$，与显式构造 $`3 \times 3`$ 解析海森矩阵再右乘 $`\mathbf{v}`$ 对比，最大绝对误差仅 $`5.551 \times 10^{-17}`$。
 
 ### 4.6 百层与千层网络的梯度检查点显存-算力实证
 
@@ -379,26 +392,32 @@ class Val:
 
 ### 5.1 【公开案例】从 Linnainmaa 到 Nature 1986：反向传播的数学源流
 
-反向传播常被视作 1986 年的新发明，实则是反向模式自动微分在多层网络上的特例 [[5]](https://jmlr.org/papers/v18/17-468.html)。最早系统提出计算图反向伴随累积的是 Seppo Linnainmaa（1970 年硕士论文，1976 年发表于 *BIT*）[[1]](https://doi.org/10.1007/BF01931367)；Baur 与 Strassen（1983）证明了标量有理函数全偏导的五倍算术上界 [[2]](https://doi.org/10.1016/0304-3975%2883%2990110-X)。1986 年，Rumelhart、Hinton 与 Williams 在 *Nature* 发表《Learning representations by back-propagating errors》[[3]](https://doi.org/10.1038/323533a0)，面向多层感知机给出误差反向传播规则，并展示网络能借此自发学出对称性、家族关系等隐藏表征。数值分析、代数复杂度与神经计算三个社区相隔十六年的探索，最终在自动微分框架下合流。
+反向传播常被视作 1986 年的新发明，实则是反向模式自动微分在多层网络上的特例 [[5]](https://jmlr.org/papers/v18/17-468.html)。最早系统提出计算图反向伴随累积的是 Seppo Linnainmaa（1970 年硕士论文，1976 年发表于 *BIT*）[[1]](https://doi.org/10.1007/BF01931367)；Baur 与 Strassen（1983）证明了标量有理函数全偏导的五倍算术上界 [[2]](https://doi.org/10.1016/0304-3975%2883%2990110-X)。
+
+1986 年，Rumelhart、Hinton 与 Williams 在 *Nature* 发表《Learning representations by back-propagating errors》[[3]](https://doi.org/10.1038/323533a0)，面向多层感知机给出误差反向传播规则，并展示网络能借此自发学出对称性、家族关系等隐藏表征。数值分析、代数复杂度与神经计算三个社区相隔十六年的探索，最终在自动微分框架下合流。
 
 ### 5.2 【公开案例】PyTorch 动态 Tape 与 JAX 一等 JVP/VJP 设计分化
 
 自动微分落地主流框架时演化出两种代表性抽象：
 
-- **PyTorch Autograd（Define-by-Run 动态 Tape）** [[12]](https://arxiv.org/abs/1912.01703) [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)：Paszke 等人在 NeurIPS 2019 论文中强调命令式动态构图——原生 Python 控制流每执行一次张量算子，C++ 引擎同步挂出 `grad_fn` 并记录父引用与 `saved_tensors`（如 $`x \mapsto x^2`$ 自动保存 $`x`$ [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)）。`.backward()` 按依赖计数逆拓扑调度，将上游 `grad_output`（余切向量 $`\mathbf{u}`$）喂给各算子 VJP，与第 4.1 节的 `Val` 同构。
-- **JAX（可组合的一等 JVP/VJP 变换）** [[14]](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html) [[15]](https://github.com/jax-ml/jax)：直接将纯函数的 `jax.jvp` 与 `jax.vjp` 暴露为一等变换。`jax.grad` 即 `vjp` 喂入种子 1.0，`jacfwd`/`jacrev` 即在 `jvp`/`vjp` 上套 `vmap`，Pearlmutter 海森向量积只需两行嵌套 `jvp(grad(f), (x,), (v,))`，与高阶导数及 XLA 编译天然贯通。
+- **PyTorch Autograd（Define-by-Run 动态 Tape）** [[12]](https://arxiv.org/abs/1912.01703) [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)：Paszke 等人在 NeurIPS 2019 论文中强调命令式动态构图——原生 Python 控制流每执行一次张量算子，C++ 引擎同步挂出 `grad_fn` 并记录父引用与 `saved_tensors`（如 $`x \mapsto x^2`$ 自动保存 $`x`$ [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)）。
+  - `.backward()` 按依赖计数逆拓扑调度，将上游 `grad_output`（余切向量 $`\mathbf{u}`$）喂给各算子 VJP，与第 4.1 节的 `Val` 同构。
+- **JAX（可组合的一等 JVP/VJP 变换）** [[14]](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html) [[15]](https://github.com/jax-ml/jax)：直接将纯函数的 `jax.jvp` 与 `jax.vjp` 暴露为一等变换。
+  - `jax.grad` 即 `vjp` 喂入种子 1.0，`jacfwd`/`jacrev` 即在 `jvp`/`vjp` 上套 `vmap`，Pearlmutter 海森向量积只需两行嵌套 `jvp(grad(f), (x,), (v,))`，与高阶导数及 XLA 编译天然贯通。
 
 ### 5.3 【公开案例】Chen 等人（2016）Gradient Checkpointing：千层 ResNet 显存从 48 GB 压至 7 GB
 
-Tianqi Chen、Bing Xu、Chiyuan Zhang 与 Carlos Guestrin 在《Training Deep Nets with Sublinear Memory Cost》中将计算图生命周期分析、内存共享与 $`O(\sqrt{L})`$ 分段重算结合 [[6]](https://arxiv.org/abs/1604.06174)。论文在 ImageNet 上报告：对于 1,000 层深度残差网络，训练显存占用从 48 GB 降至 7 GB（压缩近 6.9 倍），端到端运行时间仅增加 30% [[6]](https://arxiv.org/abs/1604.06174)，与第 4.6 节按 $`(1.9F+2F)/(3F) = 1.300\times`$ 算出的理论预期高度一致。今天，PyTorch `torch.utils.checkpoint`、JAX `jax.checkpoint` 及大语言模型长上下文预训练普遍采用「选择性激活重算」，仅重算计算快、显存大的归一化与注意力权重，保留昂贵的线性投影，以更小算力代价换取显存释放。
+Tianqi Chen、Bing Xu、Chiyuan Zhang 与 Carlos Guestrin 在《Training Deep Nets with Sublinear Memory Cost》中将计算图生命周期分析、内存共享与 $`O(\sqrt{L})`$ 分段重算结合 [[6]](https://arxiv.org/abs/1604.06174)。论文在 ImageNet 上报告：对于 1,000 层深度残差网络，训练显存占用从 48 GB 降至 7 GB（压缩近 6.9 倍），端到端运行时间仅增加 30% [[6]](https://arxiv.org/abs/1604.06174)，与第 4.6 节按 $`(1.9F+2F)/(3F) = 1.300\times`$ 算出的理论预期高度一致。
+
+今天，PyTorch `torch.utils.checkpoint`、JAX `jax.checkpoint` 及大语言模型长上下文预训练普遍采用「选择性激活重算」，仅重算计算快、显存大的归一化与注意力权重，保留昂贵的线性投影，以更小算力代价换取显存释放。
 
 ### 5.4 【示意】自定义算子上线前的梯度验算、显存预算与二阶曲率诊断
 
 以下为按机制构造的示意算例。假设团队在 64 层定制序列模型中用底层融合核重写了一个门控残差块，上线前可按自动微分原理完成三步排雷：
 
-1. **双精度中心差分梯度抽检**：在小尺寸随机输入上切至 `float64`，取步长 $`h = 10^{-6}`$ 用中心差分构造雅可比矩阵，与自定义手写 VJP 逐元素比对（容差 $`10^{-6}`$），即时暴露转置写反、漏乘系数或共享分支覆盖等缺陷。
+1. **双精度中心差分梯度抽检**：在小尺寸随机输入上切至 float64，取步长 $`h = 10^{-6}`$ 用中心差分构造雅可比矩阵，与自定义手写 VJP 逐元素比对（容差 $`10^{-6}`$），即时暴露转置写反、漏乘系数或共享分支覆盖等缺陷。
 2. **分段检查点显存规划**：若单层激活占 0.6 GB，64 层全缓存需 38.4 GB 激活显存；按定理 4 每 $`\sqrt{64} = 8`$ 层放一处检查点，峰值激活降至 $`(8 + 7) \times 0.6 = 9.0`$ GB（压缩 4.27 倍），空出近 30 GB 显存扩大微批或上下文长度，步耗时仅增约三成。
-3. **无矩阵 Pearlmutter 曲率探针**：训练初期若损失震荡，不必构造 $`N \times N`$ 海森矩阵，用前向套反向 `HVP` 跑 15 轮幂迭代（参见 [MATH-03](./03-linear-algebra-operators-and-svd.md)）估出最大特征值 $`\lambda_{\max}`$，核查当前学习率是否越过稳定性红线 $`2 / \lambda_{\max}`$（见 [MATH-08](./08-convex-optimization-duality-and-curvature.md)）。
+3. **无矩阵 Pearlmutter 曲率探针**：训练初期若损失震荡，不必构造 $`N \times N`$ 海森矩阵，用前向套反向 HVP 跑 15 轮幂迭代（参见 [MATH-03](./03-linear-algebra-operators-and-svd.md)）估出最大特征值 $`\lambda_{\max}`$，核查当前学习率是否越过稳定性红线 $`2 / \lambda_{\max}`$（见 [MATH-08](./08-convex-optimization-duality-and-curvature.md)）。
 
 ---
 
@@ -418,13 +437,13 @@ Tianqi Chen、Bing Xu、Chiyuan Zhang 与 Carlos Guestrin 在《Training Deep Ne
 
 这是共享节点累加律的直接延伸。同一权重可能被多处复用（如时间步展开、词嵌入与输出层共享，或用微批累加模拟大 batch）。反向传播天然要求对所有流入梯度执行 `+=` 累加；框架无法猜测下一次 `backward()` 是「同一批的下一微批累加」还是「新一轮参数更新清零」，故将清零权交给显式的 `zero_grad()`。遗漏清零会让历史梯度跨步叠加，引发失控更新。
 
-**Q3：ReLU 在 $`x = 0`$、`abs(x)` 在原点处不可导，自动微分到底算出了什么？**
+**Q3：ReLU 在 $`x = 0`$、$`|x|`$ 在原点处不可导，自动微分到底算出了什么？**
 
-分段光滑函数在折点处的经典导数不存在，自动微分引擎在此按约定返回次梯度（Subgradient）集合中的某个元素（如约定 `ReLU'(0) = 0`、`abs'(0) = 0`）。在连续浮点空间里精确落入折点的概率测度为零；但若遇到 `sqrt(x)` 在 $`x = 0`$ 或 `norm(v)` 在零向量处（导数发散至无穷大），前向虽正常返回 0，反向会瞬间炸出 `NaN`/`Inf`，工程上必须用 $`\sqrt{x + \epsilon}`$ 保护奇点。
+分段光滑函数在折点处的经典导数不存在，自动微分引擎在此按约定返回次梯度（Subgradient）集合中的某个元素（如约定 $`\mathrm{ReLU}'(0) = 0`$、$`|x|'`$ 在 0 点取 0）。在连续浮点空间里精确落入折点的概率测度为零；但若遇到 $`\sqrt{x}`$ 在 $`x = 0`$ 或 $`\|\mathbf{v}\|`$ 在零向量处（导数发散至无穷大），前向虽正常返回 0，反向会瞬间炸出 NaN/Inf，工程上必须用 $`\sqrt{x + \epsilon}`$ 保护奇点。
 
 **Q4：为什么计算图里的原地修改（in-place，如 `x += 1`）经常触发反向传播报错？**
 
-因为反向局部导数依赖前向保存在 Tape 里的张量引用 [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)。例如 $`y = x^2`$ 保存了 $`x`$，若后续原地覆盖 $`x`$ 内存，反向算 $`2x\bar{y}`$ 时读到的就已不再是前向原值。PyTorch 通过张量版本号（`_version`）拦截这类破坏，发现已存张量被修改即抛出异常；只有仅靠输出即可定导数的算子（如某些场景下的 `ReLU`）才能安全复用内存。
+因为反向局部导数依赖前向保存在 Tape 里的张量引用 [[13]](https://docs.pytorch.org/docs/stable/notes/autograd.html)。例如 $`y = x^2`$ 保存了 $`x`$，若后续原地覆盖 $`x`$ 内存，反向算 $`2x\bar{y}`$ 时读到的就已不再是前向原值。PyTorch 通过张量版本号（`_version`）拦截这类破坏，发现已存张量被修改即抛出异常；只有仅靠输出即可定导数的算子（如某些场景下的 ReLU）才能安全复用内存。
 
 **Q5：既然自动微分精度高又快，有限差分是不是彻底没用了？**
 
@@ -437,9 +456,9 @@ Tianqi Chen、Bing Xu、Chiyuan Zhang 与 Carlos Guestrin 在《Training Deep Ne
 | 1 | 维度与模式选型 | $`\mathbb{R}^N \to \mathbb{R}^M`$ 是 $`N \gg M`$ 还是 $`M \gg N`$ | 窄进宽出硬跑 VJP 导致耗时上升 |
 | 2 | 梯度累加与清零 | 共享节点是否 `+=` 累加；新迭代步是否 `zero_grad()` | 共享权重梯度漏算或跨步累积失控 |
 | 3 | 原地修改与版本 | 被 Tape 保存用于反向的张量是否遭 in-place 覆盖 | 报 version counter 错或梯度失真 |
-| 4 | 奇点与边界导数 | `sqrt`/`log`/`norm` 零点附近是否加 $`\epsilon`$ 护栏 | 前向正常、反向瞬间出现 `NaN`/`Inf` |
+| 4 | 奇点与边界导数 | sqrt / log / norm 零点附近是否加 $`\epsilon`$ 平滑保护 | 前向正常、反向瞬间出现 NaN/Inf |
 | 5 | 计算图断开清理 | 日志统计或历史列表是否误留带梯度张量未 `.detach()` | 显存随训练步数线性泄漏直至 OOM |
-| 6 | 梯度抽检口径 | 自定义反向核是否用 `float64` + 中心差分 + $`h \approx 10^{-6}`$ | 在 `float32` 或 $`h=10^{-12}`$ 误报失败 |
+| 6 | 梯度抽检口径 | 自定义反向核是否用 float64 + 中心差分 + $`h \approx 10^{-6}`$ | 在 float32 或 $`h=10^{-12}`$ 误报失败 |
 | 7 | 显存与检查点 | 激活显存是否远超权重；是否启用 $`\sqrt{L}`$ 或选择性重算 | 显存打满被迫把 batch 压到 1 |
 | 8 | 高阶导数实现 | 求曲率/二阶项是否用无矩阵 HVP 替代显式 $`N \times N`$ 海森 | 万维参数直接 OOM 或耗时失控 |
 

@@ -1,6 +1,6 @@
 # MATH-06｜优化与随机逼近｜信息论：香农熵、交叉熵、KL 散度与压缩极限
 
-> **一句话**：无损压缩的比特下界、统计学的最大似然估计与现代大语言模型的交叉熵训练本质上是同一个数学对象；真实分布的香农熵 $`H(P)`$ 锁定不可逾越的压缩极限，模型预测偏差的额外代价恰好等于 KL 散度 $`D_{\mathrm{KL}}(P\|Q)`$。
+> **一句话**：无损压缩的比特下界、统计学的最大似然估计与现代大语言模型的交叉熵训练共享同一个数学对象；真实分布的香农熵 $`H(P)`$ 锁定不可逾越的压缩极限，模型预测偏差的额外代价恰好等于 KL 散度 $`D_{\mathrm{KL}}(P\|Q)`$。
 >
 > 🎯 **这篇解决什么问题**：
 > - 为什么一份生产日志压到某条字节线后换任何无损算法都再难缩减，以及高偏斜信源下 Huffman 编码为何会多花 249.2% 的额外比特；
@@ -14,9 +14,11 @@
 
 - **结论 1（压缩与预测同构）**：任意离散信源 $`P`$ 的无损唯一可译码平均码长必满足香农第一信源编码定理 $`H(P) \le \bar{L}^* < H(P) + 1`$ [[1]](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x) [[8]](https://doi.org/10.1002/047174882X)；用近似分布 $`Q`$ 为 $`P`$ 编码的期望码长即交叉熵 $`H(P, Q) = H(P) + D_{\mathrm{KL}}(P \| Q)`$，压缩每省 1 比特等价于预测精度提升 1 比特。
 - **结论 2（Gibbs 不等式与 MLE 等价）**：由 $`\ln t \le t - 1`$ 严格证明 $`D_{\mathrm{KL}}(P \| Q) \ge 0`$ 且取零当且仅当 $`P = Q`$ [[7]](https://doi.org/10.1214/aoms/1177729694) [[8]](https://doi.org/10.1002/047174882X)；有限样本上的最大似然估计与最小化经验 Forward KL $`D_{\mathrm{KL}}(\hat{P}_N \| Q_\theta)`$ 逐点仅差常数 $`H(\hat{P}_N)`$。
-- **结论 3（KL 方向决定拟合几何）**：用单峰高斯拟合双峰混合 $`0.5\mathcal{N}(-2, 0.7^2) + 0.5\mathcal{N}(2, 0.7^2)`$ 时，Forward KL 给出矩匹配闭式解 $`\mathcal{N}(0, 2.1190^2)`$，把真密度 0.00962 的谷底抬至 0.18827（Mean-seeking）；Reverse KL 收敛于 $`\mathcal{N}(\pm 1.9818, 0.7258^2)`$，锁死单峰而将另一峰压至 $`1.600 \times 10^{-7}`$（Mode-seeking）[[9]](https://www.inference.org.uk/mackay/itila/)。
+- **结论 3（KL 方向决定拟合几何）**：用单峰高斯拟合双峰混合 $`0.5\mathcal{N}(-2, 0.7^2) + 0.5\mathcal{N}(2, 0.7^2)`$ 时，Forward KL 给出矩匹配解 $`\mathcal{N}(0, 2.1190^2)`$，把真密度 0.00962 的谷底抬至 0.18827（Mean-seeking）[[9]](https://www.inference.org.uk/mackay/itila/)。
+  - Reverse KL 则收敛于 $`\mathcal{N}(\pm 1.9818, 0.7258^2)`$，锁死单峰并将另一峰压至 $`1.600 \times 10^{-7}`$（Mode-seeking）。
 - **结论 4（分离支撑上的梯度分化）**：两分布支撑无重叠时，KL 恒为 $`+\infty`$，JS 散度饱和于 $`\ln 2 \approx 0.6931`$ nats 且梯度归零 [[10]](https://doi.org/10.1109/18.61115) [[12]](https://arxiv.org/abs/1701.04862)；纳入样本空间几何成本的 Wasserstein-1 保持 $`W_1 = |\theta|`$ 与恒定单位梯度 [[11]](https://proceedings.mlr.press/v70/arjovsky17a.html)。
-- **结论 5（跨词表评测必须看 BPB）**：Perplexity $`\mathrm{PPL} = \exp(\ell_{\text{tok}})`$ 绑定于词表切分粒度 [[14]](https://doi.org/10.1121/1.2016299)。同段 3600 字节英文上，压缩率同为 0.8000 bits/byte 的两套 Tokenizer（3.2 vs 4.5 bytes/token）测出 PPL 相差 2.06 倍（5.8971 对比 12.1257）；跨词表横向评测必须换算为 Bits-Per-Byte（BPB）[[15]](https://arxiv.org/abs/2101.00027)。
+- **结论 5（跨词表评测必须看 BPB）**：Perplexity $`\mathrm{PPL} = \exp(\ell_{\text{tok}})`$ 绑定于词表切分粒度 [[14]](https://doi.org/10.1121/1.2016299)，跨词表横向评测必须换算为 Bits-Per-Byte（BPB）[[15]](https://arxiv.org/abs/2101.00027)。
+  - 同段 3600 字节英文上，压缩率同为 0.8000 bits/byte 的两套 Tokenizer（3.2 vs 4.5 bytes/token）测出 PPL 相差 2.06 倍（5.8971 对比 12.1257）。
 
 本篇落在全书六大核心维度中的「不确定性与信息（Uncertainty & Information）」，也是卷二「优化与随机逼近」的开篇。它承接 [MATH-05](./05-probability-bayes-and-heavy-tails.md) 的概率与期望语言，把分布差距转化为可微目标交由 [MATH-07](./07-calculus-autodiff-and-backprop.md) 与 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 求导优化；其 Forward/Reverse KL 分野将在 [MATH-13](./13-generative-models-vae-diffusion-and-flow.md) 的 ELBO 与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 的 RLHF 策略约束中直接复用。
 
@@ -26,7 +28,7 @@
 |---|---|---|---|
 | 第 1 章 | 压缩、交叉熵损失与跨词表评测为何同源 | 比特下界、概率建模、词表粒度 | 日志压缩瓶颈、分类损失、PPL 陷阱 |
 | 第 2 章 | 熵、互信息、KL/JS 与 $`W_1`$ 如何形式化 | $`H(P)`$、$`I(X;Y)`$、KL/JS、$`W_1`$ | 信道容量、Mean-seeking vs Mode-seeking |
-| 第 3 章 | 四条核心定理如何证明并连成闭环 | Kraft-McMillan、Gibbs、MLE | Huffman/算术编码/ANS、BPB 换算 |
+| 第 3 章 | 四条核心定理如何串联证明 | Kraft-McMillan、Gibbs、MLE | Huffman/算术编码/ANS、BPB 换算 |
 | 第 4 章 | 六组机制的精确数值与边界如何复算 | 优先队列、数值积分、中心差分 | 249.2% 冗余、谷底 19.6 倍、PPL 反转 |
 | 第 5 章 | 真实系统与前沿 AI 如何落地信息论 | FSE/ANS、平行线反例、UTF-8 | Zstandard (RFC 8878)、WGAN、The Pile |
 | 第 6 章 | 高频直觉误区如何澄清、评审查什么 | 单位换算、不对称性、不可压缩 | 五问 Q&A 与八项信息论自检清单 |
@@ -35,15 +37,19 @@
 
 ## 第 1 章 · 动机与直觉：为什么压缩、损失函数和模型评测是同一个问题
 
-工程师常在不同场景分别接触三个工具：存储排查时用 `gzip` 或 `zstd` 压日志，训练模型时调用 `CrossEntropyLoss`，评测语言模型时查看 `Perplexity`。三者分属压缩、训练与评测代码库，底层却共用同一把数学尺子。
+工程师常在不同场景分别接触三个工具：存储排查时用 gzip 或 zstd 压日志，训练模型时调用 `CrossEntropyLoss`，评测语言模型时查看 Perplexity。三者分属压缩、训练与评测代码库，底层却共用同一把数学尺子。
 
 ### 1.1 动机算例一：日志为何压到一条红线后就纹丝不动
 
-设网关服务每秒输出六种状态日志：`OK`（0.45）、`CACHE_HIT`（0.25）、`REDIRECT`（0.12）、`RETRY`（0.08）、`TIMEOUT`（0.06）、`ERR_5XX`（0.04）。定长 3 比特编码固定占 3.0000 比特/条；把高频事件换成短码字、低频事件换成长码字显然能省空间。但它最短能压到多少？Shannon（1948）证明 [[1]](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)，这六个概率本身就锁死了香农熵地板 $`H(P) = 2.1063`$ 比特/条——任何无损唯一可译码都无法击穿该下界。若换作更偏斜的健康检查流（95% 正常、5% 异常），理论下界低至 0.2864 比特/条，但逐符号 Huffman 被迫给两类各分 1 比特，平均码长卡死在 1.0000 比特，平白多花 249.2% 的带宽。
+设网关服务每秒输出六种状态日志：OK（0.45）、CACHE_HIT（0.25）、REDIRECT（0.12）、RETRY（0.08）、TIMEOUT（0.06）、ERR_5XX（0.04）。定长 3 比特编码固定占 3.0000 比特/条；把高频事件换成短码字、低频事件换成长码字显然能省空间。
+
+但它最短能压到多少？Shannon（1948）证明 [[1]](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)，这六个概率本身就锁死了香农熵地板 $`H(P) = 2.1063`$ 比特/条——任何无损唯一可译码都无法击穿该下界。若换作更偏斜的健康检查流（95% 正常、5% 异常），理论下界低至 0.2864 比特/条，但逐符号 Huffman 被迫给两类各分 1 比特，平均码长卡死在 1.0000 比特，平白多花 249.2% 的带宽。
 
 ### 1.2 动机算例二：分类与自回归训练为何选交叉熵而非 MSE
 
-训练 $`K`$ 分类网络或大语言模型时，模型经 Softmax 输出概率 $`\mathbf{q}`$，真实标签为 one-hot 向量 $`\mathbf{p}`$。若用均方误差 $`\|\mathbf{p} - \mathbf{q}\|_2^2`$，一旦模型初期把真类别概率预测为 0.001，Softmax 雅可比因子 $`q_y(1 - q_y)`$ 会把梯度压扁三个数量级；而交叉熵 $`-\ln q_y`$ 对 logit 的梯度恰为 $`q_y - 1`$，错得越远拉回越猛。更重要的是，交叉熵等于「数据熵 $`H(P)`$ 加偏差 $`D_{\mathrm{KL}}(P\|Q)`$」，最小化它既等价于无损压缩最短码长，又等价于最大似然估计（MLE）。但当任务转向隐式流形生成或后训练策略约束时，Forward KL 暴露出摊平覆盖空谷与支撑分离爆炸两类短板，引出 Reverse KL、JS 与 Wasserstein-1。
+训练 $`K`$ 分类网络或大语言模型时，模型经 Softmax 输出概率 $`\mathbf{q}`$，真实标签为 one-hot 向量 $`\mathbf{p}`$。若用均方误差 $`\|\mathbf{p} - \mathbf{q}\|_2^2`$，一旦模型初期把真类别概率预测为 0.001，Softmax 雅可比因子 $`q_y(1 - q_y)`$ 会把梯度压扁三个数量级；而交叉熵 $`-\ln q_y`$ 对 logit 的梯度恰为 $`q_y - 1`$，错得越远拉回越猛。
+
+更重要的是，交叉熵等于「数据熵 $`H(P)`$ 加偏差 $`D_{\mathrm{KL}}(P\|Q)`$」，最小化它既等价于无损压缩最短码长，又等价于最大似然估计（MLE）。但当任务转向隐式流形生成或后训练策略约束时，Forward KL 暴露出摊平覆盖空谷与支撑分离爆炸两类短板，引出 Reverse KL、JS 与 Wasserstein-1。
 
 ### 1.3 动机算例三：换大词表后，更强的语言模型为何 PPL 反而高出六成
 
@@ -61,7 +67,7 @@ $$
 I(x) = -\log_b p(x) = \log_b \frac{1}{p(x)}
 $$
 
-底数 $`b = 2`$ 对应比特（bit，最优二分查找的 `if/else` 次数）；底数 $`b = e`$ 对应奈特（nat，求导无多余常数，故 PyTorch `CrossEntropyLoss` 默认用自然对数），换算为 $`1\text{ nat} = 1/\ln 2 \approx 1.4427\text{ bits}`$。取自信息的期望并约定 $`0\log 0 = 0`$，即得香农熵：
+底数 $`b = 2`$ 对应比特（bit，最优二分查找的 if/else 次数）；底数 $`b = e`$ 对应奈特（nat，求导无多余常数，故 PyTorch `CrossEntropyLoss` 默认用自然对数），换算为 $`1\text{ nat} = 1/\ln 2 \approx 1.4427\text{ bits}`$。取自信息的期望并约定 $`0\log 0 = 0`$，即得香农熵：
 
 $$
 H(P) = H(X) = \mathbb{E}_{X \sim P}\bigl[-\log_b P(X)\bigr] = -\sum_{x \in \mathcal{X}} p(x) \log_b p(x)
@@ -107,12 +113,16 @@ $$
 
 KL 散度既不对称也不满足三角不等式，因此叫散度而非距离。用单峰参数分布 $`q_\theta(x)`$ 逼近多峰真实分布 $`p(x)`$ 时，把 $`p`$ 与 $`q_\theta`$ 互换位置会导致截然相反的拟合几何 [[9]](https://www.inference.org.uk/mackay/itila/)：
 
-- **Forward KL（Mean-seeking / 覆盖模态）**：在 $`D_{\mathrm{KL}}(p \| q_\theta) = \int p(x)\ln\frac{p(x)}{q_\theta(x)}\,dx`$ 中，只要 $`p(x) > 0`$ 而 $`q_\theta(x) \to 0`$，被积项就发散至 $`+\infty`$。模型为了避免漏峰受罚，被迫铺平覆盖全部模态，即便把大量质量填进低密度谷底。对单峰高斯族求偏导置零可得全局唯一闭式矩匹配解：$`\mu^* = \mathbb{E}_p[X]`$、$`(\sigma^*)^2 = \mathrm{Var}_p(X)`$。
-- **Reverse KL（Mode-seeking / 锁定模态）**：在 $`D_{\mathrm{KL}}(q_\theta \| p) = \int q_\theta(x)\ln\frac{q_\theta(x)}{p(x)}\,dx = \mathbb{E}_{q_\theta}[-\ln p(X)] - h(q_\theta)`$ 中，权重改由 $`q_\theta(x)`$ 掌控。在 $`p(x) \approx 0`$ 的空谷赋概率会触发巨罚，而在某个峰上干脆令 $`q_\theta(x) \approx 0`$ 却毫无代价（零强迫）；同时熵项 $`-h(q_\theta)`$ 防止塌缩为脉冲，最终把 $`q_\theta`$ 紧缩进单个主峰。
+- **Forward KL（Mean-seeking / 覆盖模态）**：在 $`D_{\mathrm{KL}}(p \| q_\theta) = \int p(x)\ln\frac{p(x)}{q_\theta(x)}\,dx`$ 中，只要 $`p(x) > 0`$ 而 $`q_\theta(x) \to 0`$，被积项即发散至 $`+\infty`$，模型被迫铺平覆盖全部模态。
+  - 对单峰高斯族求偏导置零，得全局唯一闭式矩匹配解：$`\mu^* = \mathbb{E}_p[X]`$、$`(\sigma^*)^2 = \mathrm{Var}_p(X)`$。
+- **Reverse KL（Mode-seeking / 锁定模态）**：在 $`D_{\mathrm{KL}}(q_\theta \| p) = \mathbb{E}_{q_\theta}[-\ln p(X)] - h(q_\theta)`$ 中，权重由 $`q_\theta`$ 掌控；在 $`p(x) \approx 0`$ 的空谷赋概率触发巨罚，在某峰令 $`q_\theta \approx 0`$ 则无代价（零强迫）。
+  - 同时熵项 $`-h(q_\theta)`$ 防止塌缩为脉冲，最终把 $`q_\theta`$ 紧缩进单个主峰。
 
 ![Forward KL 铺平覆盖双峰，Reverse KL 锁死单峰](assets/06-information-theory-entropy-and-kl/fig-03.svg)
 
-图 fig-03 在双峰混合 $`p(x) = 0.5\mathcal{N}(-2, 0.7^2) + 0.5\mathcal{N}(2, 0.7^2)`$ 上展示该分野：蓝线 Forward KL 最优解 $`\mathcal{N}(0, 2.1190^2)`$ 在真密度仅 0.00962 的谷底塞入 0.18827（19.6 倍）；红虚线 Reverse KL 最优解 $`\mathcal{N}(1.9818, 0.7258^2)`$ 精准守住右峰并把谷底压至 0.01322，左峰密度则跌至 $`1.600 \times 10^{-7}`$。预训练 MLE 对应 Forward KL 追求广覆盖，而变分推断 ELBO（[MATH-13](./13-generative-models-vae-diffusion-and-flow.md)）与 RLHF 惩罚（[MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md)）选用 Reverse KL 防止策略跑到参考分布外的低密度区胡说。
+图 fig-03 在双峰混合 $`p(x) = 0.5\mathcal{N}(-2, 0.7^2) + 0.5\mathcal{N}(2, 0.7^2)`$ 上展示该分野：蓝线 Forward KL 最优解 $`\mathcal{N}(0, 2.1190^2)`$ 在真密度仅 0.00962 的谷底塞入 0.18827（19.6 倍）；红虚线 Reverse KL 最优解 $`\mathcal{N}(1.9818, 0.7258^2)`$ 精准守住右峰并把谷底压至 0.01322，左峰密度则跌至 $`1.600 \times 10^{-7}`$。
+
+预训练 MLE 对应 Forward KL 追求广覆盖，而变分推断 ELBO（[MATH-13](./13-generative-models-vae-diffusion-and-flow.md)）与 RLHF 惩罚（[MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md)）选用 Reverse KL 防止策略跑到参考分布外的低密度区胡说。
 
 ### 2.5 JS 散度与 Wasserstein-1 距离：分离支撑上的梯度危机
 
@@ -291,12 +301,12 @@ def build_huffman_codes(probs: dict[str, float]) -> dict[str, str]:
 
 | 日志符号 | 概率 $`p_i`$ | 理想码长 $`-\log_2 p_i`$ | Huffman 码字 | 码长 $`l_i`$ | Kraft 贡献 $`2^{-l_i}`$ |
 |---|---|---|---|---|---|
-| `OK` | 0.45 | 1.1520 | `0` | 1 | 0.50000 |
-| `CACHE_HIT` | 0.25 | 2.0000 | `10` | 2 | 0.25000 |
-| `REDIRECT` | 0.12 | 3.0589 | `110` | 3 | 0.12500 |
-| `RETRY` | 0.08 | 3.6439 | `1110` | 4 | 0.06250 |
-| `TIMEOUT` | 0.06 | 4.0589 | `11111` | 5 | 0.03125 |
-| `ERR_5XX` | 0.04 | 4.6439 | `11110` | 5 | 0.03125 |
+| OK | 0.45 | 1.1520 | 0 | 1 | 0.50000 |
+| CACHE_HIT | 0.25 | 2.0000 | 10 | 2 | 0.25000 |
+| REDIRECT | 0.12 | 3.0589 | 110 | 3 | 0.12500 |
+| RETRY | 0.08 | 3.6439 | 1110 | 4 | 0.06250 |
+| TIMEOUT | 0.06 | 4.0589 | 11111 | 5 | 0.03125 |
+| ERR_5XX | 0.04 | 4.6439 | 11110 | 5 | 0.03125 |
 
 实测 Huffman 平均码长 $`\bar{L} = 2.1300`$ bits，冗余仅 0.0237 bits，Kraft 和严格为 1.0000 且两两无前缀冲突。但在高偏斜二元信源 B（$`P = (0.95, 0.05)`$，$`H(P) = 0.2864`$ bits）上，单符号 Huffman 困在 1.0000 bit（多花 249.2%）；4 符号分块 Huffman（16 元组）将均摊码长拉低到 0.3672 bits/符号；算术编码在 $`N = 1000`$ 符号流上仅需 $`\le 0.2884`$ bits/符号，贴紧熵下界。
 
@@ -351,7 +361,9 @@ def kl_q_p_nats(xs: list[float], dx: float, mu: float, sigma: float) -> float:
 
 ### 4.6 实验六：MLE 等价性与双词表 PPL 反转 vs BPB 还原
 
-从四分类真分布 $`(0.40, 0.30, 0.20, 0.10)`$ 抽 $`N = 2000`$ 样本（种子 202606），得经验分布 $`\hat{P}_{2000} = (0.4125, 0.2945, 0.1940, 0.0990)`$、$`H(\hat{P}_{2000}) = 1.2724`$ nats。对 MLE 解、真分布、均匀分布与失真分布 $`(0.70, 0.10, 0.10, 0.10)`$ 分别验算，$`\mathcal{L}_{\mathrm{NLL}} = H(\hat{P}) + D_{\mathrm{KL}}(\hat{P}\|Q)`$ 的四组结果（1.2724、1.2727、1.3863、1.4999 nats，对应 KL 0.0000、0.0003、0.1139、0.2275 nats）误差全部小于 $`10^{-12}`$。
+从四分类真分布 $`(0.40, 0.30, 0.20, 0.10)`$ 抽 $`N = 2000`$ 样本（种子 202606），得经验分布 $`\hat{P}_{2000} = (0.4125, 0.2945, 0.1940, 0.0990)`$、$`H(\hat{P}_{2000}) = 1.2724`$ nats。
+
+对 MLE 解、真分布、均匀分布与失真分布 $`(0.70, 0.10, 0.10, 0.10)`$ 分别验算，$`\mathcal{L}_{\mathrm{NLL}} = H(\hat{P}) + D_{\mathrm{KL}}(\hat{P}\|Q)`$ 的四组结果（1.2724、1.2727、1.3863、1.4999 nats，对应 KL 0.0000、0.0003、0.1139、0.2275 nats）误差全部小于 $`10^{-12}`$。
 
 再复算同段 $`L_B = 3600`$ UTF-8 字节英文在两套词表下的 PPL 与 BPB：
 
@@ -369,19 +381,23 @@ def kl_q_p_nats(xs: list[float], dx: float, mu: float, sigma: float) -> float:
 
 ### 5.1 【公开案例】从 Shannon (1948) 到 Zstandard (RFC 8878)：Huffman 与 FSE/ANS 的分工
 
-Shannon（1948）定下信源编码极限后 [[1]](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)，传统 `DEFLATE`（`gzip`/`zlib`）用 Huffman 编码 [[2]](https://doi.org/10.1109/JRPROC.1952.273898) 换高速却吃亏在整数码长；算术编码 [[4]](https://doi.org/10.1145/214762.214771) 贴近 $`H(P)`$ 却因乘法重归一化拖慢吞吐。Jarek Duda（2013）提出非对称数系（ANS）[[5]](https://arxiv.org/abs/1311.2540)，以单自然数状态加几 KB 查表自动机实现了算术编码级压缩率与快于 Huffman 的查表解码。
+Shannon（1948）定下信源编码极限后 [[1]](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x)，传统 DEFLATE（gzip / zlib）用 Huffman 编码 [[2]](https://doi.org/10.1109/JRPROC.1952.273898) 换高速却吃亏在整数码长；算术编码 [[4]](https://doi.org/10.1145/214762.214771) 贴近 $`H(P)`$ 却因乘法重归一化拖慢吞吐。Jarek Duda（2013）提出非对称数系（ANS）[[5]](https://arxiv.org/abs/1311.2540)，以单自然数状态加几 KB 查表自动机实现了算术编码级压缩率与快于 Huffman 的查表解码。
 
 Yann Collet 设计、2021 年发布为 IETF RFC 8878 的 Zstandard（zstd）[[6]](https://datatracker.ietf.org/doc/html/rfc8878) 精准组合了两条路线：对 256 符号、分布相对均衡的字面量字节流（Literals）保留多路并行 Huffman 编码，榨满 CPU 吞吐；对 LZ77 产出的高度偏斜序列元数据（Literals Length、Match Length 与 Offset）改用查表式 ANS 实现 Finite State Entropy（FSE），消灭单符号整数码长浪费。
 
 ### 5.2 【公开案例】WGAN（Arjovsky et al., ICML 2017）：平行线反例改写生成模型训练
 
-原始 GAN 在最优判别器下最小化 JS 散度，却频频遭遇生成器梯度消失与模式坍缩。Arjovsky、Chintala 与 Bottou（ICML 2017，Example 1: *Learning parallel lines*）[[11]](https://proceedings.mlr.press/v70/arjovsky17a.html) 及 Arjovsky & Bottou（ICLR 2017）[[12]](https://arxiv.org/abs/1701.04862) 构造了二维反例：设 $`Z \sim \mathrm{Unif}[0, 1]`$，真实分布 $`\mathbb{P}_0 = (0, Z)`$ 与生成分布 $`\mathbb{P}_\theta = (\theta, Z)`$ 是两条垂直平行线段。只要 $`\theta \neq 0`$，两线段支撑完全分离，导致 Forward/Reverse KL 恒为 $`+\infty`$、JS 恒为 $`\ln 2`$（在 $`\theta = 0`$ 间断且其余处导数为 0）、TV 恒为 1；唯有 $`W_1(\mathbb{P}_0, \mathbb{P}_\theta) = |\theta|`$ 连续且处处提供拉回梯度。
+原始 GAN 在最优判别器下最小化 JS 散度，却频频遭遇生成器梯度消失与模式坍缩。Arjovsky、Chintala 与 Bottou（ICML 2017，Example 1: *Learning parallel lines*）[[11]](https://proceedings.mlr.press/v70/arjovsky17a.html) 及 Arjovsky & Bottou（ICLR 2017）[[12]](https://arxiv.org/abs/1701.04862) 构造了二维反例：设 $`Z \sim \mathrm{Unif}[0, 1]`$，真实分布 $`\mathbb{P}_0 = (0, Z)`$ 与生成分布 $`\mathbb{P}_\theta = (\theta, Z)`$ 是两条垂直平行线段。
+
+只要 $`\theta \neq 0`$，两线段支撑完全分离，导致 Forward/Reverse KL 恒为 $`+\infty`$、JS 恒为 $`\ln 2`$（在 $`\theta = 0`$ 间断且其余处导数为 0）、TV 恒为 1；唯有 $`W_1(\mathbb{P}_0, \mathbb{P}_\theta) = |\theta|`$ 连续且处处提供拉回梯度。
 
 这一洞察直接塑造了后续生成架构的两条主干：一是直接基于最优传输的 WGAN 与流匹配，二是在扩散模型中先加高斯噪声撑满高维空间、令支撑重叠后再安全运用 KL 与得分匹配（见 [MATH-13](./13-generative-models-vae-diffusion-and-flow.md)）。
 
 ### 5.3 【公开案例】The Pile（Gao et al., 2020）与语言模型评测转向 BPB
 
-子词分词（BPE [[16]](https://arxiv.org/abs/1508.07909) 等）使不同大模型的词表横跨 32K 到 256K，单 token 字节数大相径庭。EleutherAI 的 Leo Gao 等人在发布 825 GiB 语料库 The Pile（2020）[[15]](https://arxiv.org/abs/2101.00027) 第 3.1 节时，明确以按 UTF-8 字节归一化的 Bits-Per-Byte（BPB）作为首选基准指标：一方面彻底消除不同 Tokenizer 切分长度 $`L_T`$ 对 PPL 的扭曲，另一方面回避 Unicode 字符计数在多字节符号与组合字符上的歧义。论文同时报告 GPT-2 分词器在 The Pile 上的精确比例 $`L_T / L_B = 0.29335`$ tokens/byte（约 3.4089 bytes/token），令跨家族模型回归统一香农比特标尺。
+子词分词（BPE [[16]](https://arxiv.org/abs/1508.07909) 等）使不同大模型的词表横跨 32K 到 256K，单 token 字节数大相径庭。EleutherAI 的 Leo Gao 等人在发布 825 GiB 语料库 The Pile（2020）[[15]](https://arxiv.org/abs/2101.00027) 第 3.1 节时，明确以按 UTF-8 字节归一化的 Bits-Per-Byte（BPB）作为首选基准指标：一方面彻底消除不同 Tokenizer 切分长度 $`L_T`$ 对 PPL 的扭曲，另一方面回避 Unicode 字符计数在多字节符号与组合字符上的歧义。
+
+论文同时报告 GPT-2 分词器在 The Pile 上的精确比例 $`L_T / L_B = 0.29335`$ tokens/byte（约 3.4089 bytes/token），令跨家族模型回归统一香农比特标尺。
 
 ### 5.4 【示意】按机制构造的策略蒸馏与线上分布漂移监控选型
 
@@ -390,7 +406,8 @@ Yann Collet 设计、2021 年发布为 IETF RFC 8878 的 Zstandard（zstd）[[6]
 ![按任务目标与词表边界选择信息论损失函数与评测指标](assets/06-information-theory-entropy-and-kl/fig-06.svg)
 
 1. **小模型蒸馏大模型的方向选择**：用 1.5B 小模型蒸馏 70B 教师的多峰代码输出分布时，若直接最小化 Forward KL，容量受限的小模型会试图兼顾递归与迭代两峰，在谷底拼出语法错乱片段；改用 Reverse KL 后，小模型锁死其中一种清晰写法，压低幻觉与崩坏。
-2. **线上分布漂移告警的标尺选择**：监控风控或推荐线上打分 $`Q_{\text{live}}`$ 相对训练基线 $`P_{\text{train}}`$ 时，直接分桶算 KL 会因冷门零计数桶进 1 条样本即报 `inf`；工程上对离散类目改用有界对称 JS 散度（值域锁在 $`[0, 1]`$ bit），对连续数值（延迟、金额、logit 平移）改用排序即可算的一维 Wasserstein-1 距离，即便分布整体滑出训练区间仍线性告警。
+2. **线上分布漂移告警的标尺选择**：监控线上打分 $`Q_{\text{live}}`$ 相对训练基线 $`P_{\text{train}}`$ 时，分桶 KL 会因冷门零计数桶进 1 条样本即报 inf。
+   - 离散类目改用有界对称 JS 散度（值域 $`[0, 1]`$ bit），连续数值（延迟、金额、logit 平移）改用排序可算的一维 Wasserstein-1 距离，分布滑出训练区间仍线性告警。
 
 ---
 
@@ -414,7 +431,7 @@ PyTorch、JAX 默认采用自然对数 $`\ln`$，输出为 nats；换用 $`\log_
 
 预训练仅有离线真实语料采样，只能最小化 Forward KL，且目标本来就是覆盖尽可能多的知识与表达模态；RLHF 阶段由策略 $`\pi_\theta`$ 在线自采样，需要顺着奖励向高分集中、严防为刷分跑进参考模型 $`\pi_{\text{ref}} \approx 0`$ 的乱码或越狱区（Reward Hacking）。Reverse KL 按 $`\pi_\theta`$ 加权，天然强迫在参考分布低密处归零，同时允许策略舍弃低分模态专注高质量风格。
 
-**Q5：能否对 `zstd` 压缩过的文件或 AES 密文反复再压缩，让体积越来越小？**
+**Q5：能否对 zstd 压缩过的文件或 AES 密文反复再压缩，让体积越来越小？**
 
 单靠鸽巢原理即可彻底否决：长度为 $`n`$ 比特的输入有 $`2^n`$ 种，而长度严格小于 $`n`$ 的全部二进制串加起来只有 $`2^n - 1`$ 种，无损单射绝不可能把所有文件都压短；能压短至少 $`k`$ 比特的文件至多占全空间的 $`2^{-k}`$。加密密文与充分压缩输出的经验分布已贴近每字节 8 比特均匀上限，反复套压缩只会因附加文件头而变大。
 
@@ -422,12 +439,12 @@ PyTorch、JAX 默认采用自然对数 $`\ln`$，输出为 nats；换用 $`\log_
 
 | 序号 | 检查维度 | 必问自检问题 | 典型缺陷信号 |
 |---|---|---|---|
-| 1 | 对数底数口径 | 损失、PPL 与 BPB 的 `ln` / `log2` 是否统一 | 把 nats 当 bits 直接算 $`2^\ell`$ |
-| 2 | 零概率与数值稳定 | 计算 KL 与交叉熵是否防 $`\log 0`$ 与最大值平移 | 训练或监控面板突发 `NaN`/`inf` |
+| 1 | 对数底数口径 | 损失、PPL 与 BPB 的 $`\ln`$ / $`\log_2`$ 是否统一 | 把 nats 当 bits 直接算 $`2^\ell`$ |
+| 2 | 零概率与数值稳定 | 计算 KL 与交叉熵是否防 $`\log 0`$ 与最大值平移 | 训练或监控面板突发 NaN/inf |
 | 3 | 编码器与分布匹配 | 高偏斜整数流是否仍用单符号 Huffman | 平均码长远高于经验香农熵 |
 | 4 | KL 方向选型 | 业务要广覆盖（Forward）还是锁峰不胡说（Reverse） | 小模型蒸馏混出低密谷底乱码 |
 | 5 | 支撑重叠前提 | 连续分布是否存在流形分离令 KL/JS 失效 | 判别器全胜、生成器梯度归零 |
-| 6 | 漂移监控度量 | 离散分桶是否用有界 JS、连续漂移是否用 $`W_1`$ | 冷门零计数桶进 1 条触发 `inf` |
+| 6 | 漂移监控度量 | 离散分桶是否用有界 JS、连续漂移是否用 $`W_1`$ | 冷门零计数桶进 1 条触发 inf |
 | 7 | 跨词表公平评测 | 对比不同词表语言模型是否统一换算 UTF-8 BPB | 粗粒度大词表模型因 PPL 高被误杀 |
 | 8 | 压缩上限意识 | 调优压缩级别前是否估算过数据经验熵 | 对高熵密文盲开最高级耗尽 CPU |
 
@@ -436,8 +453,11 @@ PyTorch、JAX 默认采用自然对数 $`\ln`$，输出为 nats；换用 $`\log_
 ## 延伸阅读
 
 - **概率与蒙特卡洛底座**：[MATH-05｜工程数学底座｜概率、贝叶斯与长尾分布：期望、方差、蒙特卡洛与 P99 陷阱](./05-probability-bayes-and-heavy-tails.md) 为本篇提供期望、条件概率与采样基础。
+- **信息论下界与概率草图**：[MATH-22｜日常系统与算法工程｜组合计数、哈希与概率数据结构：生日悖论、Bloom Filter 与 HyperLogLog](./22-combinatorics-hashing-and-probabilistic-ds.md) 展开布隆过滤器 $`1.44\log_2(1/\varepsilon)`$ 比特下界与流式基数估计算法。
+- **纠错与纠删码的有限域代数**：[MATH-25｜日常系统与算法工程｜数论、有限域与密码学纠删码：同余、RSA/ECC、CRC32 与 Reed-Solomon](./25-number-theory-finite-fields-and-coding.md) 从本篇信源压缩走向信道纠错，展开有限域上的 CRC32 与 Reed-Solomon 编码。
 - **求导与优化落地**：[MATH-07｜优化与随机逼近｜微积分与自动微分：雅可比矩阵、计算图与反向传播](./07-calculus-autodiff-and-backprop.md) 与 [MATH-08｜优化与随机逼近｜凸优化、对偶与曲率：梯度几何、KKT 条件与病态山谷](./08-convex-optimization-duality-and-curvature.md) 承接交叉熵与散度目标的梯度计算与收敛分析。
-- **信息论在生成与决策中的高阶应用**：[MATH-13｜现代AI架构与生成｜生成式模型的数学：从变分下界 ELBO、得分匹配到扩散与流匹配](./13-generative-models-vae-diffusion-and-flow.md)、[MATH-16｜决策与强化学习对齐｜多臂老虎机与在线学习：探索-利用权衡、UCB、Thompson 采样与后悔界](./16-bandits-online-learning-and-regret.md)（Lai-Robbins KL 后悔下界）与 [MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling](./20-llm-post-training-rlhf-dpo-and-grpo.md)。
+- **生成与对齐高阶应用**：[MATH-13｜现代AI架构与生成｜生成式模型的数学：从变分下界 ELBO、得分匹配到扩散与流匹配](./13-generative-models-vae-diffusion-and-flow.md) 与 [MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling](./20-llm-post-training-rlhf-dpo-and-grpo.md)。
+- **在线探索中的 KL 下界**：[MATH-16｜决策与强化学习对齐｜多臂老虎机与在线学习：探索-利用权衡、UCB、Thompson 采样与后悔界](./16-bandits-online-learning-and-regret.md)（Lai-Robbins KL 后悔下界）。
 
 ---
 

@@ -12,11 +12,15 @@
 
 ## 导读 · 先给结论
 
-- **结论 1（方差守恒与梯度存活）**：若查询与键分量独立服从标准正态分布，内积 $`\mathbf{q}^\top\mathbf{k}`$ 方差严格等于 $`d_k`$；不除以 $`\sqrt{d_k}`$ 会把 Softmax 推入 one-hot 饱和区，雅可比矩阵 $`\mathbf{J}=\mathrm{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^\top`$ 趋近零矩阵 [[1]](https://arxiv.org/abs/1706.03762)。在 $`N=64, d_k=4096`$ 实测中，未缩放使平均香农熵由 3.6968 塌缩至 0.0699 nats，$`\|\mathbf{J}\|_F`$ 跌为缩放版的五分之一。
-- **结论 2（温度控熵与核回归结合律）**：温度 $`\tau`$ 下的 Softmax 即能级为 $`-z_j`$ 的 Boltzmann 分布，满足 $`\mathrm{d}H/\mathrm{d}\tau = \mathrm{Var}_p(z)/\tau^3 \ge 0`$；将指数核替换为显式正特征映射 $`\phi(\mathbf{q})^\top\phi(\mathbf{k})`$，即可把 Nadaraya-Watson 核回归 [[3]](https://doi.org/10.1137/1109020) [[4]](https://arxiv.org/abs/1908.11775) 由 $`O(N^2 d)`$ 降为 $`O(N d^2)`$ 递归形式 [[5]](https://arxiv.org/abs/2006.16236)。
+- **结论 1（方差守恒与梯度存活）**：若查询与键分量独立服从标准正态分布，内积 $`\mathbf{q}^\top\mathbf{k}`$ 方差严格等于 $`d_k`$；不除以 $`\sqrt{d_k}`$ 会将 Softmax 推入 one-hot 饱和区，令雅可比矩阵 $`\mathbf{J}=\mathrm{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^\top`$ 趋近零矩阵 [[1]](https://arxiv.org/abs/1706.03762)。
+  - 在 $`N=64, d_k=4096`$ 实测中，未缩放使平均香农熵由 3.6968 塌缩至 0.0699 nats，$`\|\mathbf{J}\|_F`$ 跌为缩放版的五分之一。
+- **结论 2（温度控熵与核回归结合律）**：温度 $`\tau`$ 下的 Softmax 即能级为 $`-z_j`$ 的 Boltzmann 分布，满足 $`\mathrm{d}H/\mathrm{d}\tau = \mathrm{Var}_p(z)/\tau^3 \ge 0`$。
+  - 将指数核替换为显式正特征映射 $`\phi(\mathbf{q})^\top\phi(\mathbf{k})`$，即可把 Nadaraya-Watson 核回归 [[3]](https://doi.org/10.1137/1109020) [[4]](https://arxiv.org/abs/1908.11775) 由 $`O(N^2 d)`$ 降为 $`O(N d^2)`$ 递归形式 [[5]](https://arxiv.org/abs/2006.16236)。
 - **结论 3（多头拆分的低秩瓶颈）**：多头注意力把检索拆入 $`n_h`$ 个 $`d_h`$ 维子空间，但单头打分矩阵 $`\mathbf{Q}_i\mathbf{K}_i^\top`$ 的秩被锁死在 $`d_h`$，当 $`d_h < N`$ 时存在表达瓶颈 [[7]](https://arxiv.org/abs/2002.07028)。
-- **结论 4（RoPE 旋转群与频谱外推）**：RoPE 借 $`SO(2)`$ 分块正交矩阵实现 $`\mathbf{R}_m^\top \mathbf{R}_n = \mathbf{R}_{n-m}`$，在绝对旋转接口下严格保证相对内积不变（8 维实测最大误差 $`8.882 \times 10^{-16}`$）[[8]](https://arxiv.org/abs/2104.09864)；扩窗时 YaRN 保留高频外推、内插低频并配温度缩放 $`\sqrt{1/t}=0.1\ln(s)+1`$ [[11]](https://arxiv.org/abs/2309.00071)。
-- **结论 5（低秩 KV 与非交换解耦）**：32 层、$`d_{\text{model}}=4096`$、BF16、128K 口径下，MHA / GQA-8 / MQA / MLA（$`d_c=512, d_R=64`$）的 KV Cache 分别为 64.00 / 16.00 / 2.00 / 4.50 GiB；MLA 在推理期把 $`\mathbf{W}^{UK}`$ 吸收进 $`\mathbf{W}^Q`$、$`\mathbf{W}^{UV}`$ 吸收进 $`\mathbf{W}^O`$，且因 $`\mathbf{R}_{n-m}`$ 与 $`\mathbf{W}^{UK}`$ 不可交换而必须解耦 RoPE [[14]](https://arxiv.org/abs/2405.04434)。
+- **结论 4（RoPE 旋转群与频谱外推）**：RoPE 借 $`SO(2)`$ 分块正交矩阵实现 $`\mathbf{R}_m^\top \mathbf{R}_n = \mathbf{R}_{n-m}`$，在绝对旋转接口下严格保证相对内积不变（8 维实测最大误差 $`8.882 \times 10^{-16}`$）[[8]](https://arxiv.org/abs/2104.09864)。
+  - 扩窗时 YaRN 保留高频外推、内插低频，并配温度缩放 $`\sqrt{1/t}=0.1\ln(s)+1`$ [[11]](https://arxiv.org/abs/2309.00071)。
+- **结论 5（低秩 KV 与非交换解耦）**：32 层、$`d_{\text{model}}=4096`$、BF16、128K 口径下，MHA / GQA-8 / MQA / MLA（$`d_c=512, d_R=64`$）的 KV Cache 分别为 64.00 / 16.00 / 2.00 / 4.50 GiB。
+  - MLA 在推理期将 $`\mathbf{W}^{UK}`$ 吸收进 $`\mathbf{W}^Q`$、$`\mathbf{W}^{UV}`$ 吸收进 $`\mathbf{W}^O`$，且因 $`\mathbf{R}_{n-m}`$ 与 $`\mathbf{W}^{UK}`$ 不可交换而必须解耦 RoPE [[14]](https://arxiv.org/abs/2405.04434)。
 
 本篇开启第三卷「现代 AI 架构与生成」，串联 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的正交旋转与低秩分解、[MATH-06](./06-information-theory-entropy-and-kl.md) 的香农熵、[MATH-07](./07-calculus-autodiff-and-backprop.md) 的雅可比反向传播与 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的凸共轭对偶，并铺垫 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md) 的高维残差流与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的 FlashAttention 在线 Softmax。
 
@@ -43,7 +47,7 @@
 
 ### 1.2 动机算例二：纯注意力分不清语序，位置外推为何一越界就失灵
 
-将 `["猫", "追", "狗"]` 与打乱后的 `["狗", "追", "猫"]` 输入无位置编码的双向自注意力，输出只会跟着发生同样的行置换——自注意力天生是无序集合算子（置换等变性）。早期在词向量上叠加绝对位置向量 $`\mathbf{p}_m`$：一旦推理长度超出训练窗口（如 4K 推到 8K），网络就会撞上从未训练过的绝对坐标或未闭合的低频相位，导致长程打分剧烈失真 [[10]](https://arxiv.org/abs/2306.15595) [[11]](https://arxiv.org/abs/2309.00071)。
+将「猫、追、狗」与打乱后的「狗、追、猫」输入无位置编码的双向自注意力，输出只会跟着发生同样的行置换——自注意力天生是无序集合算子（置换等变性）。早期在词向量上叠加绝对位置向量 $`\mathbf{p}_m`$：一旦推理长度超出训练窗口（如 4K 推到 8K），网络就会撞上从未训练过的绝对坐标或未闭合的低频相位，导致长程打分剧烈失真 [[10]](https://arxiv.org/abs/2306.15595) [[11]](https://arxiv.org/abs/2309.00071)。
 
 ### 1.3 动机算例三：权重装得下，KV Cache 先一步撑爆显存与带宽
 
@@ -114,7 +118,9 @@ $$
 \mathbf{o}_i = \frac{\phi(\mathbf{q}_i)^\top \left(\sum_{j=1}^N \phi(\mathbf{k}_j)\mathbf{v}_j^\top\right)}{\phi(\mathbf{q}_i)^\top \left(\sum_{j=1}^N \phi(\mathbf{k}_j)\right)}
 $$
 
-复杂度立刻降至 $`O(N m d_v)`$（当 $`m=d_v=d`$ 时为 $`O(N d^2)`$）。在因果解码中，前缀状态 $`\mathbf{S}_t = \mathbf{S}_{t-1} + \phi(\mathbf{k}_t)\mathbf{v}_t^\top`$ 与 $`\mathbf{z}_t = \mathbf{z}_{t-1} + \phi(\mathbf{k}_t)`$ 以恒定 $`O(m d_v)`$ 空间递归推进，使线性注意力与 RNN 同构。若要无偏逼近 Softmax 指数核，Choromanski 等人（2021）在 Performer 中引入正交随机特征 FAVOR+，以严格非负映射避免分母趋零失稳 [[6]](https://arxiv.org/abs/2009.14794)。但无论确定性或随机映射，将长度为 $`N`$ 的历史压缩进固定 $`m \times d_v`$ 矩阵必然受限于特征秩 $`m`$，当超长上下文需精确回忆的独立条目超过 $`m`$ 时便会产生线性串扰。
+复杂度立刻降至 $`O(N m d_v)`$（当 $`m=d_v=d`$ 时为 $`O(N d^2)`$）。在因果解码中，前缀状态 $`\mathbf{S}_t = \mathbf{S}_{t-1} + \phi(\mathbf{k}_t)\mathbf{v}_t^\top`$ 与 $`\mathbf{z}_t = \mathbf{z}_{t-1} + \phi(\mathbf{k}_t)`$ 以恒定 $`O(m d_v)`$ 空间递归推进，使线性注意力与 RNN 同构。
+
+若要无偏逼近 Softmax 指数核，Choromanski 等人（2021）在 Performer 中引入正交随机特征 FAVOR+，以严格非负映射避免分母趋零失稳 [[6]](https://arxiv.org/abs/2009.14794)。但无论确定性或随机映射，将长度为 $`N`$ 的历史压缩进固定 $`m \times d_v`$ 矩阵必然受限于特征秩 $`m`$，当超长上下文需精确回忆的独立条目超过 $`m`$ 时便会产生线性串扰。
 
 ### 2.4 多头注意力的低秩子空间分解与表达瓶颈
 
@@ -124,7 +130,9 @@ $$
 \mathrm{MHA}(\mathbf{X}) = \sum_{i=1}^{n_h} \mathrm{softmax}\!\left(\frac{\mathbf{X}\mathbf{W}_i^Q (\mathbf{W}_i^K)^\top \mathbf{X}^\top}{\sqrt{d_h}}\right) \mathbf{X}\mathbf{W}_i^V \mathbf{W}_i^O
 $$
 
-每个头对应两组秩不超过 $`d_h`$ 的双线性算子 $`\mathbf{W}_i^{QK} = \mathbf{W}_i^Q(\mathbf{W}_i^K)^\top`$（检索电路）与 $`\mathbf{W}_i^{VO} = \mathbf{W}_i^V\mathbf{W}_i^O`$（特征搬运电路）。然而单头打分矩阵 $`\mathbf{S}_i = \mathbf{Q}_i\mathbf{K}_i^\top \in \mathbb{R}^{N \times N}`$ 的秩必受限于 $`\mathrm{rank}(\mathbf{S}_i) \le \min(N, d_h)`$。Bhojanapalli 等人（2020）证明：若盲目增加头数把 $`d_h`$ 压得远小于序列长度 $`N`$，单个头将陷入结构性低秩瓶颈，无法表示一般满秩对齐模式 [[7]](https://arxiv.org/abs/2002.07028)。这正是现代模型普遍将单头维度稳定在 64 或 128 的代数原因。
+每个头对应两组秩不超过 $`d_h`$ 的双线性算子 $`\mathbf{W}_i^{QK} = \mathbf{W}_i^Q(\mathbf{W}_i^K)^\top`$（检索电路）与 $`\mathbf{W}_i^{VO} = \mathbf{W}_i^V\mathbf{W}_i^O`$（特征搬运电路）。
+
+然而单头打分矩阵 $`\mathbf{S}_i = \mathbf{Q}_i\mathbf{K}_i^\top \in \mathbb{R}^{N \times N}`$ 的秩必受限于 $`\mathrm{rank}(\mathbf{S}_i) \le \min(N, d_h)`$。Bhojanapalli 等人（2020）证明：若盲目增加头数把 $`d_h`$ 压得远小于序列长度 $`N`$，单个头将陷入结构性低秩瓶颈，无法表示一般满秩对齐模式 [[7]](https://arxiv.org/abs/2002.07028)。这正是现代模型普遍将单头维度稳定在 64 或 128 的代数原因。
 
 ---
 
@@ -135,8 +143,7 @@ $$
 **定理 1（缩放点积方差守恒与 Softmax 雅可比退化定理）**
 设 $`\mathbf{q}, \mathbf{k} \in \mathbb{R}^{d_k}`$ 各分量相互独立且满足 $`\mathbb{E}[q_r]=\mathbb{E}[k_r]=0`$、$`\mathrm{Var}(q_r)=\mathrm{Var}(k_r)=1`$。则：
 1. 内积 $`Z=\mathbf{q}^\top\mathbf{k}`$ 满足 $`\mathbb{E}[Z]=0`$、$`\mathrm{Var}(Z)=d_k`$；唯一保持单位方差的正缩放因子为 $`1/\sqrt{d_k}`$。
-2. 对 $`\mathbf{p}=\mathrm{softmax}(\mathbf{z}) \in \mathbb{R}^N`$，其雅可比矩阵 $`\mathbf{J}=\frac{\partial\mathbf{p}}{\partial\mathbf{z}}=\mathrm{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^\top`$ 对称半正定，满足 $`\mathbf{J}\mathbf{1}=\mathbf{0}`$，且：
-   $$\|\mathbf{J}\|_F^2 = \sum_{j=1}^N p_j^2 - 2\sum_{j=1}^N p_j^3 + \left(\sum_{j=1}^N p_j^2\right)^2$$
+2. 对 $`\mathbf{p}=\mathrm{softmax}(\mathbf{z}) \in \mathbb{R}^N`$，雅可比 $`\mathbf{J}=\mathrm{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^\top`$ 对称半正定，满足 $`\mathbf{J}\mathbf{1}=\mathbf{0}`$，且 $`\|\mathbf{J}\|_F^2 = \sum_{j=1}^N p_j^2 - 2\sum_{j=1}^N p_j^3 + (\sum_{j=1}^N p_j^2)^2`$。
 3. 当 $`p_{\max}=1-\varepsilon`$（$`\varepsilon \to 0^+`$）时，$`\|\mathbf{J}\|_F = O(\varepsilon) \to 0`$，反向传播梯度随之归零。
 
 **证明**
@@ -196,11 +203,14 @@ $$
 1. **直接外推崩溃**：低频平面波长 $`\lambda_j > L`$，训练时未转满一圈，推理伸长 $`s`$ 倍后低频相位落入未见象限，打分失真。
 2. **位置插值 PI（Chen et al., 2023）**：全局令 $`m \mapsto m/s`$（即 $`\theta_j \mapsto \theta_j/s`$），把所有相位拉回训练域，理论上界比外推小约 600 倍 [[10]](https://arxiv.org/abs/2306.15595)，但高频局部精细度同步变钝。
 3. **NTK-Aware 缩放**：放大基底为 $`B' = B \cdot s^{d/(d-2)}`$，使最高频 $`\theta'_0=1`$ 不动而最低频缩为 $`\theta_{d/2-1}/s`$。
-4. **NTK-by-parts 与 YaRN（Peng et al., 2024）**：按原窗口内旋转圈数 $`r(j) = L/\lambda_j`$ 划界（LLaMA 取 $`\alpha=1, \beta=32`$）：高频（$`r>\beta`$）保持外推，低频（$`r<\alpha`$）全量插值，中频按线性斜坡 $`\gamma=(r-\alpha)/(\beta-\alpha)`$ 平滑混合 $`\theta'_j=(1-\gamma)\frac{\theta_j}{s}+\gamma\theta_j`$；同时在旋转表中乘入温度因子 $`\sqrt{1/t}=0.1\ln(s)+1`$ 校正长窗熵漂移 [[11]](https://arxiv.org/abs/2309.00071)。作为对照，ALiBi（Press et al., 2022）放弃向量旋转，直接在打分矩阵叠加距离惩罚 $`-m_h|i-j|`$ 实现零参外推 [[9]](https://arxiv.org/abs/2108.12409)。
+4. **NTK-by-parts 与 YaRN（Peng et al., 2024）**：按原窗口旋转圈数 $`r(j) = L/\lambda_j`$ 划界（LLaMA 取 $`\alpha=1, \beta=32`$）：高频（$`r>\beta`$）保持外推，低频（$`r<\alpha`$）全量插值，中频按斜坡 $`\gamma=(r-\alpha)/(\beta-\alpha)`$ 混合 $`\theta'_j=(1-\gamma)\frac{\theta_j}{s}+\gamma\theta_j`$。
+   - 同步在旋转表中乘入温度因子 $`\sqrt{1/t}=0.1\ln(s)+1`$ 校正长窗熵漂移 [[11]](https://arxiv.org/abs/2309.00071)；作为对照，ALiBi（Press et al., 2022）放弃向量旋转，直接在打分矩阵叠加距离惩罚 $`-m_h|i-j|`$ 实现零参外推 [[9]](https://arxiv.org/abs/2108.12409)。
 
 ### 3.3 定理 3：KV Cache 低秩压缩与 MLA 权重吸收恒等式
 
-为打破 64.00 GiB 的 KV 显存墙，MQA [[12]](https://arxiv.org/abs/1911.02150) 与 GQA [[13]](https://arxiv.org/abs/2305.13245) 通过跨查询头共享 KV 头降带宽；DeepSeek-V2 的 Multi-head Latent Attention（MLA）则进一步构造联合低秩瓶颈 [[14]](https://arxiv.org/abs/2405.04434)：先将隐状态 $`\mathbf{h}_t \in \mathbb{R}^d`$ 压缩为 $`d_c`$ 维潜向量 $`\mathbf{c}_t^{KV}=\mathbf{W}^{DKV}\mathbf{h}_t`$，再由各头独立升维得 $`\mathbf{k}_{t,i}^C=\mathbf{W}_i^{UK}\mathbf{c}_t^{KV}`$ 与 $`\mathbf{v}_{t,i}^C=\mathbf{W}_i^{UV}\mathbf{c}_t^{KV}`$；同时单独解耦出 $`d_R`$ 维旋转查询 $`\mathbf{q}_{t,i}^R=\mathbf{R}_t\mathbf{W}_i^{QR}\mathbf{h}_t`$ 与跨头共享旋转键 $`\mathbf{k}_t^R=\mathbf{R}_t\mathbf{W}^{KR}\mathbf{h}_t`$，推理仅缓存 $`[\mathbf{c}_s^{KV}; \mathbf{k}_s^R] \in \mathbb{R}^{d_c+d_R}`$。
+为打破 64.00 GiB 的 KV 显存墙，MQA [[12]](https://arxiv.org/abs/1911.02150) 与 GQA [[13]](https://arxiv.org/abs/2305.13245) 通过跨查询头共享 KV 头降带宽；DeepSeek-V2 的 Multi-head Latent Attention（MLA）则进一步构造联合低秩瓶颈 [[14]](https://arxiv.org/abs/2405.04434)：先将隐状态 $`\mathbf{h}_t \in \mathbb{R}^d`$ 压缩为 $`d_c`$ 维潜向量 $`\mathbf{c}_t^{KV}=\mathbf{W}^{DKV}\mathbf{h}_t`$，再由各头独立升维得 $`\mathbf{k}_{t,i}^C=\mathbf{W}_i^{UK}\mathbf{c}_t^{KV}`$ 与 $`\mathbf{v}_{t,i}^C=\mathbf{W}_i^{UV}\mathbf{c}_t^{KV}`$。
+
+同时，MLA 单独解耦出 $`d_R`$ 维旋转查询 $`\mathbf{q}_{t,i}^R=\mathbf{R}_t\mathbf{W}_i^{QR}\mathbf{h}_t`$ 与跨头共享旋转键 $`\mathbf{k}_t^R=\mathbf{R}_t\mathbf{W}^{KR}\mathbf{h}_t`$，推理仅缓存 $`[\mathbf{c}_s^{KV}; \mathbf{k}_s^R] \in \mathbb{R}^{d_c+d_R}`$。
 
 ![KV Cache 从多头复制走向低秩潜向量，单卡撑起长上下文](assets/11-transformer-attention-and-rope-geometry/fig-05.svg)
 
@@ -290,7 +300,7 @@ def apply_rope(vec: list[float], pos: float, freqs: list[float]) -> list[float]:
     return out
 ```
 
-在 $`d=8`$（基频 `[1.0, 0.1, 0.01, 0.001]`）、25 组位置对 $`(m,n) \in \{0,3,17,42,128\}^2`$ 上实测：相对内积最大误差 $`8.882 \times 10^{-16}`$，保范误差 0.000，群同态误差 $`5.551 \times 10^{-16}`$。在 $`d=64`$ 上计算全一单位向量相对内积 $`g(\Delta) = \frac{1}{32}\sum_{j=0}^{31}\cos(\Delta\theta_j)`$：
+在 $`d=8`$（基频 [1.0, 0.1, 0.01, 0.001]）、25 组位置对 $`(m,n) \in \{0,3,17,42,128\}^2`$ 上实测：相对内积最大误差 $`8.882 \times 10^{-16}`$，保范误差 0.000，群同态误差 $`5.551 \times 10^{-16}`$。在 $`d=64`$ 上计算全一单位向量相对内积 $`g(\Delta) = \frac{1}{32}\sum_{j=0}^{31}\cos(\Delta\theta_j)`$：
 
 | 相对距离 $`\Delta`$ | 0 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -321,9 +331,11 @@ Vaswani 等人（2017）在《Attention Is All You Need》中完全去除循环�
 
 此后大量核近似方案虽降低了渐近复杂度，真实 GPU 端到端耗时却常输给标准注意力。Dao 等人（2022）在 FlashAttention 中指出瓶颈在 HBM 与片上 SRAM 的显存 IO：借分块在线 Softmax 零近似复现精确指数核，在 GPT-2（1K）上实现 3× 端到端训练加速，在 Long-Range Arena 提速 2.4×，并率先在 Path-X（16K，61.4%）与 Path-256（64K，63.1%）突破随机猜测 [[15]](https://arxiv.org/abs/2205.14135)。在线 Softmax 递推将在 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 细推。
 
-### 5.2 【公开案例】RoFormer（2021）→ PI（2023）→ YaRN（2024）：旋转群打通长上下文
+### 5.2 【公开案例】RoFormer（2021）→ PI（2023）→ YaRN（2024）：旋转群扩展长上下文
 
-Su 等人（2021）提出 RoPE 后迅速成为开源大模型默认位置编码 [[8]](https://arxiv.org/abs/2104.09864)，随后学界围绕长窗外推走出清晰脉络：Press 等人（2022）以 ALiBi 线性距离偏置让 1.3B 模型训 1024 外推 2048，训练快 11% 且省显存 11% [[9]](https://arxiv.org/abs/2108.12409)；Chen 等人（2023）用位置插值 PI 在 1000 步微调内把 LLaMA 7B–65B 扩至 32,768 tokens，证明插值理论上界比外推小约 600 倍 [[10]](https://arxiv.org/abs/2306.15595)；Peng 等人（2024）的 YaRN 将 NTK-by-parts 分频策略与温度缩放 $`\sqrt{1/t}=0.1\ln(s)+1`$ 结合，在不足约 0.1% 原始预训练数据量上完成扩窗，较先前方法节省 10× 训练 token 与 2.5× 训练步数，配合动态缩放还可免微调外推超 2× [[11]](https://arxiv.org/abs/2309.00071)。
+Su 等人（2021）提出 RoPE 后迅速成为开源大模型默认位置编码 [[8]](https://arxiv.org/abs/2104.09864)，随后学界围绕长窗外推走出清晰脉络：Press 等人（2022）以 ALiBi 线性距离偏置让 1.3B 模型训 1024 外推 2048，训练快 11% 且省显存 11% [[9]](https://arxiv.org/abs/2108.12409)；Chen 等人（2023）用位置插值 PI 在 1000 步微调内把 LLaMA 7B–65B 扩至 32,768 tokens，证明插值理论上界比外推小约 600 倍 [[10]](https://arxiv.org/abs/2306.15595)。
+
+Peng 等人（2024）的 YaRN 进一步将 NTK-by-parts 分频策略与温度缩放 $`\sqrt{1/t}=0.1\ln(s)+1`$ 结合，在不足约 0.1% 原始预训练数据量上完成扩窗，较先前方法节省 10× 训练 token 与 2.5× 训练步数，配合动态缩放还可免微调外推超 2× [[11]](https://arxiv.org/abs/2309.00071)。
 
 ### 5.3 【公开案例】MQA（2019）→ GQA（2023）→ DeepSeek-V2 MLA（2024）：显存带宽墙的三次破局
 
@@ -380,7 +392,7 @@ Shazeer（2019）将自回归解码定位为显存带宽受限过程，提出全
 |---|---|---|---|
 | 1 | 缩放因子与梯度 | 点积是否除以 $`\sqrt{d_k}`$（MLA 为 $`\sqrt{d_h+d_R}`$） | 初期 loss 停滞、权重近 one-hot |
 | 2 | 温度与熵监控 | 训练/扩窗是否监控各层注意力香农熵 | 熵塌缩近零或漂移近 $`\ln N`$ |
-| 3 | 因果掩码与数值 | 掩码是否前置为 $`-\infty`$ 且做最大值平移 | 未来泄漏或 BF16 `exp` 溢出 `NaN` |
+| 3 | 因果掩码与数值 | 掩码是否前置为 $`-\infty`$ 且做最大值平移 | 未来泄漏或 BF16 指数运算溢出 NaN |
 | 4 | RoPE 频谱基频 | 基频 $`B`$ 与 $`d_h`$ 是否匹配目标上下文波长 | 超窗后困惑度剧烈发散 |
 | 5 | 扩窗参数一致 | YaRN 是否同时启用分频斜坡与 $`\sqrt{1/t}`$ 缩放 | 远端可查但近邻语序错乱 |
 | 6 | 单头低秩瓶颈 | 单头维度 $`d_h`$ 是否过小（如低于 64） | 多头雷同、长程语义对齐弱 |
@@ -395,6 +407,7 @@ Shazeer（2019）将自回归解码定位为显存带宽受限过程，提出全
 - **香农熵、雅可比与凸共轭**：[MATH-06｜优化与随机逼近｜信息论：香农熵、交叉熵、KL 散度与压缩极限](./06-information-theory-entropy-and-kl.md)、[MATH-07｜优化与随机逼近｜微积分与自动微分：雅可比矩阵、计算图与反向传播](./07-calculus-autodiff-and-backprop.md) 与 [MATH-08｜优化与随机逼近｜凸优化、对偶与曲率：梯度几何、KKT 条件与病态山谷](./08-convex-optimization-duality-and-curvature.md)。
 - **高维残差流与缩放律**：[MATH-12｜现代AI架构与生成｜高维几何、梯度流与缩放律：测度集中、残差归一化与幂律缩放](./12-high-dimensional-geometry-and-scaling-laws.md) 剖析多层残差堆叠后的高维信号传播与算力配比。
 - **在线 Softmax 与低精度数值**：[MATH-14｜现代AI架构与生成｜低精度算术与数值稳定性：BF16/FP8 误差界、在线 Softmax 与量化数学](./14-floating-point-precision-and-numerical-stability.md) 推导 FlashAttention 分块递推恒等式。
+- **长上下文并发排队与显存槽位**：[MATH-21｜日常系统与算法工程｜排队论与系统性能数学：利特尔法则、M/M/c、可扩展定律与限流](./21-queueing-theory-and-performance.md) 从 Orca/vLLM 连续批处理与排队论视角分析 KV Cache 并发槽位与尾延迟。
 
 ---
 

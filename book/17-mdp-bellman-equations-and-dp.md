@@ -13,10 +13,14 @@
 ## 导读 · 先给结论
 
 - **结论 1（从无状态到序贯决策）**：多臂老虎机假设动作不改变环境状态，只需估计单步期望；MDP 引入转移核 $`p(s' \mid s, a)`$ 与折现回报 $`G_t = \sum_{k=0}^\infty \gamma^k R_{t+k+1}`$，把跨时间步的延迟收益与风险统一为长期期望最大化 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[4]](https://doi.org/10.1512/iumj.1957.6.56038)。
-- **结论 2（矩阵可逆与非负逆展开）**：固定策略 $`\pi`$ 下的贝尔曼方程即线性系统 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)\mathbf{v}_\pi = \mathbf{r}_\pi`$。因 $`\mathbf{P}_\pi`$ 为行随机矩阵，$`\rho(\gamma \mathbf{P}_\pi) \le \|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$，故 $`\mathbf{I} - \gamma \mathbf{P}_\pi`$ 必可逆且逆矩阵逐元素非负：$`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} = \sum_{k=0}^\infty \gamma^k \mathbf{P}_\pi^k \ge \mathbf{0}`$ [[8]](https://doi.org/10.1002/9780470316887) [[14]](https://doi.org/10.1017/CBO9781139020411)。
-- **结论 3（BOE 唯一解与确定性最优策略）**：贝尔曼最优算子 $`\mathcal{T}^*`$ 虽含非线性 $`\max`$，在 $`\ell_\infty`$ 下仍是严格 $`\gamma`$-压缩映射；由 Banach 不动点定理，存在唯一最优状态值 $`\mathbf{v}^*`$ 与至少一个确定性贪心最优策略 $`\pi^*`$，对一切策略逐元素占优 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[6]](https://doi.org/10.1214/aoms/1177700285) [[13]](https://doi.org/10.4064/fm-3-1-133-181)。
-- **结论 4（广义策略迭代统一三大算法）**：值迭代（VI）、截断策略迭代（TPI）与策略迭代（PI）是同一双环框架在不同评估步数 $`j \in \{1, \dots, \infty\}`$ 下的特例 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[7]](https://doi.org/10.1287/mnsc.24.11.1127) [[10]](http://incompleteideas.net/book/the-book-2nd.html)。PI 靠单调改进在固定 $`\gamma`$ 下具强多项式轮数上界 [[5]](https://archive.org/details/dynamicprogrammi0000howa) [[12]](https://doi.org/10.1287/moor.1110.0516)；TPI 用廉价定策略扫描替代 $`O(|\mathcal{S}|^3)`$ 求逆，在 5×5 网格上削减 63.5%–70.7% 总备份量。
-- **结论 5（奖励仿射不变，折现率触发相变）**：对所有奖励做正仿射变换 $`r' = ar + b`$（$`a > 0`$），最优状态值平移为 $`a\mathbf{v}^* + \frac{b}{1-\gamma}\mathbf{1}`$ 而最优策略完全不变 [[1]](https://doi.org/10.1007/978-981-97-3944-8)；改变 $`\gamma`$ 则重排短期罚分与远期复利的权重，在 5×5 网格越过临界值 $`\gamma_c \approx 0.971602`$ 时触发从绕行到穿禁区的相变。
+- **结论 2（矩阵可逆与非负逆展开）**：固定策略 $`\pi`$ 下的贝尔曼方程即线性系统 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)\mathbf{v}_\pi = \mathbf{r}_\pi`$。
+  - 因 $`\mathbf{P}_\pi`$ 为行随机矩阵，$`\rho(\gamma \mathbf{P}_\pi) \le \|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$，故 $`\mathbf{I} - \gamma \mathbf{P}_\pi`$ 必可逆且逆矩阵逐元素非负：$`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} = \sum_{k=0}^\infty \gamma^k \mathbf{P}_\pi^k \ge \mathbf{0}`$ [[8]](https://doi.org/10.1002/9780470316887) [[14]](https://doi.org/10.1017/CBO9781139020411)。
+- **结论 3（BOE 唯一解与确定性最优策略）**：贝尔曼最优算子 $`\mathcal{T}^*`$ 虽含非线性 $`\max`$，在 $`\ell_\infty`$ 下仍是严格 $`\gamma`$-压缩映射。
+  - 由 Banach 不动点定理，存在唯一最优状态值 $`\mathbf{v}^*`$ 与至少一个确定性贪心最优策略 $`\pi^*`$，对一切策略逐元素占优 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[6]](https://doi.org/10.1214/aoms/1177700285) [[13]](https://doi.org/10.4064/fm-3-1-133-181)。
+- **结论 4（广义策略迭代统一三大算法）**：值迭代（VI）、截断策略迭代（TPI）与策略迭代（PI）是同一双环框架在不同评估步数 $`j \in \{1, \dots, \infty\}`$ 下的特例 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[7]](https://doi.org/10.1287/mnsc.24.11.1127) [[10]](http://incompleteideas.net/book/the-book-2nd.html)。
+  - PI 靠单调改进在固定 $`\gamma`$ 下具强多项式轮数上界 [[5]](https://archive.org/details/dynamicprogrammi0000howa) [[12]](https://doi.org/10.1287/moor.1110.0516)；TPI 用廉价定策略扫描替代 $`O(|\mathcal{S}|^3)`$ 求逆，在 5×5 网格上削减 63.5%–70.7% 总备份量。
+- **结论 5（奖励仿射不变，折现率触发相变）**：对所有奖励施加正仿射变换 $`r' = ar + b`$（$`a > 0`$），最优状态值平移为 $`a\mathbf{v}^* + \frac{b}{1-\gamma}\mathbf{1}`$，最优策略不变 [[1]](https://doi.org/10.1007/978-981-97-3944-8)。
+  - 改变 $`\gamma`$ 会重排短期罚分与远期复利权重，在 5×5 网格越过临界值 $`\gamma_c \approx 0.971602`$ 时从绕行翻转为穿禁区。
 
 本篇居于全书「决策与强化学习对齐（Decision & Alignment）」枢纽：承接 [MATH-16](./16-bandits-online-learning-and-regret.md) 的无状态在线学习，汇入 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的矩阵谱理论与 [MATH-09](./09-fixed-points-and-contraction-mapping.md) 的压缩映射定理，系统吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 1–4 章主线 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[2]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，并为下一章 [MATH-18](./18-monte-carlo-and-temporal-difference.md) 摘掉转移矩阵进入无模型采样奠定确定性基准。
 
@@ -137,14 +141,19 @@ $$
 
 **证明**
 
-首先，对任意行 $`i`$ 有 $`\sum_{j=1}^n |[\mathbf{P}_\pi]_{ij}| = \sum_a \pi(a \mid s_i) \sum_{s'} p(s' \mid s_i, a) = 1`$，故 $`\mathbf{P}_\pi`$ 为行随机矩阵，算子无穷范数 $`\|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$。由诱导范数是谱半径上界 [[14]](https://doi.org/10.1017/CBO9781139020411)，有 $`\rho(\gamma \mathbf{P}_\pi) \le \|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$。因此 $`\gamma \mathbf{P}_\pi`$ 的每个特征值 $`\lambda_i`$ 满足 $`|\lambda_i| \le \gamma < 1`$，从而 $`\mathbf{I} - \gamma \mathbf{P}_\pi`$ 的特征值 $`1 - \lambda_i`$ 均非零，行列式非零、矩阵严格可逆。
+首先，对任意行 $`i`$ 有 $`\sum_{j=1}^n |[\mathbf{P}_\pi]_{ij}| = \sum_a \pi(a \mid s_i) \sum_{s'} p(s' \mid s_i, a) = 1`$，故 $`\mathbf{P}_\pi`$ 为行随机矩阵，算子无穷范数 $`\|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$。
 
-其次，因 $`\|(\gamma \mathbf{P}_\pi)^k\|_\infty \le \gamma^k \to 0`$，部分和满足 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)\sum_{k=0}^{K-1} \gamma^k \mathbf{P}_\pi^k = \mathbf{I} - \gamma^K \mathbf{P}_\pi^K \to \mathbf{I}`$，取极限即得 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} = \sum_{k=0}^\infty \gamma^k \mathbf{P}_\pi^k`$。因为 $`\gamma \ge 0`$ 且 $`\mathbf{P}_\pi`$ 逐元素非负，所有幂次皆逐元素非负（对角线元素至少为 1）。证毕。
+由诱导范数是谱半径上界 [[14]](https://doi.org/10.1017/CBO9781139020411)，有 $`\rho(\gamma \mathbf{P}_\pi) \le \|\gamma \mathbf{P}_\pi\|_\infty = \gamma < 1`$。因此 $`\gamma \mathbf{P}_\pi`$ 的每个特征值 $`\lambda_i`$ 满足 $`|\lambda_i| \le \gamma < 1`$，从而 $`\mathbf{I} - \gamma \mathbf{P}_\pi`$ 的特征值 $`1 - \lambda_i`$ 均非零，行列式非零、矩阵严格可逆。
+
+其次，因 $`\|(\gamma \mathbf{P}_\pi)^k\|_\infty \le \gamma^k \to 0`$，部分和满足 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)\sum_{k=0}^{K-1} \gamma^k \mathbf{P}_\pi^k = \mathbf{I} - \gamma^K \mathbf{P}_\pi^K \to \mathbf{I}`$，取极限即得 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} = \sum_{k=0}^\infty \gamma^k \mathbf{P}_\pi^k`$。
+
+因为 $`\gamma \ge 0`$ 且 $`\mathbf{P}_\pi`$ 逐元素非负，所有幂次皆逐元素非负（对角线元素至少为 1）。证毕。
 
 引理 1 直接给出两种策略评估路径：
 
 1. **闭式矩阵求逆**：高斯消元直接解 $`\mathbf{v}_\pi = (\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} \mathbf{r}_\pi`$，一次性复杂度 $`O(|\mathcal{S}|^3)`$、内存 $`O(|\mathcal{S}|^2)`$，适合 $`|\mathcal{S}| \le 10^3`$ 的中小型问题；
-2. **迭代策略评估**：令贝尔曼期望算子 $`\mathcal{T}^\pi(\mathbf{v}) \triangleq \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}`$，从任意 $`\mathbf{v}_0`$ 反复迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^\pi(\mathbf{v}_k)`$。因为 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{w})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{w}\|_\infty`$，误差按 $`\gamma^k`$ 几何衰减，跑 $`k`$ 轮开销为 $`O(k|\mathcal{S}|^2)`$（若每状态仅连常数 $`\bar{k}`$ 个后继，稀疏实现仅 $`O(k|\mathcal{S}|\bar{k})`$）。
+2. **迭代策略评估**：令贝尔曼期望算子 $`\mathcal{T}^\pi(\mathbf{v}) \triangleq \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}`$，从任意 $`\mathbf{v}_0`$ 反复迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^\pi(\mathbf{v}_k)`$。
+   - 因 $`\|\mathcal{T}^\pi(\mathbf{u}) - \mathcal{T}^\pi(\mathbf{w})\|_\infty \le \gamma \|\mathbf{u} - \mathbf{w}\|_\infty`$，误差按 $`\gamma^k`$ 几何衰减，跑 $`k`$ 轮开销为 $`O(k|\mathcal{S}|^2)`$（若每状态仅连常数 $`\bar{k}`$ 个后继，稀疏实现仅 $`O(k|\mathcal{S}|\bar{k})`$）。
 
 在进入最优控制前，先通过 fig-02 预览 5×5 网格在 $`\gamma = 0.9`$ 下的全局最优状态值与策略箭头（算法推导见第 3 章）。
 
@@ -168,9 +177,9 @@ $$
 
 **定理 1（BOE 唯一最优值与确定性贪心最优策略存在性）**
 在有限折现 MDP（$`\gamma \in [0, 1)`$）中，完备度量空间 $`(\mathbb{R}^{|\mathcal{S}|}, \|\cdot\|_\infty)`$ 上的算子 $`\mathcal{T}^*`$ 满足：
-1. **严格 $`\gamma`$-压缩**：对任意 $`\mathbf{u}, \mathbf{w} \in \mathbb{R}^{|\mathcal{S}|}`$，有 $`\|\mathcal{T}^* \mathbf{u} - \mathcal{T}^* \mathbf{w}\|_\infty \le \gamma \|\mathbf{u} - \mathbf{w}\|_\infty`$；
-2. **唯一不动点与几何收敛**：BOE 存在唯一解 $`\mathbf{v}^*`$，且任意初值出发的迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^* \mathbf{v}_k`$ 满足 $`\|\mathbf{v}_k - \mathbf{v}^*\|_\infty \le \gamma^k \|\mathbf{v}_0 - \mathbf{v}^*\|_\infty \to 0`$；
-3. **全局占优确定性策略**：任意贪心确定性策略 $`\pi^*(s) \in \arg\max_a \bigl[r(s,a) + \gamma \sum_{s'} p(s'|s,a)v^*(s')\bigr]`$ 均满足 $`\mathbf{v}_{\pi^*} = \mathbf{v}^*`$，且对任意平稳策略 $`\pi`$ 逐元素成立 $`\mathbf{v}^* \ge \mathbf{v}_\pi`$ [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[6]](https://doi.org/10.1214/aoms/1177700285) [[8]](https://doi.org/10.1002/9780470316887)。
+1. **严格 $`\gamma`$-压缩**：对任意 $`\mathbf{u}, \mathbf{w} \in \mathbb{R}^{|\mathcal{S}|}`$，成立 $`\|\mathcal{T}^* \mathbf{u} - \mathcal{T}^* \mathbf{w}\|_\infty \le \gamma \|\mathbf{u} - \mathbf{w}\|_\infty`$；
+2. **唯一不动点与几何收敛**：BOE 有唯一解 $`\mathbf{v}^*`$，任意初值迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^* \mathbf{v}_k`$ 满足 $`\|\mathbf{v}_k - \mathbf{v}^*\|_\infty \le \gamma^k \|\mathbf{v}_0 - \mathbf{v}^*\|_\infty \to 0`$；
+3. **全局占优确定性策略**：贪心确定性策略 $`\pi^*(s) \in \arg\max_a [r(s,a) + \gamma \sum_{s'} p(s'|s,a)v^*(s')]`$ 满足 $`\mathbf{v}_{\pi^*} = \mathbf{v}^*`$，且对任意策略 $`\pi`$ 逐元素有 $`\mathbf{v}^* \ge \mathbf{v}_\pi`$ [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[6]](https://doi.org/10.1214/aoms/1177700285) [[8]](https://doi.org/10.1002/9780470316887)。
 
 **证明**
 
@@ -184,7 +193,9 @@ $$
 
 对所有 $`s`$ 取最大得 $`\|\mathcal{T}^*\mathbf{u} - \mathcal{T}^*\mathbf{w}\|_\infty \le \gamma \|\mathbf{u} - \mathbf{w}\|_\infty`$。由 Banach 不动点定理立即得出唯一解 $`\mathbf{v}^*`$ 与几何收敛。
 
-再证全局占优。按贪心定义，$`\mathbf{r}_{\pi^*} + \gamma \mathbf{P}_{\pi^*} \mathbf{v}^* = \mathcal{T}^* \mathbf{v}^* = \mathbf{v}^*`$，由引理 1 唯一性知 $`\mathbf{v}_{\pi^*} = \mathbf{v}^*`$。任取另一策略 $`\pi`$，其满足 $`\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi`$，而由极大值定义必有 $`\mathbf{v}^* \ge \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}^*`$。两式相减得 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)(\mathbf{v}^* - \mathbf{v}_\pi) \ge \mathbf{0}`$，左乘引理 1 的逐元素非负逆矩阵 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} \ge \mathbf{0}`$ 即得 $`\mathbf{v}^* - \mathbf{v}_\pi \ge \mathbf{0}`$。非负逆矩阵的保序性保证单个确定性策略能在所有状态上同时达到理论极值。证毕。
+再证全局占优。按贪心定义，$`\mathbf{r}_{\pi^*} + \gamma \mathbf{P}_{\pi^*} \mathbf{v}^* = \mathcal{T}^* \mathbf{v}^* = \mathbf{v}^*`$，由引理 1 唯一性知 $`\mathbf{v}_{\pi^*} = \mathbf{v}^*`$。任取另一策略 $`\pi`$，其满足 $`\mathbf{v}_\pi = \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_\pi`$，而由极大值定义必有 $`\mathbf{v}^* \ge \mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}^*`$。
+
+两式相减得 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)(\mathbf{v}^* - \mathbf{v}_\pi) \ge \mathbf{0}`$，左乘引理 1 的逐元素非负逆矩阵 $`(\mathbf{I} - \gamma \mathbf{P}_\pi)^{-1} \ge \mathbf{0}`$ 即得 $`\mathbf{v}^* - \mathbf{v}_\pi \ge \mathbf{0}`$。非负逆矩阵的保序性保证单个确定性策略能在所有状态上同时达到理论极值。证毕。
 
 ### 3.2 动态规划三算法与广义策略迭代（GPI）统一谱系
 
@@ -192,7 +203,9 @@ $$
 
 #### 值迭代（Value Iteration, VI）
 
-直接迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^* \mathbf{v}_k`$。按赵世钰第 4.1 节的分解，每轮包含策略更新 $`\pi_{k+1} = \arg\max_\pi (\mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_k)`$ 与单步值更新 $`\mathbf{v}_{k+1} = \mathbf{r}_{\pi_{k+1}} + \gamma \mathbf{P}_{\pi_{k+1}} \mathbf{v}_k`$（相当于 $`j = 1`$）。此时的 $`\mathbf{v}_{k+1}`$ 并非 $`\pi_{k+1}`$ 的真实状态值，仅做了一步期望备份；虽然每轮免求逆，但即便最优策略早已锁定，值误差仍受 $`\gamma^k`$ 几何长尾拖累。
+直接迭代 $`\mathbf{v}_{k+1} = \mathcal{T}^* \mathbf{v}_k`$。按赵世钰第 4.1 节的分解，每轮包含策略更新 $`\pi_{k+1} = \arg\max_\pi (\mathbf{r}_\pi + \gamma \mathbf{P}_\pi \mathbf{v}_k)`$ 与单步值更新 $`\mathbf{v}_{k+1} = \mathbf{r}_{\pi_{k+1}} + \gamma \mathbf{P}_{\pi_{k+1}} \mathbf{v}_k`$（相当于 $`j = 1`$）。
+
+此时的 $`\mathbf{v}_{k+1}`$ 只是单步期望备份结果，还不等于 $`\pi_{k+1}`$ 的真实状态值；虽然每轮免求逆，但即便最优策略早已锁定，值误差仍受 $`\gamma^k`$ 几何长尾拖累。
 
 #### 策略迭代（Policy Iteration, PI）与单调改进定理
 
@@ -210,7 +223,9 @@ $$
 \implies \mathbf{v}_{\pi_{k+1}} - \mathbf{v}_{\pi_k} = (\mathbf{I} - \gamma \mathbf{P}_{\pi_{k+1}})^{-1} \boldsymbol{\delta}_k \ge \mathbf{0}
 $$
 
-最后一个不等号再次依赖引理 1 的非负逆矩阵。若某状态 $`s`$ 上 $`[\boldsymbol{\delta}_k]_s > 0`$，因逆矩阵对角线恒 $`\ge 1`$，必有 $`v_{\pi_{k+1}}(s) \ge v_{\pi_k}(s) + [\boldsymbol{\delta}_k]_s > v_{\pi_k}(s)`$，策略严格提升且永不回头。由于确定性策略总数至多 $`|\mathcal{A}|^{|\mathcal{S}|}`$，算法必在有限步停机于 $`\boldsymbol{\delta}_k = \mathbf{0}`$，即 $`\mathbf{v}_{\pi_k} = \mathcal{T}^* \mathbf{v}_{\pi_k} = \mathbf{v}^*`$。证毕。
+最后一个不等号再次依赖引理 1 的非负逆矩阵。若某状态 $`s`$ 上 $`[\boldsymbol{\delta}_k]_s > 0`$，因逆矩阵对角线恒 $`\ge 1`$，必有 $`v_{\pi_{k+1}}(s) \ge v_{\pi_k}(s) + [\boldsymbol{\delta}_k]_s > v_{\pi_k}(s)`$，策略严格提升且永不回头。
+
+由于确定性策略总数至多 $`|\mathcal{A}|^{|\mathcal{S}|}`$，算法必在有限步停机于 $`\boldsymbol{\delta}_k = \mathbf{0}`$，即 $`\mathbf{v}_{\pi_k} = \mathcal{T}^* \mathbf{v}_{\pi_k} = \mathbf{v}^*`$。证毕。
 
 更进一步，Yinyu Ye（2011）证明了 Howard 策略迭代在固定 $`\gamma`$ 下是强多项式时间算法：对 $`m`$ 状态、每状态 $`k`$ 动作的 MDP，迭代轮数至多为 $`\frac{m^2(k-1)}{1-\gamma}\log\bigl(\frac{m^2}{1-\gamma}\bigr)`$ [[12]](https://doi.org/10.1287/moor.1110.0516)。
 
@@ -279,7 +294,9 @@ def exact_policy_evaluation(pi, gamma, next_s, rew):
     return solve_linear_system(A, r_pi)  # partial-pivoting Gaussian elimination
 ```
 
-实测结果逐条吻合引理 1：行随机矩阵满足 $`\|\gamma \mathbf{P}_\pi\|_\infty = 0.9000`$；高斯消元闭式解代入原方程的残差仅 $`7.11 \times 10^{-15}`$，全图状态值均落负区间（-32.721198 至 -13.338702），原点 $`(0, 0)`$ 为 -19.452059，目标格 $`(3, 2)`$ 因三面紧贴禁区反而低至 -32.219590。从 $`\mathbf{v}_0 = \mathbf{0}`$ 跑迭代策略评估，$`\ell_\infty`$ 误差从 32.721198 依次经第 10 轮 9.599158、第 50 轮 0.126453、第 100 轮 0.000648，于第 162 轮跌破 $`10^{-6}`$（$`9.40 \times 10^{-7}`$），第 249 轮跌破 $`10^{-10}`$（$`9.86 \times 10^{-11}`$），与闭式解完全对齐。
+实测结果逐条吻合引理 1：行随机矩阵满足 $`\|\gamma \mathbf{P}_\pi\|_\infty = 0.9000`$；高斯消元闭式解代入原方程的残差仅 $`7.11 \times 10^{-15}`$，全图状态值均落负区间（-32.721198 至 -13.338702），原点 $`(0, 0)`$ 为 -19.452059，目标格 $`(3, 2)`$ 因三面紧贴禁区反而低至 -32.219590。
+
+从 $`\mathbf{v}_0 = \mathbf{0}`$ 跑迭代策略评估，$`\ell_\infty`$ 误差从 32.721198 依次经第 10 轮 9.599158、第 50 轮 0.126453、第 100 轮 0.000648，于第 162 轮跌破 $`10^{-6}`$（$`9.40 \times 10^{-7}`$），第 249 轮跌破 $`10^{-10}`$（$`9.86 \times 10^{-11}`$），与闭式解完全对齐。
 
 ### 4.2 实验二：VI、TPI 与 PI 的收敛速度、备份开销与单调性实测
 
@@ -293,7 +310,9 @@ def exact_policy_evaluation(pi, gamma, next_s, rew):
 | 截断策略迭代（TPI） | 10 | 16 | 15 | 5,600（-70.7%） | 0 | $`4.77 \times 10^{-7}`$ |
 | 策略迭代（PI） | $`\infty`$ | 15 | 15 | 1,875 | 15 | 0.00 |
 
-图 fig-04 揭示了第 15 轮的陡峭分化：前 14 轮里最远格 $`(4, 0)`$ 尚未接到目标价值波，主导全局最大误差从 10.00 沿 $`10 \times 0.9^k`$ 降至 2.2877；第 15 轮价值波抵达并同步锁定全部 25 格最优策略 $`\pi^*`$ 后，PI 一次求逆直接将误差归零（从全停留策略出发的经典 Howard PI 同样经 15 次改进且逐轮满足 $`\mathbf{v}_{\pi_{k+1}} \ge \mathbf{v}_{\pi_k}`$），TPI（$`j=5`$）瞬落至 0.0037 并于第 31 轮达标、TPI（$`j=10`$）瞬落至 $`1.37 \times 10^{-6}`$ 并于第 16 轮达标，而 VI 仍被 $`0.9^k`$ 长尾拖至第 153 轮。五个配置的每一轮均通过逐元素单调性断言。
+图 fig-04 揭示了第 15 轮的陡峭分化：前 14 轮里最远格 $`(4, 0)`$ 尚未接到目标价值波，主导全局最大误差从 10.00 沿 $`10 \times 0.9^k`$ 降至 2.2877；第 15 轮价值波抵达并同步锁定全部 25 格最优策略 $`\pi^*`$ 后，PI 一次求逆直接将误差归零（从全停留策略出发的经典 Howard PI 同样经 15 次改进且逐轮满足 $`\mathbf{v}_{\pi_{k+1}} \ge \mathbf{v}_{\pi_k}`$）。
+
+同在第 15 轮后，TPI（$`j=5`$）瞬落至 0.0037 并于第 31 轮达标、TPI（$`j=10`$）瞬落至 $`1.37 \times 10^{-6}`$ 并于第 16 轮达标，而 VI 仍被 $`0.9^k`$ 长尾拖至第 153 轮。五个配置的每一轮均通过逐元素单调性断言。
 
 ![第 15 轮锁定最优策略后，TPI 与 PI 瞬间甩开值迭代长尾](assets/17-mdp-bellman-equations-and-dp/fig-04.svg)
 
@@ -327,11 +346,13 @@ def exact_policy_evaluation(pi, gamma, next_s, rew):
 
 1957 年 Bellman 出版《Dynamic Programming》并发表《A Markovian Decision Process》确立离散序贯决策理论 [[3]](https://books.google.com/books?id=fyVtp3EMxasC) [[4]](https://doi.org/10.1512/iumj.1957.6.56038)，1960 年 Howard 推出策略迭代并将其引入库存与设备更换运筹 [[5]](https://archive.org/details/dynamicprogrammi0000howa)。航空舱位控制是该理论影响最深远的工业应用之一。
 
-Barry Smith、John Leimkuhler 与 Ross Darrow（《Interfaces》1992）系统记录了美国航空的收益管理系统 [[16]](https://doi.org/10.1287/inte.22.1.8)：航班起飞前数月，低价休闲旅客早早预订、高价商务旅客临近起飞才出现。单步贪心「来单就卖」会提前占满机舱，盲目惜售又会浪费空座。把 `(剩余座位数, 剩余决策期)` 建成离散状态、把「开放或关闭某折扣舱位」建成动作，动态规划方程自动算出每张座位的边际机会成本（竞价影子价格 $`V(t-1, c) - V(t-1, c-1)`$），仅当眼前票价高于未来期望损失时才放票。该公开研究估算，1989–1991 三年间该系统为美国航空带来约 14 亿美元的增量收入 [[16]](https://doi.org/10.1287/inte.22.1.8)。
+Barry Smith、John Leimkuhler 与 Ross Darrow（《Interfaces》1992）系统记录了美国航空的收益管理系统 [[16]](https://doi.org/10.1287/inte.22.1.8)：航班起飞前数月，低价休闲旅客早早预订、高价商务旅客临近起飞才出现。单步贪心「来单就卖」会提前占满机舱，盲目惜售又会浪费空座。把（剩余座位数，剩余决策期）建成离散状态、把「开放或关闭某折扣舱位」建成动作，动态规划方程自动算出每张座位的边际机会成本（竞价影子价格 $`V(t-1, c) - V(t-1, c-1)`$），仅当眼前票价高于未来期望损失时才放票。该公开研究估算，1989–1991 三年间该系统为美国航空带来约 14 亿美元的增量收入 [[16]](https://doi.org/10.1287/inte.22.1.8)。
 
 ### 5.2 【公开案例】AlphaZero：超大规模状态空间上的广义策略迭代
 
-当棋类合法局面数远超 $`10^{40}`$ 时，查表与矩阵求逆彻底不可行。David Silver 等人在《Science》（2018）提出的 AlphaZero 展示了广义策略迭代（GPI）如何在超大规模问题上延续生命力 [[15]](https://doi.org/10.1126/science.aar6404)：它用蒙特卡洛树搜索（MCTS）结合当前神经网络 $`f_\theta(s) = (\mathbf{p}, v)`$ 执行局部前向搜索，产出比原始网络更强的搜索策略 $`\boldsymbol{\pi}_{\text{MCTS}}`$（近似策略改进）；再以自我对弈的终局胜负 $`z`$ 与搜索分布反向更新网络参数，让价值头逼近新策略的真实胜率、策略头吸收搜索改进（近似策略评估与蒸馏）。在零人类棋谱条件下经 700,000 步自我对弈训练，同一套 GPI 骨架在 24 小时内先后攻克国际象棋（训练 9 小时后对 Stockfish 8 百局取 28 胜 72 和 0 负）、将棋与围棋 [[15]](https://doi.org/10.1126/science.aar6404)。
+当棋类合法局面数远超 $`10^{40}`$ 时，查表与矩阵求逆彻底不可行。David Silver 等人在《Science》（2018）提出的 AlphaZero 展示了广义策略迭代（GPI）如何在超大规模问题上延续生命力 [[15]](https://doi.org/10.1126/science.aar6404)：它用蒙特卡洛树搜索（MCTS）结合当前神经网络 $`f_\theta(s) = (\mathbf{p}, v)`$ 执行局部前向搜索，产出比原始网络更强的搜索策略 $`\boldsymbol{\pi}_{\text{MCTS}}`$（近似策略改进）。
+
+随后以自我对弈的终局胜负 $`z`$ 与搜索分布反向更新网络参数，让价值头逼近新策略的真实胜率、策略头吸收搜索改进（近似策略评估与蒸馏）。在零人类棋谱条件下经 700,000 步自我对弈训练，同一套 GPI 骨架在 24 小时内先后攻克国际象棋（训练 9 小时后对 Stockfish 8 百局取 28 胜 72 和 0 负）、将棋与围棋 [[15]](https://doi.org/10.1126/science.aar6404)。
 
 ### 5.3 【示意】弹性计算集群冷热扩缩容的有限状态 MDP 建模
 
@@ -380,7 +401,7 @@ Barry Smith、John Leimkuhler 与 Ross Darrow（《Interfaces》1992）系统记
 | 5 | 概率核合法 | 任意 $`(s, a)`$ 的转移概率是否非负且精确归一为 1 | $`\mathbf{P}_\pi`$ 行和大于 1 引发迭代发散 |
 | 6 | 求解器选型 | 按 $`\lvert\mathcal{S}\rvert`$ 与稀疏度选 PI（小）、TPI（中大稀疏）或无模型 | 百万状态硬做稠密消元，或高 $`\gamma`$ 死等纯 VI 长尾 |
 | 7 | 停机误差界 | VI 阈值 $`\epsilon`$ 是否已换算为最终策略误差上界 $`\frac{2\gamma\epsilon}{1-\gamma}`$ | $`\gamma=0.99`$ 时取大 $`\epsilon`$ 过早截断，抽出次优策略 |
-| 8 | 模型漂移 | 转移矩阵 $`\mathbf{P}`$ 上线后是否非平稳；漂移时有无重估或无模型兜底 | 离线 DP 纸面最优，遇线上流量突变系统性失效 |
+| 8 | 模型漂移 | 转移矩阵 $`\mathbf{P}`$ 上线后是否非平稳；漂移时有无重估或无模型备用方案 | 离线 DP 纸面最优，遇线上流量突变系统性失效 |
 
 ---
 
@@ -389,6 +410,7 @@ Barry Smith、John Leimkuhler 与 Ross Darrow（《Interfaces》1992）系统记
 - **矩阵谱理论与压缩映射**：[MATH-03｜工程数学底座｜线性代数：线性算子、投影、特征谱与奇异值分解](./03-linear-algebra-operators-and-svd.md) 与 [MATH-09｜优化与随机逼近｜不动点与压缩映射定理：Banach 迭代为何必然收敛](./09-fixed-points-and-contraction-mapping.md) 提供了引理 1 与定理 1 的前置证明工具。
 - **从无状态学习到序贯决策**：[MATH-16｜决策与强化学习对齐｜多臂老虎机与在线学习：探索-利用权衡、UCB、Thompson 采样与后悔界](./16-bandits-online-learning-and-regret.md) 可视作本章退化到单状态、$`\gamma = 0`$ 时的特例。
 - **进入无模型学习与深度 RL**：[MATH-18｜决策与强化学习对齐｜无模型学习：蒙特卡洛、时序差分 TD、Sarsa 与 Q-learning 的收敛分析](./18-monte-carlo-and-temporal-difference.md) 用采样轨迹与 Robbins-Monro 随机逼近求解本章方程；[MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 将广义策略迭代推展至神经网络与大模型对齐。
+- **图论最短路与动态规划的统一松弛视角**：[MATH-24｜日常系统与算法工程｜图论、依赖调度与网络流：拓扑排序、最短路、最小割与二分图匹配](./24-graph-theory-scheduling-and-network-flows.md) 剖析 Dijkstra、Bellman-Ford 最短路松弛与最大流最小割，可与本篇贝尔曼最优方程对照理解确定性图最短路与随机动态规划的共通结构。
 - **经典专著**：赵世钰《Mathematical Foundations of Reinforcement Learning》第 1–4 章 [[1]](https://doi.org/10.1007/978-981-97-3944-8)、Puterman《Markov Decision Processes》第 6 章 [[8]](https://doi.org/10.1002/9780470316887) 与 Bertsekas《Dynamic Programming and Optimal Control》[[9]](https://web.mit.edu/dimitrib/www/dpbook.html)。
 
 ---

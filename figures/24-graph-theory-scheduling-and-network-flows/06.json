@@ -59,7 +59,7 @@
     }
   ],
   "hlines": [
-    { "y": 53, "label": "D 出口割天花板 (53)", "tone": "blue" },
+    { "y": 53, "label": "D 出口割上限 (53)", "tone": "blue" },
     { "y": 62, "label": "汇点 T 入口割 (62)", "tone": "green" }
   ],
   "annotations": [

@@ -1,6 +1,6 @@
 # MATH-05｜工程数学底座｜概率、贝叶斯与长尾分布：期望、方差、蒙特卡洛与 P99 陷阱
 
-> **一句话**：概率论给出的并非对单次结果的确定预言，而是在不确定性下度量信念更新、风险聚合与采样误差的严格尺度；一旦工程系统进入并行扇出或幂律重尾区间，脱离前提套用平均值与正态直觉就会系统性失真。
+> **一句话**：概率论在不确定性下给出度量信念更新、风险聚合与采样误差的严格尺度，而非对单次结果的确定预言；一旦工程系统进入并行扇出或幂律重尾区间，脱离前提套用平均值与正态直觉就会系统性失真。
 >
 > 🎯 **这篇解决什么问题**：
 > - 为什么检出率高达 99%、假阳性率仅 1% 的故障探测器，在真实故障率 0.1% 的线上环境里触发告警时，真阳性概率只有 9.02%；
@@ -14,7 +14,7 @@
 
 - **结论 1（基率决定后验下界）**：由贝叶斯定理 [[3]](https://doi.org/10.1098/rstl.1763.0053) [[5]](https://doi.org/10.1017/CBO9780511790423)，低基率事件下的告警精确率由假阳性率主导；先验 0.1%、灵敏度 99%、假阳性 1% 时单次阳性后验仅 9.016%，必须通过压低假阳性率或串联条件独立的二次验证（将后验拉升至 90.750%）破局 [[7]](https://doi.org/10.1145/357830.357849)。
 - **结论 2（线性性免费，独立性昂贵）**：期望线性性 $`\mathbb{E}[\sum X_i] = \sum \mathbb{E}[X_i]`$ 完全不要求随机变量相互独立 [[4]](https://doi.org/10.1016/C2017-0-01324-1)，而方差求和受半正定协方差矩阵 $`\boldsymbol{\Sigma}`$ 的非对角项支配；零相关（$`\rho = 0`$）只排除线性关联，无法推导出统计独立。
-- **结论 3（有限方差是高斯直觉的护栏）**：切比雪夫不等式与经典中心极限定理均以二阶矩有限（$`\sigma^2 < \infty`$）为前提；一旦观测服从帕累托重尾且尾指数 $`\alpha \le 2`$，方差发散导致样本均值呈阶跃式剧烈跳动，单次极大值即可占据样本总和过半 [[9]](https://doi.org/10.1080/00107510500052444) [[10]](https://doi.org/10.1007/978-3-642-33483-2) [[11]](https://arxiv.org/abs/2001.10488)。
+- **结论 3（有限方差是高斯直觉的成立边界）**：切比雪夫不等式与经典中心极限定理均以二阶矩有限（$`\sigma^2 < \infty`$）为前提；一旦观测服从帕累托重尾且尾指数 $`\alpha \le 2`$，方差发散导致样本均值呈阶跃式剧烈跳动，单次极大值即可占据样本总和过半 [[9]](https://doi.org/10.1080/00107510500052444) [[10]](https://doi.org/10.1007/978-3-642-33483-2) [[11]](https://arxiv.org/abs/2001.10488)。
 - **结论 4（并行扇出把尾部概率放大为极值）**：同步等待 $`N`$ 路独立叶子节点返回测量的是最大值 $`\max_{i \le N} T_i`$，命中慢尾的概率按 $`1 - (1 - p)^N`$ 攀升；单点 P99（$`p = 0.01`$）在 $`N = 100`$ 时放大到 63.40%，而在 P95 处触发双副本对冲请求可将单路慢尾压成 $`p^2`$，以约 2%–5% 额外流量换取数量级尾延迟收益 [[1]](https://doi.org/10.1145/2408776.2408794)。
 - **结论 5（重要性采样用分布平移换方差缩减）**：常规蒙特卡洛误差按 $`O(1/\sqrt{n})`$ 衰减且维度无关 [[13]](https://doi.org/10.1080/01621459.1949.10483310)，但在稀有尾区极度低效；重要性采样改由提案 $`q(x)`$ 采样并乘似然比 $`p(x)/q(x)`$ 保持无偏 [[14]](https://doi.org/10.1287/opre.1.5.263)，在 $`P(Z>4)`$ 上将理论方差缩减近七千倍，但要求提案尾部覆盖目标尾部以防权重方差爆炸 [[15]](https://doi.org/10.1080/01621459.2000.10473909) [[16]](https://doi.org/10.1007/978-981-97-3944-8)。
 
@@ -139,7 +139,9 @@ $$
 \mathrm{Var}\!\left(\sum_{i=1}^{n} X_i\right) = \sum_{i=1}^{n} \mathrm{Var}(X_i) + 2\sum_{1 \le i < j \le n} \mathrm{Cov}(X_i, X_j)
 $$
 
-对 $`d`$ 维随机向量 $`\mathbf{X}`$（均值 $`\boldsymbol{\mu}`$），其协方差矩阵定义为 $`\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]`$（$`\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)`$）。承接 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的谱分解视角，$`\boldsymbol{\Sigma}`$ 具备两条硬性质：实对称（$`\boldsymbol{\Sigma} = \boldsymbol{\Sigma}^\top`$，拥有正交主轴特征向量）与半正定性（PSD）——对任意投影方向 $`\mathbf{a} \in \mathbb{R}^d`$，
+对 $`d`$ 维随机向量 $`\mathbf{X}`$（均值 $`\boldsymbol{\mu}`$），其协方差矩阵定义为 $`\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]`$（$`\Sigma_{ij} = \mathrm{Cov}(X_i, X_j)`$）。
+
+承接 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的谱分解视角，$`\boldsymbol{\Sigma}`$ 具备两条硬性质：实对称（$`\boldsymbol{\Sigma} = \boldsymbol{\Sigma}^\top`$，拥有正交主轴特征向量）与半正定性（PSD）——对任意投影方向 $`\mathbf{a} \in \mathbb{R}^d`$，
 
 $$
 \mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}\bigl[\bigl(\mathbf{a}^\top(\mathbf{X} - \boldsymbol{\mu})\bigr)^2\bigr] = \mathrm{Var}(\mathbf{a}^\top \mathbf{X}) \ge 0
@@ -208,7 +210,9 @@ $$
 \end{cases}
 $$
 
-按 $`k = 1, 2`$ 切分，帕累托族分为三段 [[9]](https://doi.org/10.1080/00107510500052444)：$`\alpha > 2`$ 时均值与方差皆有限，但逼近 2 时高阶矩发散、正态收敛极慢 [[11]](https://arxiv.org/abs/2001.10488)；$`1 < \alpha \le 2`$ 时均值有限而方差无穷（如 $`x_m = 1, \alpha = 1.5`$ 均值精确为 3.0，方差发散），经典 CLT 失效，样本均值偏差仅按 $`O(n^{1/\alpha - 1})`$ 缓慢衰减，经该尺度标准化后收敛于重尾 $`\alpha`$-稳定分布 [[8]](https://doi.org/10.1086/294632)；$`\alpha \le 1`$ 时连均值都发散，样本均值永不收敛。介于二者之间的对数正态分布（$`\ln X \sim \mathcal{N}(\mu, \sigma^2)`$）虽各阶矩有限，但大 $`\sigma`$ 下高阶矩按 $`e^{k^2\sigma^2/2}`$ 剧增，在有限样本内同属次指数族。
+按 $`k = 1, 2`$ 切分，帕累托族分为三段 [[9]](https://doi.org/10.1080/00107510500052444)：$`\alpha > 2`$ 时均值与方差皆有限，但逼近 2 时高阶矩发散、正态收敛极慢 [[11]](https://arxiv.org/abs/2001.10488)；$`1 < \alpha \le 2`$ 时均值有限而方差无穷（如 $`x_m = 1, \alpha = 1.5`$ 均值精确为 3.0，方差发散），经典 CLT 失效，样本均值偏差仅按 $`O(n^{1/\alpha - 1})`$ 缓慢衰减，经该尺度标准化后收敛于重尾 $`\alpha`$-稳定分布 [[8]](https://doi.org/10.1086/294632)。
+
+当 $`\alpha \le 1`$ 时连均值都发散，样本均值永不收敛。介于二者之间的对数正态分布（$`\ln X \sim \mathcal{N}(\mu, \sigma^2)`$）虽各阶矩有限，但大 $`\sigma`$ 下高阶矩按 $`e^{k^2\sigma^2/2}`$ 剧增，在有限样本内同属次指数族。
 
 Embrechts 等人将次指数重尾的核心机理凝练为「单次大跳跃原则」[[10]](https://doi.org/10.1007/978-3-642-33483-2)：独立同分布次指数变量的和越过极大阈值 $`x`$ 的概率，渐近等价于单个最大值越过该阈值的概率：
 
@@ -250,7 +254,9 @@ $$
 
 ### 3.4 蒙特卡洛积分与重要性采样：从 $`O(1/\sqrt{n})`$ 到方差缩减
 
-高维随机积分里，常规网格求积随维度按 $`m^d`$ 指数爆炸。Metropolis 与 Ulam（1949）确立的蒙特卡洛方法 [[13]](https://doi.org/10.1080/01621459.1949.10483310) 用独立样本均值 $`\hat{I}_n = \frac{1}{n}\sum_{i=1}^n f(X_i)`$ 估计 $`I = \mathbb{E}_p[f(X)]`$，只要方差 $`\sigma_f^2 < \infty`$，标准误 $`\mathrm{SE}(\hat{I}_n) = \sigma_f/\sqrt{n}`$ 与维度 $`d`$ 无关。但估计稀有事件概率 $`p = \mathbb{E}[\mathbf{1}_A(X)]`$ 时，相对标准误 $`\sqrt{p(1 - p)/n} / p \approx 1/\sqrt{np}`$ 居高不下（$`p \approx 3.17 \times 10^{-5}, n = 10,000`$ 时相对误差高达 178%）。
+高维随机积分里，常规网格求积随维度按 $`m^d`$ 指数爆炸。Metropolis 与 Ulam（1949）确立的蒙特卡洛方法 [[13]](https://doi.org/10.1080/01621459.1949.10483310) 用独立样本均值 $`\hat{I}_n = \frac{1}{n}\sum_{i=1}^n f(X_i)`$ 估计 $`I = \mathbb{E}_p[f(X)]`$，只要方差 $`\sigma_f^2 < \infty`$，标准误 $`\mathrm{SE}(\hat{I}_n) = \sigma_f/\sqrt{n}`$ 与维度 $`d`$ 无关。
+
+但估计稀有事件概率 $`p = \mathbb{E}[\mathbf{1}_A(X)]`$ 时，相对标准误 $`\sqrt{p(1 - p)/n} / p \approx 1/\sqrt{np}`$ 居高不下（$`p \approx 3.17 \times 10^{-5}, n = 10,000`$ 时相对误差高达 178%）。
 
 Kahn 与 Marshall（1953）提出的重要性采样 [[14]](https://doi.org/10.1287/opre.1.5.263) 改从对准关键尾区的提案分布 $`q(x)`$ 抽样，再乘似然比权重 $`w(x) = p(x)/q(x)`$ 保持无偏：
 
@@ -266,7 +272,9 @@ $$
 
 **证明**
 
-由测度替换直接得 $`\mathbb{E}_q[f(X)p(X)/q(X)] = \int f(x)p(x)\,dx = I`$；二阶矩减期望平方并除以 $`n`$ 得方差公式。由柯西-施瓦茨不等式 $`\bigl(\int f^2 p^2/q\,dx\bigr)\bigl(\int q\,dx\bigr) \ge \bigl(\int |f|p\,dx\bigr)^2`$，当 $`q \propto |f|p`$ 时取等号。对于零均值正态 $`p = \mathcal{N}(0, \sigma_p^2)`$ 与提案 $`q = \mathcal{N}(0, \sigma_q^2)`$，纯权重二阶矩积分 $`\int \exp(-x^2(\sigma_p^{-2} - (2\sigma_q^2)^{-1}))\,dx`$ 收敛当且仅当 $`\sigma_q > \sigma_p/\sqrt{2}`$——提案标准差稍瘦于目标的 0.707 倍，权重方差立刻发散。证毕。
+由测度替换直接得 $`\mathbb{E}_q[f(X)p(X)/q(X)] = \int f(x)p(x)\,dx = I`$；二阶矩减期望平方并除以 $`n`$ 得方差公式。由柯西-施瓦茨不等式 $`\bigl(\int f^2 p^2/q\,dx\bigr)\bigl(\int q\,dx\bigr) \ge \bigl(\int |f|p\,dx\bigr)^2`$，当 $`q \propto |f|p`$ 时取等号。
+
+对于零均值正态 $`p = \mathcal{N}(0, \sigma_p^2)`$ 与提案 $`q = \mathcal{N}(0, \sigma_q^2)`$，纯权重二阶矩积分 $`\int \exp(-x^2(\sigma_p^{-2} - (2\sigma_q^2)^{-1}))\,dx`$ 收敛当且仅当 $`\sigma_q > \sigma_p/\sqrt{2}`$——提案标准差稍瘦于目标的 0.707 倍，权重方差立刻发散。证毕。
 
 若 $`p, q`$ 的归一化常数不可算，可用自归一化重要性采样 $`\hat{I}_n^{\mathrm{SNIS}} = \frac{\sum \tilde{w}_i f(X_i)}{\sum \tilde{w}_i}`$（带 $`O(1/n)`$ 渐近消逝偏差）[[15]](https://doi.org/10.1080/01621459.2000.10473909)。工程上用 Kish 有效样本量监控权重退化：
 
@@ -309,7 +317,9 @@ $$
 
 在离散均匀变量 $`X \in \{-2, -1, 0, 1, 2\}`$ 上构造完全确定性函数 $`Y = X^2`$，逐点求矩得 $`\mathbb{E}[X] = 0.0`$、$`\mathbb{E}[Y] = 2.0`$、$`\mathrm{Var}(X) = 2.00`$、$`\mathrm{Var}(Y) = 2.80`$，协方差 $`\mathrm{Cov}(X, Y) = 0.000000`$、皮尔逊相关系数 $`\rho = 0.000000`$；然而 $`P(Y = 4 \mid X = 2) = 1 \neq P(Y = 4) = 0.4`$，直接证伪了「零相关推导出独立」。
 
-对 $`n = 50`$ 的随机配对问题跑 20,000 次固定种子洗牌仿真，实测固定点样本均值为 1.0037、样本方差为 1.0072，与期望线性性给出精确期望 1.0（以及精确方差 1.0）一致。对正相关二维向量（$`\sigma_1 = 2, \sigma_2 = 3, \rho = 0.6`$），协方差矩阵 $`\boldsymbol{\Sigma} = \bigl[\begin{smallmatrix}4 & 3.6 \\ 3.6 & 9\end{smallmatrix}\bigr]`$ 的迹为 13.00、行列式为 23.04，两个特征值为 10.8829 与 2.1171（全正，验证半正定性）；两分量之和的方差达 20.20，比误套独立公式算出的 13.00 高出 55.4%。
+对 $`n = 50`$ 的随机配对问题跑 20,000 次固定种子洗牌仿真，实测固定点样本均值为 1.0037、样本方差为 1.0072，与期望线性性给出精确期望 1.0（以及精确方差 1.0）一致。
+
+对正相关二维向量（$`\sigma_1 = 2, \sigma_2 = 3, \rho = 0.6`$），协方差矩阵 $`\boldsymbol{\Sigma} = \bigl[\begin{smallmatrix}4 & 3.6 \\ 3.6 & 9\end{smallmatrix}\bigr]`$ 的迹为 13.00、行列式为 23.04，两个特征值为 10.8829 与 2.1171（全正，验证半正定性）；两分量之和的方差达 20.20，比误套独立公式算出的 13.00 高出 55.4%。
 
 ### 4.3 实证三：微服务扇出 P99 放大与 Hedged Requests 对冲收益
 
@@ -405,16 +415,19 @@ p_hat_is = w_sum / 10_000
 
 ### 5.2 【公开案例】入侵检测与安全告警中的基率谬误实证
 
-2000 年，Stefan Axelsson 在《ACM Transactions on Information and System Security》发表《The Base-Rate Fallacy and the Difficulty of Intrusion Detection》[[7]](https://doi.org/10.1145/357830.357849)，用贝叶斯框架证明：当真实入侵占总流量比例极低时，制约告警精确率的瓶颈是假阳性率（FPR）而非召回率的细微差别。在他的经典算例里，每日 1,000,000 条网络事件含 20 条真实入侵事件（2 次攻击各 10 条），即便检测器达到 100% 检出率且假阳性率低至 0.1%，每天仍产生约 1,000 条误报，真阳性后验不足 2%（精确值 1.961%）。因此高召回规则只宜作一级粗筛，进入自动处置前须串联数据源正交的独立核验，靠似然比连乘抬升后验精确率。
+2000 年，Stefan Axelsson 在《ACM Transactions on Information and System Security》发表《The Base-Rate Fallacy and the Difficulty of Intrusion Detection》[[7]](https://doi.org/10.1145/357830.357849)，用贝叶斯框架证明：当真实入侵占总流量比例极低时，制约告警精确率的瓶颈是假阳性率（FPR）而非召回率的细微差别。
+
+在他的经典算例里，每日 1,000,000 条网络事件含 20 条真实入侵事件（2 次攻击各 10 条），即便检测器达到 100% 检出率且假阳性率低至 0.1%，每天仍产生约 1,000 条误报，真阳性后验不足 2%（精确值 1.961%）。因此高召回规则只宜作一级粗筛，进入自动处置前须串联数据源正交的独立核验，靠似然比连乘抬升后验精确率。
 
 ### 5.3 【公开案例】互联网流量重尾实证与【示意】大模型推理与对齐中的尾风险
 
 Mark Crovella 与 Azer Bestavros（1997）对真实 Web 传输文件大小与传输耗时做经验拟合，证实其分布遵循尾指数 $`1 < \alpha < 2`$ 的帕累托重尾规律，单流重尾叠加直接诱发网络流量的自相似长程突发 [[12]](https://doi.org/10.1109/90.650143)，这也成为数据中心大小流隔离与 SRPT 调度的统计根基。
 
-以下为按机制构造的前沿 AI 示意算例。将重尾极值与重要性采样投射到大语言模型（LLM）推理与后训练管线，两条数学主线尤为清晰：
+以下为按机制构造的前沿 AI 示意算例。将重尾极值与重要性采样投射到大语言模型（LLM）推理与后训练管线，三条机制尤为清晰：
 
-1. **生成长度重尾下的批处理极值瓶颈**：在线推理的输出 token 数高度右偏甚至重尾——多数问答不足 200 tokens，少数代码或长推理链达 8,000 tokens。静态批处理下整批耗时受控于最大值 $`\max_{i \le B} L_i`$；连续批处理（Continuous Batching）与 Prefill/Decode 分离通过单步抢占释放槽位，切断单条长生成对整批 P99 的拖累。
-2. **重要性采样贯通推理校验与后训练对齐**：投机采样中草稿模型充当提案 $`q`$、目标模型为 $`p`$，借似然比 $`p(x)/q(x)`$ 做接受-拒绝校正确保采样无偏；强化学习与大模型对齐（PPO / GRPO）则用旧策略 $`\pi_{\text{old}}`$ 采样、乘重要性比率 $`\rho_t = \pi_\theta(a_t \mid s_t)/\pi_{\text{old}}(a_t \mid s_t)`$ 评估新策略 [[16]](https://doi.org/10.1007/978-981-97-3944-8)，而第 4.5 节 $`\mathrm{ESS}/n = e^{-\mu^2}`$ 的指数坍缩直接解释了为何算法必须对概率比加截断与 KL 惩罚（见 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md)）。
+1. **生成长度重尾下的批处理极值瓶颈**：在线推理输出长度高度右偏（多数问答不足 200 tokens，长代码与推理链可达 8,000 tokens），静态批处理耗时卡死在 $`\max_{i \le B} L_i`$；连续批处理（Continuous Batching）与 Prefill/Decode 分离靠单步释放槽位切断慢尾拖累。
+2. **投机采样中的无偏似然比校正**：草稿模型充当提案 $`q`$、目标模型为 $`p`$，按似然比 $`p(x)/q(x)`$ 做接受-拒绝校验，既加速解码又保住目标分布无偏。
+3. **后训练异策略对齐与概率比截断**：强化学习与大模型对齐（PPO / GRPO）用旧策略 $`\pi_{\text{old}}`$ 采样并乘比率 $`\rho_t = \pi_\theta(a_t \mid s_t)/\pi_{\text{old}}(a_t \mid s_t)`$ [[16]](https://doi.org/10.1007/978-981-97-3944-8)；第 4.5 节 $`\mathrm{ESS}/n = e^{-\mu^2}`$ 坍缩直接解释了为何必须对概率比加截断与 KL 惩罚（见 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md)）。
 
 ![从古典概率到重要性采样：每代演进都为驯服随机方差](assets/05-probability-bayes-and-heavy-tails/fig-06.svg)
 
@@ -463,10 +476,12 @@ Mark Crovella 与 Azer Bestavros（1997）对真实 Web 传输文件大小与传
 
 ## 延伸阅读
 
+- **排队论与系统尾延迟极点**：[MATH-21｜日常系统与算法工程｜排队论与系统性能数学：利特尔法则、M/M/c、可扩展定律与限流](./21-queueing-theory-and-performance.md) 把本篇的尾延迟与分布规律落到到达过程、利用率极点与限流建模。
+- **生日悖论与概率数据结构**：[MATH-22｜日常系统与算法工程｜组合计数、哈希与概率数据结构：生日悖论、Bloom Filter 与 HyperLogLog](./22-combinatorics-hashing-and-probabilistic-ds.md) 展开哈希冲突概率、布隆过滤器误判率与流式基数估计草图。
 - **从概率分布走向信息度量**：[MATH-06｜优化与随机逼近｜信息论：香农熵、交叉熵、KL 散度与压缩极限](./06-information-theory-entropy-and-kl.md) 将本篇的分布差异量化为 KL 散度，并用互信息彻底捕捉零相关下的非线性依赖。
 - **从条件概率走向干预与反事实**：[MATH-15｜现代AI架构与生成｜因果推断与反事实思维：结构因果模型、do-演算与 A/B 实验的混杂陷阱](./15-causal-inference-and-counterfactuals.md) 接续条件分布，辨析关联概率 $`P(Y \mid X)`$ 与干预概率 $`P(Y \mid \mathrm{do}(X))`$ 的根本鸿沟。
 - **共轭贝叶斯在在线决策中的落地**：[MATH-16｜决策与强化学习对齐｜多臂老虎机与在线学习：探索-利用权衡、UCB、Thompson 采样与后悔界](./16-bandits-online-learning-and-regret.md) 直接把本篇 Beta-Binomial 共轭后验与 Hoeffding 集中界转化为在线探索策略。
-- **蒙特卡洛与重要性采样在强化学习中的深化**：[MATH-18｜决策与强化学习对齐｜无模型学习：蒙特卡洛、时序差分 TD、Sarsa 与 Q-learning 的收敛分析](./18-monte-carlo-and-temporal-difference.md) 与 [MATH-19｜决策与强化学习对齐｜函数逼近、策略梯度与 Actor-Critic：DQN、REINFORCE、Baseline 与重要性采样](./19-function-approximation-policy-gradient-and-ac.md) 将在马尔可夫轨迹上系统展开无模型蒙特卡洛估计、基线降方差与异策略重要性采样。
+- **强化学习中的蒙特卡洛与重要性采样**：[MATH-18｜决策与强化学习对齐｜无模型学习：蒙特卡洛、时序差分 TD、Sarsa 与 Q-learning 的收敛分析](./18-monte-carlo-and-temporal-difference.md) 与 [MATH-19｜决策与强化学习对齐｜函数逼近、策略梯度与 Actor-Critic：DQN、REINFORCE、Baseline 与重要性采样](./19-function-approximation-policy-gradient-and-ac.md) 在马尔可夫轨迹上展开无模型估计与异策略采样。
 
 ---
 

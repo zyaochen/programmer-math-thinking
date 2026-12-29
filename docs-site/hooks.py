@@ -90,6 +90,9 @@ def on_config(config):
     else:
         for stage, pages in _chapters(docs):
             nav.append({stage: pages} if stage else pages[0])
+    appendix = config["extra"].get("nav_appendix")
+    if appendix:
+        nav.append({"附录与工具": [{title: path} for title, path in appendix.items()]})
     config["nav"] = nav
     return config
 
