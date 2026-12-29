@@ -1,16 +1,8 @@
 # MATH-03｜工程数学底座｜线性代数：线性算子、投影、特征谱与奇异值分解
 
-> **一句话**：矩阵的本质是跨空间运动的线性算子；一切回归拟合都是向量向列空间的正交投影，一切稳态演化都受制于方阵的特征谱，而高维压缩、去噪与低秩微调都统一在奇异值分解 $`\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$ 之下。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么把矩阵背成「二维数组加点积规则」会在读论文和调模型时处处碰壁，切换成「基变换 + 线性算子」视角后公式立刻透明；
-> - 为什么最小二乘正规方程 $`\mathbf{A}^\top \mathbf{A} \hat{\mathbf{x}} = \mathbf{A}^\top \mathbf{b}`$ 不用求导也能直接写出，以及为何显式计算 $`(\mathbf{A}^\top \mathbf{A})^{-1}`$ 往往是数值陷阱；
-> - 为什么非对称矩阵的特征向量常常既不正交甚至不够用，却总能用 SVD 把任意形状矩阵拆成「正交旋转 → 按轴缩放 → 再正交旋转」；
-> - 为什么 PageRank 几十轮稀疏乘法即可收敛、PCA 降维与 SVD 右奇异基严格等价、而 LoRA 用秩 8 双窄矩阵就能把 4096 维大模型权重更新压缩 256 倍且零推理延迟。
->
-> 阅读路径与实证说明：第 1 章以三个工程困惑引出问题；第 2 章建立线性算子、四大基本子空间、正交投影与分解的形式化视角；第 3 章推导最小二乘、实对称谱定理、幂迭代、SVD 存在性与 Eckart-Young-Mirsky 定理，并统一 PCA 与 LoRA 的数学表达；第 4 章用纯 Python 标准库给出五组复算；第 5–6 章剖析 PageRank、Netflix Prize、LoRA 三大公开案例、遥测异常检测示意与直觉 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 矩阵的本质是跨空间运动的线性算子；一切回归拟合都是向量向列空间的正交投影，一切稳态演化都受制于方阵的特征谱，而高维压缩、去噪与低秩微调都统一在奇异值分解 $`\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top`$ 之下。（数值复算见 `calc/03.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（矩阵即算子与四大子空间）**：任意 $`m \times n`$ 矩阵把输入空间正交拆为行空间与零空间、把输出空间正交拆为列空间与左零空间，并在同为 $`r`$ 维的行空间与列空间间建立可逆双射 [[1]](https://math.mit.edu/~gs/linearalgebra/)。
 - **结论 2（正交投影即最小二乘）**：超定方程 $`\mathbf{A}\mathbf{x}=\mathbf{b}`$ 最小化欧氏误差的充要条件是残差垂直于列空间，直接导出正规方程 $`\mathbf{A}^\top \mathbf{A}\hat{\mathbf{x}}=\mathbf{A}^\top\mathbf{b}`$ 与对称幂等投影阵 $`\mathbf{P}^2=\mathbf{P}`$ [[1]](https://math.mit.edu/~gs/linearalgebra/) [[5]](https://doi.org/10.1137/1.9781611971484)。
@@ -21,15 +13,6 @@
 本篇开启全书「空间与算子（Space & Operator）」维度，从 [MATH-01](./01-discrete-logic-and-invariants.md) 与 [MATH-02](./02-formal-verification-and-proof-thinking.md) 的离散状态空间跨入连续向量空间，为 [MATH-04](./04-numerical-linear-algebra-and-sparsity.md) 条件数与图拉普拉斯、[MATH-07](./07-calculus-autodiff-and-backprop.md) 雅可比矩阵、[MATH-11](./11-transformer-attention-and-rope-geometry.md) 注意力投影与 RoPE 以及 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 贝尔曼方程矩阵解奠定统一语言。
 
 ![矩阵问题先判任务形态，再选投影、谱迭代或 SVD](assets/03-linear-algebra-operators-and-svd/fig-06.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 为何数组视角总在工程里受阻 | 算子视角、列空间、秩 | 回归拟合、网页排序、显存压缩 |
-| 第 2 章 | 四大子空间如何划分，EVD 与 SVD 何别 | 正交补、投影阵、QR、SVD | 最小二乘几何、正交基存在边界 |
-| 第 3 章 | 投影、谱迭代与截断 SVD 最优如何证明 | 正规方程、谱定理、Weyl 不等式 | 收敛率、PCA-SVD 等价、LoRA |
-| 第 4 章 | 五组核心机制的精确数值如何复算 | 解析 2×2 SVD、消元、Jacobi | 单位圆椭圆、PageRank、能量曲线 |
-| 第 5 章 | 特征谱与低秩如何驱动工业与 AI 系统 | Google 矩阵、潜因子、内在维度 | PageRank、Netflix Prize、LoRA |
-| 第 6 章 | 高频直觉误区与上线评审查什么 | 特征值 vs 奇异值、求逆 vs QR | 八项线性代数工程自检表 |
 
 ---
 

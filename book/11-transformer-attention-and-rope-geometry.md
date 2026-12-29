@@ -1,16 +1,8 @@
 # MATH-11｜现代AI架构与生成｜注意力机制与 Transformer 几何：核视角、Softmax 温度、RoPE 与低秩 KV
 
-> **一句话**：Transformer 的注意力层是以内积核为权重、以 Softmax 温度控制熵的动态非参数回归器；位置信息靠 $`SO(2)`$ 块对角旋转群（RoPE）写入相对夹角，而长上下文显存墙靠低秩潜空间与矩阵结合律（GQA / MLA）化解。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么缩放点积注意力必须除以 $`\sqrt{d_k}`$ 而非 $`d_k`$ 或不除，去掉这一项后高维内积如何让 Softmax 熵坍缩、梯度断流；
-> - 为什么从 Nadaraya-Watson 核回归出发，调换一次矩阵乘法结合顺序就能把复杂度从 $`O(N^2 d)`$ 压到 $`O(N d^2)`$，以及线性注意力在长序列上付出的容量代价；
-> - 为什么 RoPE 仅对各位置做绝对旋转却让内积严格只依赖相对距离 $`n-m`$，以及直接外推为何失灵、PI / NTK / YaRN 如何按频谱修复；
-> - 为什么 32 层 4096 维模型在 128K 上下文下仅 KV Cache 就占 64.00 GiB，以及 DeepSeek MLA 为何既能压至 4.50 GiB 又必须解耦 RoPE。
->
-> 阅读路径与实证说明：第 1 章给出三个工程卡点；第 2–3 章建立核回归、Boltzmann 温度、多头子空间形式化模型并证明三条核心定理；第 4 章以纯 Python 标准库给出五组实证；第 5–6 章剖析公开论文案例、长上下文示意与 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> Transformer 的注意力层是以内积核为权重、以 Softmax 温度控制熵的动态非参数回归器；位置信息靠 $`SO(2)`$ 块对角旋转群（RoPE）写入相对夹角，而长上下文显存墙靠低秩潜空间与矩阵结合律（GQA / MLA）化解。（数值复算见 `calc/11.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（方差守恒与梯度存活）**：若查询与键分量独立服从标准正态分布，内积 $`\mathbf{q}^\top\mathbf{k}`$ 方差严格等于 $`d_k`$；不除以 $`\sqrt{d_k}`$ 会将 Softmax 推入 one-hot 饱和区，令雅可比矩阵 $`\mathbf{J}=\mathrm{diag}(\mathbf{p})-\mathbf{p}\mathbf{p}^\top`$ 趋近零矩阵 [[1]](https://arxiv.org/abs/1706.03762)。
   - 在 $`N=64, d_k=4096`$ 实测中，未缩放使平均香农熵由 3.6968 塌缩至 0.0699 nats，$`\|\mathbf{J}\|_F`$ 跌为缩放版的五分之一。
@@ -25,15 +17,6 @@
 本篇开启第三卷「现代 AI 架构与生成」，串联 [MATH-03](./03-linear-algebra-operators-and-svd.md) 的正交旋转与低秩分解、[MATH-06](./06-information-theory-entropy-and-kl.md) 的香农熵、[MATH-07](./07-calculus-autodiff-and-backprop.md) 的雅可比反向传播与 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的凸共轭对偶，并铺垫 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md) 的高维残差流与 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的 FlashAttention 在线 Softmax。
 
 ![未缩放点积令高维注意力熵坍缩，除以 √dₖ 稳住梯度](assets/11-transformer-attention-and-rope-geometry/fig-01.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 缩放、位置与显存为何成为三大硬墙 | 内积方差、置换等变、带宽模型 | 梯度消失、扩窗失效、128K 显存墙 |
-| 第 2 章 | 如何从核回归与统计力学看懂注意力 | Boltzmann 分布、凸共轭、核平滑、矩阵秩 | 温度调参、线性注意力、头宽选择 |
-| 第 3 章 | 三大核心机制的严格定理与证明是什么 | Softmax 雅可比、$`SO(2)`$ 群、权重吸收 | $`1/\sqrt{d_k}`$、RoPE/YaRN、MLA 解耦 |
-| 第 4 章 | 五组纯 Python 实证如何复算精确边界 | 方差统计、中心差分、正交群与矩阵误差 | 熵坍缩、$`10^{-16}`$ 误差、14.22× 压缩 |
-| 第 5 章 | 真实论文突破与并发规划如何落地 | 基准对比、频谱缩放、单卡容量模型 | Transformer、YaRN、GQA/MLA 实战 |
-| 第 6 章 | 高频误区如何澄清、评审检查什么 | 缩放阶次、非交换性、预填充 vs 解码 | 六问 Q&A 与八项自检清单 |
 
 ---
 

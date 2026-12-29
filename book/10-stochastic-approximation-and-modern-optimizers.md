@@ -1,16 +1,8 @@
 # MATH-10｜优化与随机逼近｜随机逼近与现代优化器：从 Robbins-Monro、SGD 到 AdamW 与 Muon
 
-> **一句话**：现代优化器七十余年的演进，可拆为两条正交主线——用 Robbins-Monro 与 Dvoretzky 随机逼近守住含噪迭代的收敛边界，再按参数张量的几何形态为梯度匹配对偶范数（从欧氏 $`\ell_2`$ 到对角 $`\ell_\infty`$ 再到 2D 矩阵谱范数）。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么含噪梯度下常数学习率永远停在最优点附近震荡，而 $`1/k^2`$ 快速衰减反而把迭代提前冻死在真解之外；
-> - 为什么条件数 50 的二维二次碗就能让纯 SGD 走出锯齿折线，而 Polyak 动量与 Nesterov 前瞻步长能将步数直接减半以上；
-> - 为什么对 Adam 直接加 L2 正则会让大梯度与小梯度参数的实际衰减率相差数十倍，而 AdamW 只靠解耦一行就修平；
-> - 为什么 Muon 只存一份动量、跑 5 步五次 Newton-Schulz 矩阵乘就能提升大模型训练算效，却必须把 Embedding 与输出头留给 AdamW。
->
-> 阅读路径与实证说明：第 1 章从增量求均值与三条工程困惑切入；第 2–3 章建立含噪求根、批噪声、模块化对偶与五大核心推导；第 4 章用纯 Python 标准库给出五组数值实证；第 5–6 章剖析公开案例、混合优化器示意与直觉 Q&A。所有数值均经脚本复算，文中公开资料核对于 2026 年 12 月。
+> 现代优化器七十余年的演进，可拆为两条正交主线——用 Robbins-Monro 与 Dvoretzky 随机逼近守住含噪迭代的收敛边界，再按参数张量的几何形态为梯度匹配对偶范数（从欧氏 $`\ell_2`$ 到对角 $`\ell_\infty`$ 再到 2D 矩阵谱范数）。（数值复算见 `calc/10.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（随机逼近双条件）**：Robbins 与 Monro（1951）证明 [[1]](https://doi.org/10.1214/aoms/1177729586)，含噪求根 $`g(w)=0`$ 几乎必然收敛的步长充要骨架是 $`\sum a_k = \infty`$ 且 $`\sum a_k^2 < \infty`$；缺前者会提前冻结，缺后者则永久滞留在稳态噪声球内。
 - **结论 2（Dvoretzky 统一框架）**：Dvoretzky（1956）定理 [[2]](https://projecteuclid.org/euclid.bsmsp/1200501645) 将增量求均值、Robbins-Monro、SGD 以及强化学习时序差分（TD）统一到递归 $`\Delta_{k+1} = (1-\alpha_k)\Delta_k + \beta_k\eta_k`$ 之下 [[3]](https://doi.org/10.1007/978-981-97-3944-8)。
@@ -22,15 +14,6 @@
 本篇为全书「收敛与优化」维度的收官章：承接 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的确定性曲率与 [MATH-09](./09-fixed-points-and-contraction-mapping.md) 的压缩映射，将迭代理论推入含噪随机世界，并为 [MATH-11](./11-transformer-attention-and-rope-geometry.md) 的 Transformer 几何与 [MATH-18](./18-monte-carlo-and-temporal-difference.md) 的 TD/Q-learning 收敛分析奠基。
 
 ![优化器七十年演进，本质是给梯度换更适配的几何范数](assets/10-stochastic-approximation-and-modern-optimizers/fig-01.svg)
-
-| 章节 | 核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 含噪迭代为何既乱晃又会提前冻结 | 增量均值、噪声方差、尺度失配 | 学习率退火、L2 畸变、显存瓶颈 |
-| 第 2 章 | 如何统一 RM、SGD 与现代优化器 | 含噪求根、批方差、对偶范数映射 | BGD/MBGD/SGD、层几何匹配 |
-| 第 3 章 | 收敛条件、动量与极分解如何推导 | RM/Dvoretzky、伴随谱、Newton-Schulz | 步长法则、AdamW 修正、Muon 迭代 |
-| 第 4 章 | 五组机制的精确数值边界是什么 | 蒙特卡洛、Jacobi SVD、反例复现 | 噪声球、70.7 倍畸变、奇异值压缩 |
-| 第 5 章 | 真实大模型训练中如何落地排障 | Warmup/Cosine、RMS 对齐、混合分组 | AdamW 标配、Moonlight MoE |
-| 第 6 章 | 高频误区如何澄清、选型查什么 | 常数步长 vs $`1/k`$、非收敛边界 | 选型决策树与八项自检清单 |
 
 ---
 

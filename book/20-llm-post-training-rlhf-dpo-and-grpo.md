@@ -1,16 +1,8 @@
 # MATH-20｜决策与强化学习对齐｜大模型后训练与推理搜索的数学：RLHF/PPO、DPO 闭式解、GRPO 与 Test-Time Scaling
 
-> **一句话**：大模型后训练与推理搜索都在词元动作空间里求解「受 KL 信任域约束的分布倾斜」问题——PPO 用一阶比率截断守住单步边界，DPO 借玻尔兹曼闭式解反解隐式奖励并消去配分函数，GRPO 以组内相对基线替代同规模 Critic 适配可验证奖励，而 Best-of-N 与 PRM/PUCT 把分布重加权延展到推理期。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么代理奖励模型（RM）分数一路走高，真实回答质量却在跨过某个 KL 拐点后急转直下（Goodhart 过优化与 Reward Hacking）；
-> - 为什么 PPO 仅靠 $`\min(r \cdot A,\, \mathrm{clip}(r, 1-\epsilon, 1+\epsilon)\cdot A)`$ 就能绕开 TRPO 昂贵的二阶共轭梯度，而且只在越界一侧拉平斜率、另一侧保留梯度；
-> - 为什么 DPO 不训独立 RM 也不做在线采样，就能推导出与 KL 正则 RLHF 同解的闭式监督损失，以及它在分布外为何仍会退化；
-> - 为什么 GRPO 能直接砍掉 Critic、组大小 $`G`$ 过小为何触发零方差退化，以及推理期 Best-of-N 的 $`\ln N - \frac{N-1}{N}`$ 为何在离散词表下只是严格上界。
->
-> 阅读路径与实证说明：第 1 章从三类工程痛点切入；第 2 章建立自回归 MDP、Bradley-Terry 偏好、信任域几何与推理搜索的形式化定义；第 3 章推导五块核心数学；第 4 章以纯 Python 标准库给出五组实证；第 5–6 章剖析三项公开案例、一则工程示意、直觉 Q&A、选型自检表与全书二十六章数学总览。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 大模型后训练与推理搜索都在词元动作空间里求解「受 KL 信任域约束的分布倾斜」问题——PPO 用一阶比率截断守住单步边界，DPO 借玻尔兹曼闭式解反解隐式奖励并消去配分函数，GRPO 以组内相对基线替代同规模 Critic 适配可验证奖励，而 Best-of-N 与 PRM/PUCT 把分布重加权延展到推理期。（数值复算见 `calc/20.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（闭式解与 Goodhart 拐点）**：KL 正则奖励最大化存在唯一玻尔兹曼闭式最优解 $`\pi_\beta^*(y|x) = \frac{1}{Z(x)}\pi_{\mathrm{ref}}(y|x)\exp(r(x,y)/\beta)`$ [[9]](https://arxiv.org/abs/2305.18290)。
   - 20 候选池实测中，真实奖励于 $`\beta^* = 0.773`$（KL 0.5256 nats）触顶 1.4157；调小 $`\beta`$ 至 0.25，代理分爬至 3.1767，真实奖励坠至 -0.4470，漏洞样本吞并 79.78% 概率质量 [[8]](https://arxiv.org/abs/2210.10760)。
@@ -23,15 +15,6 @@
 本篇是全书五卷二十六章在现代 AI 对齐方向的收官落点，把 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 散度、[MATH-08](./08-convex-optimization-duality-and-curvature.md) 的拉格朗日对偶、[MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的数值稳定、[MATH-16](./16-bandits-online-learning-and-regret.md) 的 UCB 与 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 至 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的 MDP、基线与重要性采样拧成一条完整因果主线，并与卷二（[MATH-21](./21-queueing-theory-and-performance.md) 至 [MATH-26](./26-feedback-control-timeseries-and-scheduling.md)）的系统性能、离散结构与闭环控制共同构成全书七大核心维度。
 
 ![对齐演进五步：每砍掉一个重组件，都用更紧数学替代](assets/20-llm-post-training-rlhf-dpo-and-grpo/fig-01.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 后训练为何刷分崩塌且算力吃紧 | 代理偏差、Goodhart 定律、显存副本 | 对齐失稳与推理瓶颈诊断 |
-| 第 2 章 | 语言生成、偏好与搜索如何形式化 | 自回归 MDP、Bradley-Terry、信任域、PUCT | RM 建模、KL 球与树搜索骨架 |
-| 第 3 章 | 四大范式与推理缩放的推导是什么 | 玻尔兹曼解、PPO/GAE、DPO、GRPO/$`k_3`$、BoN | 公式来源、等价性与失效边界 |
-| 第 4 章 | 五组核心机制的精确数值边界在哪 | 自由能残差、方差比、零方差率、离散上界 | 纯标准库复现五组关键曲线 |
-| 第 5 章 | 前沿系统如何把数学变为能力跃迁 | 过优化缩放律、RLVR 涌现、PRM 分配 | InstructGPT、DeepSeek-R1、PRM800K |
-| 第 6 章 | 高频误区如何澄清、全书如何收束 | 离线漂移、信度分配、二十六章总谱 | 选型树、自检表与全书七维总览 |
 
 ---
 

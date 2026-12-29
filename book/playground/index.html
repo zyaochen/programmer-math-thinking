@@ -3,63 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>程序员的数学思维 · 手绘交互实验室</title>
+<title>交互计算台 · 程序员的数学思维</title>
 <style>
   :root {
-    --bg: #FCFBF7;
-    --dot: #E3DCCD;
-    --card: #FFFFFF;
-    --card-soft: #F7F4EC;
-    --ink: #1E293B;
-    --muted: #526071;
-    --border: #CBD5E1;
-    --border-strong: #334155;
-    --hl: rgba(250, 204, 21, 0.42);
-    --sticky-bg: #FEF9C3;
-    --sticky-bd: #CA8A04;
-    --blue: #2563EB;
-    --amber: #D97706;
-    --red: #DC2626;
-    --green: #16A34A;
-    --purple: #7C3AED;
-    --teal: #0D9488;
-    --slate: #64748B;
-    --grid-line: #E2E8F0;
-    --shadow: 0 3px 0 rgba(30, 41, 59, 0.08);
-  }
-  [data-theme="eye"] {
-    --bg: #F3EFE3;
-    --dot: #DDD6C3;
-    --card: #FAF7EE;
-    --card-soft: #EFEADA;
-    --ink: #27303F;
-    --muted: #5B6472;
-    --border: #CFC6B2;
-    --border-strong: #475569;
-    --sticky-bg: #F6ECC3;
-    --grid-line: #DFD8C5;
+    --bg: #FFFFFF;
+    --surface: #FAFAFA;
+    --ink: #18181B;
+    --muted: #52525B;
+    --border: #E4E4E7;
+    --border-strong: #A1A1AA;
+    --blue: #1D4ED8;
+    --amber: #B45309;
+    --red: #B91C1C;
+    --green: #15803D;
+    --purple: #6D28D9;
+    --teal: #0F766E;
+    --slate: #71717A;
+    --grid-line: #EFEFF1;
   }
   [data-theme="dark"] {
-    --bg: #0F172A;
-    --dot: #1E293B;
-    --card: #162033;
-    --card-soft: #1E293B;
-    --ink: #E2E8F0;
-    --muted: #94A3B8;
-    --border: #334155;
-    --border-strong: #64748B;
-    --hl: rgba(234, 179, 8, 0.25);
-    --sticky-bg: #2B2614;
-    --sticky-bd: #CA8A04;
-    --blue: #60A5FA;
-    --amber: #FBBF24;
-    --red: #F87171;
-    --green: #4ADE80;
-    --purple: #A78BFA;
-    --teal: #2DD4BF;
-    --slate: #94A3B8;
-    --grid-line: #273449;
-    --shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    --bg: #0D1117;
+    --surface: #161B22;
+    --ink: #E6EDF3;
+    --muted: #8B949E;
+    --border: #30363D;
+    --border-strong: #484F58;
+    --blue: #58A6FF;
+    --amber: #D29922;
+    --red: #F85149;
+    --green: #3FB950;
+    --purple: #A371F7;
+    --teal: #39C5CF;
+    --slate: #8B949E;
+    --grid-line: #21262D;
   }
 
   * { box-sizing: border-box; }
@@ -67,182 +43,163 @@
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
     color: var(--ink);
-    background-color: var(--bg);
-    background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
-    background-size: 18px 18px;
-    line-height: 1.55;
+    background: var(--bg);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
   }
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
   .topbar {
     position: sticky; top: 0; z-index: 20;
-    background: var(--card);
-    border-bottom: 1.5px solid var(--border-strong);
-    padding: 10px 18px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .brand {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  }
-  .brand-title {
-    font-weight: 800; font-size: 17px;
-    background: linear-gradient(transparent 58%, var(--hl) 58%);
-    padding: 0 4px;
-  }
+  .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; color: var(--ink); }
   .brand-sub { font-size: 12.5px; color: var(--muted); }
-  .nav-links {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px;
-  }
-  .theme-switch {
-    display: inline-flex; border: 1.5px solid var(--border-strong); border-radius: 999px; overflow: hidden;
-  }
+  .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+  .theme-switch { display: inline-flex; gap: 4px; }
   .theme-switch button {
-    border: 0; background: transparent; color: var(--ink); cursor: pointer;
-    padding: 4px 10px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; padding: 3px 9px; font-size: 12px; border-radius: 4px;
   }
   .theme-switch button.active {
-    background: var(--ink); color: var(--bg);
+    border-color: var(--ink); color: var(--ink); font-weight: 600;
   }
 
+  .shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    min-height: calc(100vh - 50px);
+  }
   .tabs-wrap {
-    background: var(--card-soft);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 14px;
-    overflow-x: auto;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
+    border-right: 1px solid var(--border);
+    padding: 18px 12px;
   }
-  .tabs { display: inline-flex; gap: 8px; }
+  .tabs { display: flex; flex-direction: column; gap: 2px; }
   .tab-btn {
-    border: 1.5px solid var(--border);
-    background: var(--card);
-    color: var(--ink);
-    border-radius: 10px;
-    padding: 6px 12px;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    text-align: left;
+    padding: 7px 10px;
     font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-    transition: transform 0.1s ease, border-color 0.15s ease;
+    border-radius: 0 4px 4px 0;
+    display: flex; align-items: center; gap: 6px;
   }
-  .tab-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .tab-btn:hover { color: var(--ink); background: var(--surface); }
   .tab-btn.active {
-    border-color: var(--border-strong);
-    background: var(--ink);
-    color: var(--bg);
-    box-shadow: var(--shadow);
+    border-left-color: var(--blue);
+    color: var(--ink);
+    background: var(--surface);
+    font-weight: 600;
   }
-  .vol-dot {
-    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
-  }
+  .vol-dot { display: none; }
 
-  main { max-width: 1180px; margin: 18px auto 40px; padding: 0 16px; }
+  main { padding: 24px 32px 48px; min-width: 0; }
   .panel { display: none; }
   .panel.active { display: block; }
 
   .lab-header {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-    gap: 10px; margin-bottom: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px;
   }
-  .lab-title {
-    margin: 0; font-size: 21px; font-weight: 800;
-    background: linear-gradient(transparent 62%, var(--hl) 62%);
-    display: inline-block; padding: 0 4px;
-  }
-  .lab-meta { font-size: 13px; color: var(--muted); }
+  .lab-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .lab-meta { font-size: 12.5px; color: var(--muted); }
 
-  .grid-2 {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
-  }
-  .grid-ctrl {
-    display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px;
-  }
-  @media (max-width: 860px) {
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .grid-ctrl { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .tabs-wrap { border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 14px; overflow-x: auto; }
+    .tabs { flex-direction: row; white-space: nowrap; }
+    .tab-btn { border-left: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 8px; }
+    .tab-btn.active { border-bottom-color: var(--blue); background: transparent; }
+    main { padding: 18px 16px 36px; }
     .grid-2, .grid-ctrl { grid-template-columns: 1fr; }
   }
 
   .card {
-    background: var(--card);
-    border: 1.5px solid var(--border-strong);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
+    background: transparent;
+    border: 0;
+    padding: 0;
   }
   .card h3 {
-    margin: 0 0 10px; font-size: 15px; font-weight: 700;
+    margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--ink);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .badge {
-    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    background: var(--card-soft); border: 1px solid var(--border); color: var(--muted);
-  }
+  .badge { font-size: 11px; color: var(--muted); font-weight: 400; }
 
   .ctrl-row { margin-bottom: 10px; }
   .ctrl-row label {
-    display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px;
+    display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 3px;
   }
-  .ctrl-row .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--blue); }
-  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+  .ctrl-row .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; height: 4px; }
   select {
-    width: 100%; padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--border);
-    background: var(--card-soft); color: var(--ink); font-size: 13px;
+    width: 100%; padding: 5px 8px; border-radius: 4px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--ink); font-size: 12.5px;
   }
 
-  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
   .btn {
-    border: 1.5px solid var(--border-strong);
-    background: var(--card-soft);
+    border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--ink);
-    border-radius: 8px;
-    padding: 4px 10px;
+    border-radius: 4px;
+    padding: 3px 9px;
     font-size: 12px;
-    font-weight: 600;
     cursor: pointer;
   }
-  .btn:hover { background: var(--ink); color: var(--bg); }
+  .btn:hover { border-color: var(--ink); }
 
   .metrics {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 8px; margin-top: 10px;
+    display: flex; flex-wrap: wrap; gap: 16px 24px;
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
   }
-  .metric {
-    background: var(--card-soft);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-  }
-  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric { min-width: 88px; }
+  .metric .k { font-size: 11.5px; color: var(--muted); }
   .metric .v {
-    font-size: 16px; font-weight: 800;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px; font-weight: 700; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   .sticky {
-    margin-top: 14px;
-    background: var(--sticky-bg);
-    border: 1.5px dashed var(--sticky-bd);
-    border-radius: 12px;
-    padding: 10px 14px;
+    margin-top: 20px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
     font-size: 13.5px;
+    color: var(--muted);
   }
-  .sticky strong { color: var(--ink); }
+  .sticky strong { color: var(--ink); font-weight: 600; }
 
   svg.chart {
     width: 100%; height: auto; display: block;
-    background: var(--card-soft);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 4px;
   }
   .legend {
-    display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px;
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px;
   }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 2px; display: inline-block; }
 
   footer {
-    max-width: 1180px; margin: 20px auto 36px; padding: 0 16px;
-    font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    max-width: 1220px; margin: 0 auto; padding: 16px 24px 32px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
   }
 </style>
 </head>
@@ -250,22 +207,23 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">程序员的数学思维 · 手绘交互实验室</span>
-    <span class="brand-sub">10 台覆盖五卷 26 章的离线数学实验台（纯原生 SVG，零外部依赖）</span>
+    <span class="brand-title">程序员的数学思维 · 交互计算台</span>
+    <span class="brand-sub">10 组常用模型参数仿真（纯原生 SVG，离线运行）</span>
   </div>
   <div class="nav-links">
-    <a href="../">← 全书目录</a>
+    <a href="../">← 首页</a>
+    <a href="../essays/why-75-percent-cpu-breaks-p99.html">精选互动文</a>
     <a href="../quickref/">症状速查</a>
-    <a href="../exercises/">五卷算题</a>
-    <div class="theme-switch" role="group" aria-label="色温切换">
-      <button type="button" data-t="light" class="active">暖白纸</button>
-      <button type="button" data-t="eye">柔光</button>
+    <a href="../exercises/">算题</a>
+    <div class="theme-switch" role="group" aria-label="配色切换">
+      <button type="button" data-t="light" class="active">浅色</button>
       <button type="button" data-t="dark">深色</button>
     </div>
   </div>
 </header>
 
-<nav class="tabs-wrap" aria-label="实验台切换">
+<div class="shell">
+<nav class="tabs-wrap" aria-label="模型目录">
   <div class="tabs" id="tabBar">
     <button class="tab-btn active" data-tab="svd"><span class="vol-dot" style="background:var(--blue)"></span>01 线性映射与 SVD</button>
     <button class="tab-btn" data-tab="bayes"><span class="vol-dot" style="background:var(--blue)"></span>02 基率与扇出 P99</button>
@@ -616,6 +574,7 @@
     <div class="sticky" id="note-rl"></div>
   </section>
 </main>
+</div>
 
 <footer>
   <span>《程序员的数学思维》配套离线交互实验台 · 数值与全书 26 份纯标准库脚本同口径</span>
@@ -639,13 +598,15 @@
   function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
   // Theme
-  const savedTheme = localStorage.getItem("pmt-pg-theme") || "light";
+  const rawTheme = localStorage.getItem("pmt-pg-theme");
+  const savedTheme = rawTheme === "dark" ? "dark" : "light";
   function applyTheme(t) {
-    document.documentElement.setAttribute("data-theme", t === "light" ? "" : t);
+    const mode = t === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", mode === "dark" ? "dark" : "");
     document.querySelectorAll(".theme-switch button").forEach((b) => {
-      b.classList.toggle("active", b.dataset.t === t);
+      b.classList.toggle("active", b.dataset.t === mode);
     });
-    localStorage.setItem("pmt-pg-theme", t);
+    localStorage.setItem("pmt-pg-theme", mode);
     renderActive();
   }
   document.querySelectorAll(".theme-switch button").forEach((b) => {
