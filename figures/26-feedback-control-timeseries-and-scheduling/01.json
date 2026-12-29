@@ -1,0 +1,83 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-26",
+  "title": "闭环控制、频域分解与装箱调度共享同一套动态权衡",
+  "subtitle": "从平滑滤波、反馈阻尼到频谱投影与组合装箱的数学结构全景",
+  "name_col_title": "数学机制",
+  "name_col_width": 165,
+  "columns": [
+    "核心方程 / 算子",
+    "关键不变量或界",
+    "典型工程失效",
+    "生产系统落点"
+  ],
+  "col_weights": [
+    1.2,
+    1.15,
+    1.1,
+    1.05
+  ],
+  "rows": [
+    {
+      "name": "EWMA 指数平滑",
+      "subtitle": "一阶低通滤波",
+      "badge": "滤波",
+      "tone": "blue",
+      "cells": [
+        "y_t = αx_t + (1-α)y_{t-1}",
+        "半衰期 ln(0.5)/ln(1-α)\n方差比 α/(2-α)",
+        "α 过大漏过尖峰毛刺\nα 过小导致严重相位滞后",
+        "TCP RFC 6298 RTT\nLinux 负载与监控告警"
+      ]
+    },
+    {
+      "name": "PID 离散反馈",
+      "subtitle": "闭环弹性扩缩",
+      "badge": "控制",
+      "tone": "green",
+      "cells": [
+        "u_t = K_p e_t + K_i Σe\n      - K_d ΔN_t",
+        "相位裕度 PM > 0°\n增益裕度 GM > 1",
+        "纯 P 留静差；积分饱和\n延迟 d + 高增益触发震荡",
+        "Kubernetes HPA\nAutopilot 弹性伸缩"
+      ]
+    },
+    {
+      "name": "TCP AIMD 机制",
+      "subtitle": "分布式博弈收敛",
+      "badge": "公平",
+      "tone": "teal",
+      "cells": [
+        "欠载: x_i ← x_i + a\n拥塞: x_i ← b·x_i",
+        "|x₁-x₂| 每轮按 b 收缩\nJain 指数 → 1.0",
+        "AIAD 差值守恒不公平\nMIMD 比值锁死永不收敛",
+        "RFC 5681 Reno\nCUBIC 与 BBR 演进"
+      ]
+    },
+    {
+      "name": "DFT 频域分解",
+      "subtitle": "正交三角投影",
+      "badge": "频谱",
+      "tone": "purple",
+      "cells": [
+        "X_k = Σ x_n e^{-j2πkn/N}",
+        "Parseval 能量恒等\n实信号共轭对称",
+        "直接时域阈值漏报夜峰\n采样不足导致频谱混叠",
+        "日/周周期基线建模\n残差 Z-score 异常检测"
+      ]
+    },
+    {
+      "name": "LP 松弛与装箱",
+      "subtitle": "组合资源调度",
+      "badge": "调度",
+      "tone": "amber",
+      "cells": [
+        "min Σy_j  s.t. Σs_i x_ij ≤ y_j",
+        "FFD ≤ 11/9·OPT + 6/9\nLP 体积下界 ⌈Σs_i⌉",
+        "在线先小后大碎片 24%\n二维标量和排序搁浅内存",
+        "Google Borg / Firmament\nkube-scheduler 装箱"
+      ]
+    }
+  ],
+  "note": "注：全章五个模块共同回答「如何在延迟、噪声与离散容量约束下维持系统稳态与高利用率」。"
+}

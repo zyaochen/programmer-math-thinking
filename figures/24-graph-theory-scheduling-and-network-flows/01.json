@@ -1,0 +1,87 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-24",
+  "title": "按有环否、权值符号与容量约束，选对图论算法族",
+  "subtitle": "工程问题映射到离散图论五大家族的判定路径与高频反模式警示",
+  "width": 1060,
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "核心问题是排序、路径还是容量？",
+      "tone": "ink"
+    },
+    {
+      "id": "dep",
+      "kind": "question",
+      "label": "依赖图是否保证无环？",
+      "tone": "blue"
+    },
+    {
+      "id": "sp",
+      "kind": "question",
+      "label": "边权是否全非负？",
+      "tone": "purple"
+    },
+    {
+      "id": "flow",
+      "kind": "question",
+      "label": "求全连通成本还是源汇吞吐？",
+      "tone": "teal"
+    },
+    {
+      "id": "dag_rec",
+      "kind": "recommend",
+      "label": "Kahn + CPM",
+      "detail": "O(V+E) 拓扑与关键路径",
+      "tone": "green"
+    },
+    {
+      "id": "scc_rec",
+      "kind": "recommend",
+      "label": "Tarjan SCC",
+      "detail": "一趟 DFS 缩点解死锁",
+      "tone": "blue"
+    },
+    {
+      "id": "dijk_rec",
+      "kind": "recommend",
+      "label": "Dijkstra / A*",
+      "detail": "w≥0 堆优化；h≤h* 保最优",
+      "tone": "green"
+    },
+    {
+      "id": "bf_rec",
+      "kind": "antipattern",
+      "label": "切 Bellman-Ford",
+      "detail": "禁对负权硬跑 Dijkstra",
+      "tone": "red"
+    },
+    {
+      "id": "mst_rec",
+      "kind": "recommend",
+      "label": "Prim / Kruskal",
+      "detail": "割性质 O(E log V) MST",
+      "tone": "teal"
+    },
+    {
+      "id": "maxflow_rec",
+      "kind": "recommend",
+      "label": "EK / Dinic 最大流",
+      "detail": "最小割定瓶颈+二分匹配",
+      "tone": "amber"
+    }
+  ],
+  "edges": [
+    { "from": "root", "to": "dep", "label": "依赖/死锁", "tone": "blue" },
+    { "from": "root", "to": "sp", "label": "单源最短路", "tone": "purple" },
+    { "from": "root", "to": "flow", "label": "连通/容量", "tone": "teal" },
+    { "from": "dep", "to": "dag_rec", "label": "无环", "tone": "green" },
+    { "from": "dep", "to": "scc_rec", "label": "含环", "tone": "blue" },
+    { "from": "sp", "to": "dijk_rec", "label": "w ≥ 0", "tone": "green" },
+    { "from": "sp", "to": "bf_rec", "label": "有负权", "tone": "red" },
+    { "from": "flow", "to": "mst_rec", "label": "无向连通", "tone": "teal" },
+    { "from": "flow", "to": "maxflow_rec", "label": "带宽/匹配", "tone": "amber" }
+  ],
+  "note": "选型底线：每类算法背后都有一条不可越界的不变量——DAG 依赖无环、Dijkstra 依赖非负权、MST 依赖切割性质、最大流依赖残量图无增广路。"
+}

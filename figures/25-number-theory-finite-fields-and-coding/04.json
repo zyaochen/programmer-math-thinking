@@ -1,0 +1,73 @@
+{
+  "type": "log_tape",
+  "badge": "MATH-25",
+  "title": "CRC-32 靠多项式余数拦住 32 位突发，却对线性伪造失效",
+  "subtitle": "GF(2)[x] 上 IEEE 802.3 生成多项式 G(x) = 0x104C11DB7 的检错边界与零密钥差分伪造",
+  "panels": [
+    {
+      "label": "面板 A · 64 字节（512 bit）帧的代数检错边界",
+      "replicas": [
+        {
+          "label": "物理噪声类",
+          "role": "余数非零",
+          "tone": "green",
+          "entries": [
+            { "idx": 1, "cmd": "1-bit: 512/512", "state": "committed" },
+            { "idx": 2, "cmd": "2-bit: 130816", "state": "committed" },
+            { "idx": 3, "cmd": "≤32b: 20000/20000", "state": "committed" },
+            { "idx": 4, "cmd": "G(x) 不整除 E", "state": "committed" }
+          ]
+        },
+        {
+          "label": "33 位整除反例",
+          "role": "余数归零",
+          "tone": "red",
+          "entries": [
+            { "idx": 1, "cmd": "E=G(x)·x^100", "state": "conflict" },
+            { "idx": 2, "cmd": "原: 0x348644E6", "state": "normal" },
+            { "idx": 3, "cmd": "错: 0x348644E6", "state": "conflict" },
+            { "idx": 4, "cmd": "校验静默漏检", "state": "conflict" }
+          ]
+        }
+      ],
+      "callout": "只要突发跨度 L ≤ 32，deg(B(x)) < 32 绝不可能被 32 次的 G(x) 整除；跨度一到 33 位即可精准撞出 G(x) 倍数。"
+    },
+    {
+      "label": "面板 B · 线性同态漏洞：CRC(M ⊕ Δ) = CRC(M) ⊕ CRC_raw(Δ)",
+      "replicas": [
+        {
+          "label": "原报文 M",
+          "role": "合法帧",
+          "tone": "blue",
+          "entries": [
+            { "idx": 1, "cmd": "PAY:USER=0001", "state": "normal" },
+            { "idx": 2, "cmd": "AMT=0010", "state": "normal" },
+            { "idx": 3, "cmd": "0xE859EB9B", "state": "committed" }
+          ]
+        },
+        {
+          "label": "差分 Δ",
+          "role": "攻击构造",
+          "tone": "amber",
+          "entries": [
+            { "idx": 1, "cmd": "前缀 0x00", "state": "normal" },
+            { "idx": 2, "cmd": "0010 ⊕ 9999", "state": "normal" },
+            { "idx": 3, "cmd": "0xC3DC46A9", "state": "normal" }
+          ]
+        },
+        {
+          "label": "伪造 M⊕Δ",
+          "role": "通过校验",
+          "tone": "red",
+          "entries": [
+            { "idx": 1, "cmd": "PAY:USER=0001", "state": "conflict" },
+            { "idx": 2, "cmd": "AMT=9999", "state": "conflict" },
+            { "idx": 3, "cmd": "0x2B85AD32", "state": "conflict" }
+          ]
+        }
+      ],
+      "callout": "0xE859EB9B ⊕ 0xC3DC46A9 = 0x2B85AD32：攻击者无需知道密钥即可任意篡改内容并同步修补 CRC 尾码。"
+    }
+  ],
+  "note": "测试向量 b'123456789'：IEEE CRC-32 = 0xCBF43926，iSCSI Castagnoli CRC-32C = 0xE3069283（calc/25.py）。"
+}

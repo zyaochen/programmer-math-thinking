@@ -1,0 +1,64 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-23",
+  "title": "B+Tree 与两类 LSM 在读、写、空间三轴各有取舍",
+  "subtitle": "N = 10^8 键（128 B/条，Bloom 10 bit/key）下四类主流外存索引的 RUM 结构对照",
+  "name_col_title": "索引架构",
+  "columns": [
+    "点查读放大 (R)",
+    "随机写放大 (U)",
+    "空间放大 (M)",
+    "适用场景与典型系统"
+  ],
+  "rows": [
+    {
+      "name": "B+Tree",
+      "subtitle": "4 / 16 KiB 就地更新页",
+      "badge": "读优",
+      "tone": "blue",
+      "cells": [
+        "冷读 h = 4 次；内部页常驻缓存时仅 1 次页 I/O",
+        "单条随机改整页：4K 达 32×，16K 达 128×（另含 WAL）",
+        "随机插入均值 1/ln2 ≈ 1.44×（最坏半满 2.0×）",
+        "点查与短范围扫描主导：PostgreSQL、InnoDB"
+      ]
+    },
+    {
+      "name": "Leveled LSM",
+      "subtitle": "T = 10, L = 3 顺序合并",
+      "badge": "空间优",
+      "tone": "green",
+      "cells": [
+        "无过滤 3 次；配 10 bit Bloom 后均值仅 1.025 次",
+        "最坏 T·L = 30×（均匀重叠均值约 16.5×），全为顺序 I/O",
+        "T/(T-1) ≈ 1.11×，SSD 实测不到 B-Tree 一半空间",
+        "空间敏感的通用 OLTP / KV：RocksDB、LevelDB"
+      ]
+    },
+    {
+      "name": "Size-Tiered LSM",
+      "subtitle": "T = 10, L = 3 懒合并",
+      "badge": "写优",
+      "tone": "amber",
+      "cells": [
+        "无过滤高达 (T-1)L = 27 次；配 Bloom 降至 1.221 次",
+        "每层重写一次，WA 仅 L = 3×，写入吞吐最高",
+        "稳态 ~2×，大合并峰值可达 T = 10× 临时空间",
+        "高吞吐时序、日志与写多读少场景：Cassandra STCS"
+      ]
+    },
+    {
+      "name": "Bε-Tree",
+      "subtitle": "节点内嵌 B - B^ε 写缓冲",
+      "badge": "连续谱",
+      "tone": "purple",
+      "cells": [
+        "与 B+Tree 同阶 O(log_B N)，范围扫描保持叶页有序",
+        "批量刷入下层缓冲，较 B+Tree 降幅达 B^(1-ε) 量级",
+        "介于 B+Tree 与 LSM 之间，随参数 ε 连续调节",
+        "文件系统与写优化关系存储：BetrFS、TokuDB"
+      ]
+    }
+  ],
+  "note": "RUM 猜想（EDBT 2016）：读、写、空间三项开销构成不可同时归零的帕累托边界；Bloom 过滤器（及 Monkey 非均匀分配）用少量内存把 LSM 点查拉近 B+Tree。"
+}

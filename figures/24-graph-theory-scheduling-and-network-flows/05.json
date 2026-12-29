@@ -1,0 +1,71 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-24",
+  "mode": "heatmap",
+  "width": 980,
+  "title": "终态残量矩阵右上块全零，最大流与最小割在此合龙",
+  "subtitle": "8 节点跨区带宽网络按最小割 (S*, T*) 排序：终态正向流矩阵 F（左）与残量矩阵 R_f*（右）",
+  "grids": [
+    {
+      "subtitle": "终态流量 F（最大流 = 46 Gbps，红格为满载割边）",
+      "tone": "blue",
+      "row_labels": ["S:US-W", "A:US-C", "B:US-E", "C:CA-E", "D:UK-W", "E:NL-W", "F:DE-C", "T:EU-C"],
+      "col_labels": ["S", "A", "B", "C", "D", "E", "F", "T"],
+      "values": [
+        [0, 21, 25, 0, 0, 0, 0, 0],
+        [0, 0, 0, 9, 12, 0, 0, 0],
+        [0, 0, 0, 0, 14, 11, 0, 0],
+        [0, 0, 0, 0, 9, 0, 0, 0],
+        [0, 0, 0, 0, 0, 10, 25, 0],
+        [0, 0, 0, 0, 0, 0, 0, 21],
+        [0, 0, 0, 0, 0, 0, 0, 25],
+        [0, 0, 0, 0, 0, 0, 0, 0]
+      ],
+      "cell_tones": [
+        [null, "blue", "blue", null, null, null, null, null],
+        [null, null, null, "blue", "red", null, null, null],
+        [null, null, null, null, "red", "red", null, null],
+        [null, null, null, null, "red", null, null, null],
+        [null, null, null, null, null, "teal", "teal", null],
+        [null, null, null, null, null, null, null, "teal"],
+        [null, null, null, null, null, null, null, "teal"],
+        [null, null, null, null, null, null, null, null]
+      ]
+    },
+    {
+      "subtitle": "终态残量 R_f*（右上 S*→T* 4×4 块全 0，无增广路）",
+      "tone": "green",
+      "row_labels": ["S:US-W", "A:US-C", "B:US-E", "C:CA-E", "D:UK-W", "E:NL-W", "F:DE-C", "T:EU-C"],
+      "col_labels": ["S", "A", "B", "C", "D", "E", "F", "T"],
+      "values": [
+        [0, 13, 5, 0, 0, 0, 0, 0],
+        [21, 0, 10, 11, 0, 0, 0, 0],
+        [25, 0, 0, 0, 0, 0, 0, 0],
+        [0, 9, 0, 0, 0, 0, 0, 0],
+        [0, 12, 14, 9, 0, 0, 7, 0],
+        [0, 0, 11, 0, 10, 0, 8, 7],
+        [0, 0, 0, 0, 25, 0, 0, 9],
+        [0, 0, 0, 0, 0, 21, 25, 0]
+      ],
+      "cell_tones": [
+        [null, "green", "green", null, "amber", "amber", "amber", "amber"],
+        ["slate", null, "green", "green", "amber", "amber", "amber", "amber"],
+        ["slate", null, null, null, "amber", "amber", "amber", "amber"],
+        [null, "slate", null, null, "amber", "amber", "amber", "amber"],
+        [null, "purple", "purple", "purple", null, null, "green", null],
+        [null, null, "purple", null, "slate", null, "green", "green"],
+        [null, null, null, null, "slate", null, null, "green"],
+        [null, null, null, null, null, "slate", "slate", null]
+      ]
+    }
+  ],
+  "note": {
+    "title": "矩阵一眼看透强对偶",
+    "lines": [
+      "把节点按 S*={S,A,B,C} 与 T*={D,E,F,T} 重排后，左图右上 4×4 块仅剩 4 条跨大西洋割边（12+14+11+9=46 Gbps 全满载）。",
+      "右图同一右上 4×4 块（浅黄区）16 个残量严格全为 0，意味着 S* 再无任何路径通向 T*，反向退流残量全部落在左下紫区。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Ford & Fulkerson (1956) 与本文 8 节点跨区网络验算"
+}

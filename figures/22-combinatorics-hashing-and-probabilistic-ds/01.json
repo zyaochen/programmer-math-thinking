@@ -1,0 +1,61 @@
+{
+  "type": "matrix_diff",
+  "title": "四类概率结构与哈希路由核心权衡：用可控误差换常数空间",
+  "subtitle": "从集合存在性、频次估计、基数去重到分片路由，每类结构只放弃一种精确承诺",
+  "badge": "MATH-22",
+  "width": 1120,
+  "name_col_width": 184,
+  "name_col_title": "数据结构",
+  "columns": ["核心数学机制", "空间与误差界", "误差方向与合并", "工程落点"],
+  "rows": [
+    {
+      "name": "Bloom Filter",
+      "subtitle": "集合存在性",
+      "badge": "无漏报",
+      "tone": "blue",
+      "cells": [
+        "k 个独立哈希置位，半满时 k*=(m/n)ln2",
+        "1.44 log2(1/p) bit/键，p=1% 需 9.59 bit",
+        "单边假阳性（零假阴性）；按位 OR 可并",
+        "Bigtable/RocksDB SSTable 拦截冷读"
+      ]
+    },
+    {
+      "name": "Count-Min Sketch",
+      "subtitle": "流式频次点查",
+      "badge": "单边高估",
+      "tone": "amber",
+      "cells": [
+        "d 行独立哈希累加，查询跨行取 min",
+        "w=⌈e/ε⌉, d=⌈ln(1/δ)⌉，越界率 ≤ δ",
+        "恒满足 f̂ ≥ f（零低估）；逐格相加可并",
+        "热点 Key 识别、DDoS 重流检测"
+      ]
+    },
+    {
+      "name": "HyperLogLog",
+      "subtitle": "流式去重基数",
+      "badge": "12 KiB 记亿",
+      "tone": "green",
+      "cells": [
+        "m=2^p 桶记前导零最大值，调和平均抑离群",
+        "相对标准误 ≈ 1.04/√m，Redis 16384 桶 0.81%",
+        "双边近似无偏；逐桶取 max 可跨分片合并",
+        "Redis PFCOUNT、亿级 UV 与流量去重"
+      ]
+    },
+    {
+      "name": "一致性哈希环",
+      "subtitle": "分布式分片路由",
+      "badge": "O(1/K) 迁移",
+      "tone": "purple",
+      "cells": [
+        "节点与键同映 2^64 圆环，配 V 枚虚拟节点",
+        "负载变异系数 CV ≈ √((1-1/K)/V)，V=100 时 <10%",
+        "扩容仅迁移约 1/K 键（模哈希迁移 (K-1)/K）",
+        "Dynamo/CDN 缓存分片与异构机器配权"
+      ]
+    }
+  ],
+  "note": "共同规律：四类结构都依赖哈希均匀打散，再分别用极值、取 min、调和平均与虚拟副本压低方差。"
+}

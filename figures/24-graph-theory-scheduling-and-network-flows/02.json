@@ -1,0 +1,63 @@
+{
+  "type": "state_machine",
+  "badge": "MATH-24",
+  "title": "Tarjan 用发现序与低链值不变量线性压平环依赖",
+  "subtitle": "DFS 单趟扫描中节点的五态流转与 on_stack 边界守卫（O(V+E)）",
+  "width": 980,
+  "row_height": 155,
+  "states": [
+    {
+      "id": "unvisited",
+      "label": "未访问",
+      "sub": "u ∉ disc",
+      "row": 0,
+      "col": 0,
+      "tone": "slate"
+    },
+    {
+      "id": "active",
+      "label": "入栈活跃",
+      "sub": "disc[u]=low[u]=t++",
+      "row": 0,
+      "col": 1,
+      "tone": "blue"
+    },
+    {
+      "id": "relaxed",
+      "label": "低链值更新",
+      "sub": "low[u]=min(low[u],…)",
+      "row": 0,
+      "col": 2,
+      "tone": "amber"
+    },
+    {
+      "id": "popped",
+      "label": "出栈固化 SCC",
+      "sub": "low[u]==disc[u]",
+      "row": 1,
+      "col": 2,
+      "tone": "green"
+    },
+    {
+      "id": "cross_skip",
+      "label": "忽略已固化横叉边",
+      "sub": "v ∉ on_stack 跳过",
+      "row": 1,
+      "col": 0,
+      "tone": "red"
+    }
+  ],
+  "transitions": [
+    { "from": "unvisited", "to": "active", "label": "首次发现并压栈", "tone": "blue" },
+    { "from": "active", "to": "relaxed", "label": "树边回传 low[v] / 栈内返祖 disc[v]", "tone": "amber", "curve": -34 },
+    { "from": "relaxed", "to": "active", "label": "low[u]<disc[u] 暂留栈内", "tone": "slate", "dashed": true, "curve": 34 },
+    { "from": "active", "to": "cross_skip", "label": "遇已出栈邻居 v", "tone": "red", "dashed": true },
+    { "from": "relaxed", "to": "popped", "label": "low[u]==disc[u] 弹栈至 u", "tone": "green" }
+  ],
+  "guards_title": "Tarjan 单趟线性时间的三条不变量守卫",
+  "guards": [
+    "守卫 1（栈内判定）：仅当邻居 v ∈ on_stack 时才用 disc[v] 更新 low[u]；指向已固化 SCC 的横叉边必须忽略，否则把无环依赖误并成环。",
+    "守卫 2（根判定）：每个 SCC 在 DFS 树中必有唯一最早发现的根节点 u，且回溯离开 u 时必然满足 low[u] == disc[u]。",
+    "守卫 3（天然逆拓扑序）：每弹出一个 SCC，其所有出边指向的下游 SCC 均已先弹栈固化，故缩点商图必为严格无环 DAG。"
+  ]
+}

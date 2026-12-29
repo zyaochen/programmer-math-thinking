@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="674" viewBox="0 0 960 674" role="img" aria-label="势能函数把突发扩容尖峰削平为每步恒定摊还代价" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', -apple-system, BlinkMacSystemFont, sans-serif">
+<defs>
+<pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.0" fill="#E7E1D3"/></pattern>
+<clipPath id="mc1"><rect x="78.0" y="158.0" width="838.0" height="350.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="960" height="674" rx="12" fill="#FCFBF7" stroke="#DFD8C8" stroke-width="1.5"/>
+<rect x="10" y="10" width="940" height="654" rx="8" fill="url(#dotgrid)" opacity="0.7"/>
+<rect x="34.0" y="24.0" width="84.7" height="24.0" rx="6.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 40.2 24.0 Q 75.9 23.6, 112.2 24.5 Q 118.8 23.9, 118.7 30.2 Q 118.7 37.0, 118.3 42.4 Q 118.2 48.5, 113.0 47.9 Q 76.1 48.1, 39.8 47.5 Q 34.0 48.1, 34.3 41.5 Q 34.6 36.7, 33.5 30.0 Q 34.0 24.6, 40.4 24.5" fill="none" stroke="#2B2D42" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 40.7 24.3 Q 74.9 24.1, 113.2 23.4 Q 119.2 23.6, 119.3 29.3 Q 118.6 36.1, 119.3 41.7 Q 119.4 47.6, 113.3 48.2 Q 76.0 48.1, 40.5 48.8 Q 33.9 47.8, 34.6 41.3 Q 33.0 35.6, 34.7 29.9 Q 33.9 24.5, 40.7 23.8" fill="none" stroke="#2B2D42" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="76.4" y="40.5" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">MATH-23</text>
+<path d="M 128.7 37.5 Q 413.9 38.9, 695.1 37.0" fill="none" stroke="#FFE66D" stroke-width="14" stroke-linecap="round" opacity="0.56"/>
+<text x="132.7" y="43" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="700" fill="#2B2D42">势能函数把突发扩容尖峰削平为每步恒定摊还代价</text>
+<text x="34.0" y="67.0" font-size="12.5" fill="#5C6378">2 倍扩容动态数组前 16 次 push 的实际代价 c_i、势能 Φ_i = 2i - m_i 与摊还代价 ĉ_i</text>
+<path d="M 78.2 99.1 C 85.3 98.6, 92.7 99.6, 100.2 99.0" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="106.0" y="103.0" font-size="12" fill="#2B2D42">势能 Φ_i = 2i - m_i（平时蓄水、扩容泄洪）</text>
+<path d="M 404.1 98.8 C 411.1 98.7, 418.6 99.1, 425.7 99.0" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="431.8" y="103.0" font-size="12" fill="#2B2D42">实际代价 c_i（在 i = 2, 3, 5, 9 出现拷贝尖峰）</text>
+<path d="M 77.8 121.2 C 85.3 121.6, 92.7 121.3, 99.9 120.9" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" stroke-dasharray="7 5"/>
+<text x="106.0" y="125.0" font-size="12" fill="#2B2D42">摊还代价 ĉ_i = c_i + Φ_i - Φ_{i-1}（恒 &lt;= 3）</text>
+<rect x="78.0" y="158.0" width="838.0" height="350.0" rx="6" fill="#FFFFFF" fill-opacity="0.58" stroke="#E5DFD0" stroke-width="1"/>
+<line x1="78.0" y1="158.0" x2="78.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="287.5" y1="158.0" x2="287.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="287.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">4</text>
+<line x1="497.0" y1="158.0" x2="497.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="497.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">8</text>
+<line x1="706.5" y1="158.0" x2="706.5" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="706.5" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">12</text>
+<line x1="916.0" y1="158.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="916.0" y="526.0" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">16</text>
+<line x1="78.0" y1="508.0" x2="916.0" y2="508.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="512.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">0</text>
+<line x1="78.0" y1="420.5" x2="916.0" y2="420.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="424.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">4.5</text>
+<line x1="78.0" y1="333.0" x2="916.0" y2="333.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="337.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">9</text>
+<line x1="78.0" y1="245.5" x2="916.0" y2="245.5" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="249.5" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">13.5</text>
+<line x1="78.0" y1="158.0" x2="916.0" y2="158.0" stroke="#E5DFD0" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="68.0" y="162.0" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#5C6378">18</text>
+<path d="M 77.7 508.0 C 357.8 507.3, 646.2 507.2, 925.8 507.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.3 507.9 C 357.8 509.5, 646.2 507.0, 926.2 508.3" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 925.7 507.9 C 923.1 509.3, 919.9 510.8, 917.2 512.2" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 925.8 508.4 C 923.0 506.4, 920.0 505.1, 917.2 504.1" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<path d="M 78.4 508.1 C 77.7 389.2, 79.2 266.8, 77.8 148.3" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 77.7 508.3 C 76.5 389.2, 76.9 266.8, 77.8 148.0" fill="none" stroke="#2B2D42" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><path d="M 78.4 147.8 C 79.4 151.1, 80.8 154.2, 82.0 156.7" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 78.2 147.7 C 76.8 150.9, 75.3 154.2, 74.0 157.0" fill="none" stroke="#2B2D42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<text x="497.0" y="546.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2B2D42">插入序号 i</text>
+<text x="84.0" y="144.0" font-size="12.5" font-weight="600" fill="#2B2D42">操作步数 / 势能值</text>
+<g clip-path="url(#mc1)">
+<path d="M 130.9 488.5 L 182.7 469.5 L 235.6 468.5 L 287.4 429.8 L 340.1 468.9 L 391.9 430.4 L 444.8 391.2 L 496.4 352.6 L 549.8 468.6 L 601.8 430.5 L 654.3 391.4 L 706.3 352.7 L 758.4 313.5 L 810.9 274.8 L 863.5 236.3 L 916.2 196.2" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 129.9 487.6 L 182.9 469.4 L 235.5 469.6 L 288.1 429.4 L 339.0 469.0 L 392.8 429.9 L 444.0 391.0 L 496.1 351.8 L 548.7 468.9 L 601.1 430.6 L 653.9 391.2 L 706.6 352.3 L 758.0 313.5 L 811.2 275.0 L 863.2 234.9 L 915.6 196.7" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="130.4" cy="488.6" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="182.8" cy="469.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="235.1" cy="469.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="287.5" cy="430.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="339.9" cy="469.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="392.2" cy="430.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="444.6" cy="391.3" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="497.0" cy="352.4" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="549.4" cy="469.1" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="601.8" cy="430.2" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="654.1" cy="391.3" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="706.5" cy="352.4" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="758.9" cy="313.6" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="811.2" cy="274.7" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="863.6" cy="235.8" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<circle cx="916.0" cy="196.9" r="3.8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+<path d="M 130.5 488.6 L 183.0 468.5 L 235.7 449.8 L 287.6 489.0 L 340.5 410.6 L 392.6 488.5 L 444.5 488.9 L 496.4 487.9 L 549.0 333.5 L 601.5 488.1 L 653.9 488.0 L 706.2 488.7 L 758.6 488.0 L 810.9 488.1 L 864.3 488.6 L 916.3 488.5" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/><path d="M 130.2 488.4 L 182.9 469.8 L 234.3 450.3 L 288.2 489.2 L 340.3 410.7 L 392.0 489.0 L 444.7 489.4 L 497.2 488.0 L 549.4 332.8 L 602.5 488.0 L 654.6 489.4 L 706.7 488.4 L 759.4 488.3 L 812.2 487.9 L 862.7 489.1 L 916.7 489.3" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>
+<circle cx="130.4" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="182.8" cy="469.1" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="235.1" cy="449.7" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="287.5" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="339.9" cy="410.8" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="392.2" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="444.6" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="497.0" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="549.4" cy="333.0" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="601.8" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="654.1" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="706.5" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="758.9" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="811.2" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="863.6" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<circle cx="916.0" cy="488.6" r="3.8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<path d="M 130.7 468.9 L 182.8 449.5 L 234.6 450.2 L 287.8 449.9 L 340.1 450.2 L 392.1 449.1 L 444.6 449.5 L 496.8 449.9 L 549.2 450.3 L 601.3 449.8 L 653.7 449.1 L 706.0 449.8 L 758.6 449.7 L 810.7 450.0 L 864.0 449.9 L 915.7 450.0" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.96" stroke-dasharray="8 5"/>
+<circle cx="130.4" cy="469.1" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="182.8" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="235.1" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="287.5" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="339.9" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="392.2" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="444.6" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="497.0" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="549.4" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="601.8" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="654.1" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="706.5" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="758.9" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="811.2" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="863.6" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<circle cx="916.0" cy="449.7" r="3.8" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+</g>
+<circle cx="549.4" cy="333.0" r="4.5" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<path d="M 464.9 291.4 C 491.0 305.1, 517.4 317.3, 543.1 330.4" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 542.7 330.5 C 540.4 330.2, 537.9 330.1, 535.4 330.1" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 543.1 330.3 C 541.3 328.3, 539.6 326.5, 538.4 324.2" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="337.2" y="275.0" width="204.3" height="24.0" rx="6.0" fill="#FEE2E2" fill-opacity="0.9"/><path d="M 343.8 274.8 Q 439.9 274.4, 535.4 275.3 Q 541.9 275.1, 541.3 281.2 Q 540.7 286.4, 541.2 293.6 Q 541.1 298.4, 536.0 298.8 Q 439.5 298.6, 342.8 298.9 Q 337.8 298.5, 336.8 293.4 Q 337.1 286.6, 336.8 281.5 Q 337.5 275.5, 343.4 275.1" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 343.1 274.6 Q 438.3 274.6, 535.9 275.0 Q 541.9 274.2, 541.8 281.4 Q 541.9 288.3, 541.6 293.3 Q 540.9 299.0, 536.0 298.7 Q 439.1 299.6, 342.8 299.0 Q 337.1 299.0, 337.0 293.0 Q 336.0 287.3, 336.9 281.7 Q 336.4 274.8, 343.3 274.3" fill="none" stroke="#DC2626" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="439.4" y="291.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">i=9 扩容 c=9，Φ 从 8 跌至 2</text>
+<circle cx="811.2" cy="449.7" r="4.5" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+<path d="M 807.3 417.6 C 807.9 425.8, 808.9 434.5, 809.6 443.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 809.5 442.8 C 808.5 440.6, 807.3 438.5, 805.9 436.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 809.5 442.9 C 810.6 440.5, 811.3 438.1, 812.2 435.7" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<rect x="758.9" y="393.7" width="84.7" height="24.0" rx="6.0" fill="#DCFCE7" fill-opacity="0.9"/><path d="M 764.5 394.0 Q 800.7 394.4, 838.0 393.5 Q 843.4 393.1, 843.4 400.0 Q 843.8 405.9, 843.9 412.2 Q 843.4 417.3, 837.1 418.2 Q 801.2 417.7, 765.0 418.2 Q 759.4 417.7, 758.6 412.3 Q 758.0 406.6, 759.4 399.4 Q 758.3 393.8, 765.0 394.0" fill="none" stroke="#15803D" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 765.0 394.3 Q 800.8 392.5, 838.2 393.4 Q 842.8 393.3, 843.8 399.2 Q 842.4 404.4, 843.1 412.4 Q 843.1 417.6, 838.3 417.5 Q 800.9 418.5, 764.8 417.8 Q 758.8 417.9, 759.0 412.3 Q 758.8 406.5, 758.9 399.9 Q 759.4 394.3, 765.1 394.3" fill="none" stroke="#15803D" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+<text x="801.2" y="409.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#14532D">ĉ_i 恒为 3</text>
+<g transform="rotate(-0.3 480.0 589.2)"><rect x="37.0" y="563.0" width="892.0" height="58.5" rx="5.0" fill="#E4DEC9" opacity="0.62"/><rect x="34.0" y="560.0" width="892.0" height="58.5" rx="5.0" fill="#FEF3C7" fill-opacity="0.9"/><path d="M 38.5 560.3 Q 479.9 560.6, 921.0 559.8 Q 925.5 559.4, 925.9 564.9 Q 926.5 589.0, 926.4 613.3 Q 925.9 618.0, 921.2 618.9 Q 479.3 618.1, 39.1 618.0 Q 34.1 618.5, 33.6 613.9 Q 34.1 589.3, 33.5 565.4 Q 34.1 559.5, 39.5 560.2" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/><path d="M 39.1 560.0 Q 480.2 560.2, 921.2 559.3 Q 926.0 560.1, 925.8 564.5 Q 926.1 589.7, 926.1 614.0 Q 925.6 618.3, 920.5 618.9 Q 479.6 618.9, 38.7 618.0 Q 34.1 619.0, 33.9 614.1 Q 33.5 589.9, 34.3 565.1 Q 34.7 560.4, 38.8 560.5" fill="none" stroke="#B45309" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><rect x="448.0" y="554.0" width="64.0" height="12" rx="2" fill="#EDE5D2" stroke="#D1C7B0" stroke-width="1" opacity="0.88"/><text x="48.0" y="581.0" font-family="'HanziPen SC', 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Comic Sans MS', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="700" fill="#78350F">物理类比</text><text x="48.0" y="600.0" font-size="12.5" fill="#78350F">每次廉价插入往势能池存 2 单位能量；扩容瞬间势能跌落 ΔΦ = 2 - m，正好抵消 m 次元素拷贝。</text></g>
+<text x="930.0" y="646.5" text-anchor="end" font-size="11" fill="#5C6378">来源：Sleator &amp; Tarjan (1985) 势能法与本文 calc/23.py 逐步轨迹</text>
+</svg>

@@ -1,0 +1,37 @@
+{
+  "type": "quorum_ring",
+  "mode": "quorum",
+  "title": "一致性哈希环配虚拟节点，将负载偏斜与扩容迁移双双压低",
+  "subtitle": "物理节点以多枚虚拟副本分散落环，新节点 N4 加入时仅接管逆时针相邻一小段键空间",
+  "badge": "MATH-22",
+  "body_height": 460,
+  "nodes": [
+    {"id": "a1", "label": "N1#1", "tag": "物理 N1", "angle": -90, "tone": "blue", "icon": "server"},
+    {"id": "b1", "label": "N2#1", "tag": "物理 N2", "angle": -30, "tone": "green", "icon": "server"},
+    {"id": "c1", "label": "N3#1", "tag": "物理 N3", "angle": 30, "tone": "purple", "icon": "server"},
+    {"id": "n4", "label": "N4#1", "tag": "新扩容节点", "angle": 90, "tone": "amber", "icon": "crown"},
+    {"id": "a2", "label": "N1#2", "tag": "物理 N1", "angle": 150, "tone": "blue", "icon": "server"},
+    {"id": "b2", "label": "N2#2", "tag": "物理 N2", "angle": 210, "tone": "green", "icon": "server"}
+  ],
+  "groups": [
+    {"label": "物理节点 N1 的虚拟副本", "members": ["a1", "a2"], "tone": "blue"},
+    {"label": "仅此处邻段迁移至 N4", "members": ["c1", "n4"], "tone": "amber"}
+  ],
+  "edges": [
+    {"from": "c1", "to": "n4", "label": "局部迁移约 1/K", "tone": "amber", "curve": 18},
+    {"from": "a1", "to": "b1", "label": "顺时针寻址不变", "tone": "slate", "dashed": true, "curve": 14}
+  ],
+  "side_notes": [
+    {
+      "title": "虚拟节点方差律",
+      "text": "K=16 节点实测：V=1 时变异系数 CV=0.909、最大/均值达 3.26×；V=100 时 CV 降至 0.095（约 1/√V）、最大/均值仅 1.18×。",
+      "tone": "blue"
+    },
+    {
+      "title": "扩容迁移对比",
+      "text": "16→17 节点扩容 5 万键实测：传统模哈希迁移 94.07%，一致性哈希仅迁移 5.25%（理论 1/17 ≈ 5.88%）。",
+      "tone": "amber"
+    }
+  ],
+  "note": "来源：Karger et al. (1997)、Amazon Dynamo (2007) 与 calc/22.py 100 轮随机环验算。"
+}

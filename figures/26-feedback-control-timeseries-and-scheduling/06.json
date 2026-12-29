@@ -1,0 +1,135 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-26",
+  "title": "按延迟、多流竞争与维度选型，避开抖动与碎片陷阱",
+  "subtitle": "日常系统控制、监控建模与资源调度的数学选型路径与反模式警示",
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "线上系统遇到哪类动态瓶颈？",
+      "detail": "先判定属于信号滤波、闭环调节、多流竞争还是离散装箱",
+      "tone": "ink"
+    },
+    {
+      "id": "q_sig",
+      "kind": "question",
+      "label": "监控指标去噪还是周期分离？",
+      "detail": "单指标在线平滑 vs 多周期异常检测",
+      "tone": "blue"
+    },
+    {
+      "id": "q_ctrl",
+      "kind": "question",
+      "label": "是否存在显著观测/启动延迟？",
+      "detail": "扩缩容链路延迟 d 与执行器上限",
+      "tone": "green"
+    },
+    {
+      "id": "q_pack",
+      "kind": "question",
+      "label": "资源约束是单维还是多维异构？",
+      "detail": "纯 CPU/磁盘 vs CPU+内存+GPU 联合",
+      "tone": "amber"
+    },
+    {
+      "id": "r_ewma",
+      "kind": "recommend",
+      "label": "在线平滑选 EWMA，按半衰期定 α",
+      "detail": "如 RFC 6298 取 α=1/8；周期分离用 DFT 残差 Z-score",
+      "tone": "blue"
+    },
+    {
+      "id": "r_pid",
+      "kind": "recommend",
+      "label": "PID + 抗饱和 + 死区/稳定窗",
+      "detail": "降增益保 PM>45°，加微分阻尼与 300s 缩容稳态窗",
+      "tone": "green"
+    },
+    {
+      "id": "a_pid",
+      "kind": "antipattern",
+      "label": "反模式：长延迟叠高增益无阻尼",
+      "detail": "相位裕度跌破 0°，触发剧烈扩缩容抖动或积分滞后",
+      "tone": "red"
+    },
+    {
+      "id": "r_aimd",
+      "kind": "recommend",
+      "label": "多流共享瓶颈用 AIMD / BBR",
+      "detail": "加性探测+乘性退避保公平；高带宽长肥管道用 BBR 速率控制",
+      "tone": "teal"
+    },
+    {
+      "id": "r_pack",
+      "kind": "recommend",
+      "label": "单维用 FFD，多维用向量内积互补",
+      "detail": "FFD 守 11/9·OPT+6/9；多维对齐残余向量降碎片至 17.5%",
+      "tone": "amber"
+    },
+    {
+      "id": "a_pack",
+      "kind": "antipattern",
+      "label": "反模式：多维按标量和 CPU+MEM 排序",
+      "detail": "同类高 CPU 任务扎堆，内存搁浅，节点数反超随机首适",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "q_sig",
+      "label": "时序指标",
+      "tone": "blue"
+    },
+    {
+      "from": "root",
+      "to": "q_ctrl",
+      "label": "闭环扩缩/流控",
+      "tone": "green"
+    },
+    {
+      "from": "root",
+      "to": "q_pack",
+      "label": "集群装箱",
+      "tone": "amber"
+    },
+    {
+      "from": "q_sig",
+      "to": "r_ewma",
+      "label": "去噪 / 提周期",
+      "tone": "blue"
+    },
+    {
+      "from": "q_ctrl",
+      "to": "r_pid",
+      "label": "单环带延迟",
+      "tone": "green"
+    },
+    {
+      "from": "q_ctrl",
+      "to": "a_pid",
+      "label": "硬调高 K_p/K_i",
+      "tone": "red"
+    },
+    {
+      "from": "q_ctrl",
+      "to": "r_aimd",
+      "label": "多流竞争带宽",
+      "tone": "teal"
+    },
+    {
+      "from": "q_pack",
+      "to": "r_pack",
+      "label": "按维度选算法",
+      "tone": "amber"
+    },
+    {
+      "from": "q_pack",
+      "to": "a_pack",
+      "label": "压成单一标量",
+      "tone": "red"
+    }
+  ],
+  "note": "先用 LP 体积下界或 Nyquist 相位裕度算清物理天花板，再做启发式调参。"
+}
