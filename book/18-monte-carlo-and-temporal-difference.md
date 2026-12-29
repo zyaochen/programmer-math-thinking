@@ -1,16 +1,8 @@
 # MATH-18｜决策与强化学习对齐｜无模型学习：蒙特卡洛、时序差分 TD、Sarsa 与 Q-learning 的收敛分析
 
-> **一句话**：拿掉转移矩阵 $`p(s'|s,a)`$ 后，无模型学习用两条数学底座从交互轨迹反推贝尔曼解：蒙特卡洛以大数定律对完整回报取均值，时序差分（TD(0)、Sarsa 与 Q-learning）以 Robbins-Monro 随机逼近在单步噪声中求贝尔曼方程与最优方程的根。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么无模型控制必须估计动作值 $`q_\pi(s,a)`$，以及为何纯贪心（$`\epsilon = 0`$）只需一次霉运采样就会永久错失最优动作；
-> - 为什么在五状态随机行走里，初始有偏的 TD(0) 经 100 回合就能把值函数 RMSE 压到 0.0495（$`\alpha=0.05`$ 为 0.0328），比无偏蒙特卡洛（0.1101）低一倍以上；
-> - 为什么理论上能学出最短路（-13）的 Q-learning，在 4×12 悬崖行走训练期的在线回报（-49.97）却远逊于 Sarsa（-28.44）和 Expected Sarsa（-20.98）；
-> - 为什么 10 个均值均为 -0.1 的噪声动作能让标准 Q-learning 96.0% 误选次优分支，而 Double Q-learning 能把它迅速压回 5% 探索底线。
->
-> 阅读路径与实证说明：第 1 章以三个工程困惑建立无模型采样直觉；第 2 章沿 MC Basic → 探索性出发 → $`\epsilon`$-软策略推导蒙特卡洛控制；第 3 章以 Robbins-Monro 统一 TD(0)、$`n`$-step TD、Sarsa、Expected Sarsa、Q-learning 与 Double Q-learning 的四条收敛定理；第 4 章用纯 Python 标准库给出五组实证；第 5–6 章结合公开案例、路由示意与直觉 Q&A。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 拿掉转移矩阵 $`p(s'|s,a)`$ 后，无模型学习用两条数学底座从交互轨迹反推贝尔曼解：蒙特卡洛以大数定律对完整回报取均值，时序差分（TD(0)、Sarsa 与 Q-learning）以 Robbins-Monro 随机逼近在单步噪声中求贝尔曼方程与最优方程的根。（数值复算见 `calc/18.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（动作值与探索覆盖）**：失去转移核 $`p(s'|s,a)`$ 后，仅有状态值 $`v_\pi(s)`$ 无法完成策略改进；无模型控制必须直接估计动作值 $`q_\pi(s,a)`$，并通过 $`\epsilon`$-软策略保障所有 $`(s,a)`$ 无限次访问 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](http://incompleteideas.net/book/the-book-2nd.html)。
 - **结论 2（TD 的随机逼近统一）**：TD(0) 是将贝尔曼方程改写为求根方程 $`g(v) = v - \mathbb{E}[R + \gamma v(S')] = 0`$ 后套用 Robbins-Monro 的结果 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[8]](https://doi.org/10.1214/aoms/1177729586)。
@@ -24,15 +16,6 @@
 本篇位于全书「决策与对齐（Decision & Alignment）」维度，承接 [MATH-10](./10-stochastic-approximation-and-modern-optimizers.md) 的 Robbins-Monro 定理与 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 的贝尔曼方程，系统吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 5–7 章脉络 [[1]](https://doi.org/10.1007/978-981-97-3944-8) [[2]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，完成有限状态查表无模型学习的收口，并铺垫 [MATH-19](./19-function-approximation-policy-gradient-and-ac.md) 的函数逼近与策略梯度。
 
 ![去掉转移模型后，从蒙特卡洛走到时序差分与双表解耦](assets/18-monte-carlo-and-temporal-difference/fig-01.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 拿掉环境模型后哪些直觉失效 | 样本替代期望、探索死角、过估计 | 识别在线风险与噪声幻觉 |
-| 第 2 章 | 蒙特卡洛如何无模型评估与控制 | 大数定律、探索性出发、$`\epsilon`$-软策略 | 回合制评估与探索税权衡 |
-| 第 3 章 | TD、Sarsa、Q-learning 与 Double Q 为何收敛 | RM 随机逼近、$`\ell_\infty`$ 压缩、GLIE、Jensen | 步长设计、同/异策略与防过估 |
-| 第 4 章 | 五组基准的精确数值边界在哪里 | RMSE 曲线、悬崖回报、$`n`$-step U 形谱 | 标准库复现与收敛诊断 |
-| 第 5 章 | 查表思想如何延伸至真实系统与深度 RL | 自博弈 TD($`\lambda`$)、目标解耦、风险边界 | TD-Gammon、Double DQN 与路由 |
-| 第 6 章 | 高频误区如何澄清、上线查什么 | 隐式 MLE、单步免 IS、稳态噪声球 | 五组 Q&A 与八项自检表 |
 
 ---
 

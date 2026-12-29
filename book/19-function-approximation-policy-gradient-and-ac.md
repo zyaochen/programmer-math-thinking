@@ -1,16 +1,8 @@
 # MATH-19｜决策与强化学习对齐｜函数逼近、策略梯度与 Actor-Critic：DQN、REINFORCE、Baseline 与重要性采样
 
-> **一句话**：走出查表后，值函数逼近将贝尔曼求解压缩进参数子空间，却在函数逼近、自举与 Off-policy 叠加时破坏算子压缩性；策略梯度借对数导数技巧绕开未知环境模型，再用基线、Critic 与重要性采样划定偏差、方差与样本复用的数学边界。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么查表版 TD(0) 与 Q-learning 在有限 MDP 中严格收敛，换上 8 维线性逼近后却会在 Baird 7 状态星型图里权重指数发散；
-> - 为什么 DQN 必须同时配备经验回放与目标网络，拆掉哪一个都会重新触发样本相关或移动靶失稳；
-> - 为什么给所有动作奖励同时加常数 100 不改变最优策略，却能让无基线 REINFORCE 梯度方差放大逾一万倍；
-> - 为什么 Off-policy 重要性采样在策略偏移或长轨迹连乘下会触发有效样本量指数坍缩，直接倒逼出下一章的 PPO 截断与 KL 约束。
->
-> 阅读路径与实证说明：第 1 章从三个深度强化学习失稳困惑切入；第 2 章拆解值函数逼近的三类目标函数、半梯度投影不动点、致命三要素与 DQN 稳定器；第 3 章完整证明策略梯度定理、基线不变性与最优基线，并串起 QAC、A2C、Off-policy AC 与 DPG 谱系；第 4 章以纯 Python 标准库复现四组实证；第 5–6 章剖析公开案例、工程示意、直觉 Q&A 与自检清单。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 走出查表后，值函数逼近将贝尔曼求解压缩进参数子空间，却在函数逼近、自举与 Off-policy 叠加时破坏算子压缩性；策略梯度借对数导数技巧绕开未知环境模型，再用基线、Critic 与重要性采样划定偏差、方差与样本复用的数学边界。（数值复算见 `calc/19.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（半梯度 TD 的投影不动点）**：线性值逼近下，半梯度 TD(0) 不对应任何标量损失的真梯度，其驻点是投影贝尔曼误差（PBE）的零点 $`\mathbf{v}_{\mathrm{TD}} = \Pi_{\mathbf{D}}\mathcal{T}^\pi\mathbf{v}_{\mathrm{TD}}`$ [[1]](https://doi.org/10.1007/978-981-97-3944-8)。
   - Tsitsiklis 与 Van Roy（1997）证明 On-policy 稳态加权下 $`\Pi_{\mathbf{D}_\pi}\mathcal{T}^\pi`$ 仍是 $`\gamma`$-压缩映射，线性 On-policy TD 必收敛 [[4]](https://doi.org/10.1109/9.580874)。
@@ -25,15 +17,6 @@
 本篇位居「决策与强化学习对齐」中枢，完整吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 8–10 章数学主线 [[1]](https://doi.org/10.1007/978-981-97-3944-8)，承接 [MATH-03](./03-linear-algebra-operators-and-svd.md) 正交投影、[MATH-05](./05-probability-bayes-and-heavy-tails.md) 重要性采样、[MATH-09](./09-fixed-points-and-contraction-mapping.md) 压缩映射与 [MATH-18](./18-monte-carlo-and-temporal-difference.md) 无模型 TD/MC，为收官章 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 的 RLHF、PPO、DPO 与 GRPO 备齐全部数学组件。
 
 ![从查表到 Actor-Critic：每次破局都逼出新数学约束](assets/19-function-approximation-policy-gradient-and-ac/fig-01.svg)
-
-| 章节 | 核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 走出查表后为何频频发散与停滞 | 维数灾难、参数耦合、奖励偏置方差 | 深度 RL 训练失稳诊断 |
-| 第 2 章 | 值逼近的投影不动点与发散机理是什么 | $`\Pi_{\mathbf{D}}`$ 投影、PBE、特征谱、致命三要素 | 线性 TD、TDC、DQN 经验回放与目标网络 |
-| 第 3 章 | 策略如何直接求导、降方差与复用旧样本 | 对数导数、基线不变性、TD 优势、IS、DPG | REINFORCE、QAC、A2C、Off-policy AC、DDPG |
-| 第 4 章 | 四组机制的精确数值边界如何复算 | 谱半径、迹方差、Kish ESS、Chain MDP | Baird 发散、基线降噪、ESS 坍缩、A2C 实测 |
-| 第 5 章 | 理论边界在经典系统与线上路由中如何落地 | 经验回放、并行去相关、ESS 熔断 | Atari DQN、A3C/DPG、大模型路由示意 |
-| 第 6 章 | 高频直觉误区如何澄清、选型查什么 | 零空间投影、状态基线约束、单步比率 | 选型决策树与八项深度 RL 自检清单 |
 
 ---
 

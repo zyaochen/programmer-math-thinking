@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention 为什么要除以 √dₖ，以及 RoPE 怎么用旋转编码位置 — 程序员的数学思维</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #18181B;
+    --muted: #52525B;
+    --faint: #A1A1AA;
+    --line: #E4E4E7;
+    --surface: #FAFAFA;
+    --accent: #1D4ED8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --warn: #B91C1C;
+    --warn-soft: rgba(185, 28, 28, 0.11);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.12);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0D1117;
+    --ink: #E6EDF3;
+    --muted: #8B949E;
+    --faint: #6E7681;
+    --line: #21262D;
+    --surface: #161B22;
+    --accent: #58A6FF;
+    --accent-soft: rgba(88, 166, 255, 0.15);
+    --warn: #F85149;
+    --warn-soft: rgba(248, 81, 73, 0.15);
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.85;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Minimal hairline top navigation */
+  .topnav {
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .topnav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topnav-back {
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .topnav-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topnav-links a {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .topnav-links a:hover { color: var(--ink); text-decoration: none; }
+  .topnav-links a.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 2px;
+  }
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .theme-btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+  /* Article layout */
+  article {
+    padding: 48px 20px 88px;
+  }
+  .prose {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  header.essay-head {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .essay-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .essay-deck {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 21px;
+    line-height: 1.4;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 52px 0 16px;
+    color: var(--ink);
+  }
+  p { margin: 0 0 18px; }
+  ul, ol { margin: 0 0 20px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+  }
+  .math-inline {
+    font-family: "Times New Roman", "STIXGeneral", Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .eq {
+    max-width: 700px;
+    margin: 22px auto;
+    padding: 14px 18px;
+    border-left: 2px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .eq .eq-note {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Embedded interactive figures */
+  figure.live-fig {
+    max-width: 760px;
+    margin: 36px auto;
+    padding: 20px 0 18px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .fig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .fig-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fig-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-swatch {
+    width: 12px;
+    height: 8px;
+    display: inline-block;
+  }
+  .fig-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  .fig-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Controls & readouts */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ctrl-group label {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .ctrl-group.shift-highlight label {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .ctrl-group .val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    min-width: 42px;
+    text-align: right;
+  }
+  .check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-wrap input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 128px;
+    height: 2px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .btn:hover { color: var(--ink); border-color: var(--muted); }
+  .btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+  .btn.primary {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 8px 16px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ro-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ro-k {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ro-v {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .ro-v.accent { color: var(--accent); }
+  .ro-v.warn { color: var(--warn); }
+  .ro-v.teal { color: var(--teal); }
+  figcaption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* End rules list & footer */
+  .rules-list {
+    max-width: 700px;
+    margin: 24px auto;
+    border-top: 1px solid var(--line);
+  }
+  .rule-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .rule-row p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .rule-row strong { color: var(--ink); font-weight: 600; }
+
+  .essay-footer {
+    max-width: 700px;
+    margin: 48px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 24px; }
+    article { padding: 32px 16px 64px; }
+    .topnav-inner { padding: 10px 16px; gap: 10px; }
+    input[type="range"] { width: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="站点导航">
+  <div class="topnav-inner">
+    <a class="topnav-back" href="../">← 程序员的数学思维</a>
+    <div class="topnav-links">
+      <a href="why-75-percent-cpu-breaks-p99.html">75% CPU 与 P99</a>
+      <a href="bloom-filters-and-id-collisions.html">ID 碰撞与 Bloom</a>
+      <a href="why-autoscaling-oscillates.html">扩缩容与 TCP</a>
+      <a class="active" href="attention-temperature-and-rope.html">Attention 与 RoPE</a>
+    </div>
+    <div class="topnav-right">
+      <a href="../playground/">计算台</a>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="切换浅色或深色主题">深色</button>
+    </div>
+  </div>
+</nav>
+
+<article>
+  <header class="essay-head">
+    <p class="essay-kicker">ESSAY 04 · ATTENTION, TEMPERATURE &amp; ROTATION</p>
+    <h1>Attention 为什么要除以 &radic;d<sub>k</sub>，以及 RoPE 怎么用旋转编码位置</h1>
+    <p class="essay-deck">
+      写 Transformer 代码时人人都会背两句口诀：点积完除以 &radic;d<sub>k</sub>，位置编码用 RoPE 旋转。只要把方差放大和二维旋转圆盘直接画出来，这两条看似经验技巧的公式就会变成躲不开的几何必然。
+    </p>
+  </header>
+
+  <div class="prose">
+    <p>
+      注意力层落成 PyTorch 代码其实很短：<code>softmax(Q @ K.T / sqrt(d_k)) @ V</code>。几乎所有教程都会顺口提一句「除以 &radic;d<sub>k</sub> 是为了防止 Softmax 饱和」，紧接着在位置编码一节又甩出一串复数指数和三角矩阵，告诉读者这就是 RoPE。
+    </p>
+    <p>
+      如果停在口诀层面，这两个细节就一直是黑盒：维度 <span class="math-inline">d<sub>k</sub></span> 到底是怎么一步步把 Softmax 推向独裁并让反向传播梯度归零的？为什么对 <span class="math-inline">q</span> 和 <span class="math-inline">k</span> 分别按绝对位置 <span class="math-inline">m</span> 与 <span class="math-inline">n</span> 做旋转，点积里却只剩下相对距离 <span class="math-inline">n &minus; m</span>？把这两件事拆到概率方差和二维旋转矩阵上，不需要任何高深符号就能彻底看穿。
+    </p>
+
+    <h2>一、维度 d<sub>k</sub> 如何制造 Softmax 独裁并锁死梯度</h2>
+    <p>
+      设查询向量 <span class="math-inline">q</span> 与键向量 <span class="math-inline">k</span> 都是 <span class="math-inline">d<sub>k</sub></span> 维向量，初始化阶段各个分量相互独立，且服从均值为 0、方差为 1 的标准正态分布 <span class="math-inline">q<sub>i</sub>, k<sub>i</sub> ~ N(0, 1)</span>。考察每一项乘积 <span class="math-inline">q<sub>i</sub> k<sub>i</sub></span>：由于独立性，期望 <span class="math-inline">E[q<sub>i</sub> k<sub>i</sub>] = 0</span>，方差等于 <span class="math-inline">Var(q<sub>i</sub> k<sub>i</sub>) = E[q<sub>i</sub><sup>2</sup>] E[k<sub>i</sub><sup>2</sup>] = 1</span>。
+    </p>
+    <p>
+      把 <span class="math-inline">d<sub>k</sub></span> 个彼此独立的随机项加起来，均值仍是 0，但方差会线性累加：
+    </p>
+  </div>
+
+  <div class="eq">
+    E[q<sup>&top;</sup>k] = 0, &emsp; Var(q<sup>&top;</sup>k) = &Sigma;<sub>i=1..d<sub>k</sub></sub> Var(q<sub>i</sub>k<sub>i</sub>) = d<sub>k</sub>, &emsp; &sigma;(q<sup>&top;</sup>k) = &radic;d<sub>k</sub>
+    <span class="eq-note">只有把点积除以 &radic;d<sub>k</sub>，缩放后打分的方差 Var(q<sup>&top;</sup>k / &radic;d<sub>k</sub>) 才跨维度恒定等于 1。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      方差随 <span class="math-inline">d<sub>k</sub></span> 线性膨胀，在进入 Softmax 之后会被指数函数剧烈放大。假设 <span class="math-inline">d<sub>k</sub> = 256</span>，未缩放点积的标准差是 16，8 个候选 token 的打分很容易拉开二三十分的差距。第一名哪怕只比第二名高出 12 分，权重之比就是 <span class="math-inline">e<sup>12</sup> &approx; 1.63 &times; 10<sup>5</sup></span>——Softmax 瞬间退化成硬开关，把 99.99% 的注意力全押给单根柱子。
+    </p>
+    <p>
+      更致命的是反向传播。对 <span class="math-inline">p = softmax(z)</span> 求导，雅可比矩阵元素为 <span class="math-inline">J<sub>ij</sub> = p<sub>i</sub>(&delta;<sub>ij</sub> &minus; p<sub>j</sub>)</span>，每个 token 对自身打分的局部灵敏度正好是对角项 <span class="math-inline">p<sub>i</sub>(1 &minus; p<sub>i</sub>)</span>。一旦分布塌缩成近似 one-hot（<span class="math-inline">p<sub>max</sub> = 1 &minus; &epsilon;</span>），不仅落败的 token 因为 <span class="math-inline">p<sub>j</sub> &rarr; 0</span> 拿不到梯度，连获胜的唯一 token 也因为 <span class="math-inline">1 &minus; p<sub>max</sub> = &epsilon; &rarr; 0</span> 失去斜率，整行雅可比范数 <span class="math-inline">||J||<sub>F</sub> = O(&epsilon;)</span> 集体归零。训练第一步，传回 <span class="math-inline">W<sub>Q</sub></span> 与 <span class="math-inline">W<sub>K</sub></span> 的梯度就被锁死了。
+    </p>
+  </div>
+
+  <!-- Live Figure 1: d_k Scaling, Softmax Collapse & Jacobian Gradient -->
+  <figure class="live-fig" id="fig-dk">
+    <div class="fig-head">
+      <span class="fig-title">图 1 · 头维度 d<sub>k</sub> 引发的 Softmax 独裁与雅可比梯度归零（8 个候选 token）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);"></span>Softmax 权重 p<sub>i</sub></span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--teal);"></span>梯度幅值 p<sub>i</sub>(1&minus;p<sub>i</sub>)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--warn);"></span>饱和 / 梯度消失</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-dk" viewBox="0 0 760 350" role="img" aria-label="头维度与 Softmax 权重及雅可比梯度对比图"></svg>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="dkSlider">头维度 d<sub>k</sub></label>
+        <input type="range" id="dkSlider" min="4" max="1024" step="4" value="256">
+        <span class="val" id="dkVal">256</span>
+      </div>
+      <label class="check-wrap">
+        <input type="checkbox" id="dkScaleCheck">
+        <span>除以 &radic;d<sub>k</sub> 缩放</span>
+      </label>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn" data-dk="8">d<sub>k</sub>=8</button>
+        <button type="button" class="btn" data-dk="64">d<sub>k</sub>=64</button>
+        <button type="button" class="btn" data-dk="256">d<sub>k</sub>=256</button>
+        <button type="button" class="btn" data-dk="1024">d<sub>k</sub>=1024</button>
+        <button type="button" class="btn primary" id="dkResample">重新采样 q, k</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">打分理论标准差 &sigma;</span><span class="ro-v" id="roDkStd">—</span></div>
+      <div class="ro-item"><span class="ro-k">最大注意力权重 p<sub>max</sub></span><span class="ro-v" id="roDkMax">—</span></div>
+      <div class="ro-item"><span class="ro-k">香农熵 H（满熵 3.00）</span><span class="ro-v" id="roDkEnt">—</span></div>
+      <div class="ro-item"><span class="ro-k">雅可比范数 ||J||<sub>F</sub></span><span class="ro-v" id="roDkJac">—</span></div>
+      <div class="ro-item"><span class="ro-k">梯度状态</span><span class="ro-v" id="roDkStatus">—</span></div>
+    </div>
+    <figcaption>
+      保持「除以 &radic;d<sub>k</sub>」未勾选，将 d<sub>k</sub> 从 4 拖向 1024：上方权重柱迅速坍缩成单根 99.99% 柱子，下方 p<sub>i</sub>(1&minus;p<sub>i</sub>) 全面归零；勾选缩放后无论维度多大，权重分布与梯度立即恢复常态。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把「除以 &radic;d<sub>k</sub>」切来切去时，你会注意到另一件事：缩放前后的唯一区别，就是所有打分向量整体除以了一个正常数。这正好引出大语言模型推理里最常调的旋钮——Softmax 温度。
+    </p>
+
+    <h2>二、Softmax 温度 &tau;：统计力学里的熵旋钮</h2>
+    <p>
+      对一组词表打分（logits）<span class="math-inline">z<sub>1</sub>, &hellip;, z<sub>N</sub></span> 引入正实数温度 <span class="math-inline">&tau; &gt; 0</span>：
+    </p>
+  </div>
+
+  <div class="eq">
+    p<sub>i</sub>(&tau;) = exp(z<sub>i</sub> / &tau;) / &Sigma;<sub>j</sub> exp(z<sub>j</sub> / &tau;), &emsp; dH(&tau;)/d&tau; = Var<sub>p</sub>(z) / &tau;<sup>3</sup> &ge; 0
+    <span class="eq-note">将 E<sub>i</sub> = &minus;z<sub>i</sub> 视作能级，上式就是统计力学中的玻尔兹曼分布；分母是配分函数 Z(&tau;)。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      从凸对偶看，带温度的 Softmax 是目标函数 <span class="math-inline">&Sigma; p<sub>i</sub> z<sub>i</sub> + &tau; H(p)</span> 在概率单纯形上的唯一极大值点：它同时权衡「挑出高分 token」与「保持分布的香农熵 <span class="math-inline">H(p)</span>」。当 <span class="math-inline">&tau; &rarr; 0<sup>+</sup></span> 时，系统被冻死在最低能级（最高分），退化为贪心 argmax；当 <span class="math-inline">&tau; &rarr; &infin;</span> 时，能量差被热噪声抹平，概率趋近均匀分布 <span class="math-inline">1/N</span>，香农熵单调攀升至上限 <span class="math-inline">log<sub>2</sub> N</span>。
+    </p>
+    <p>
+      回头看上一节：在 <span class="math-inline">d<sub>k</sub> = 1024</span> 时漏掉 <span class="math-inline">1/&radic;d<sub>k</sub></span>，数学上完全等价于把注意力温度强行拧到 <span class="math-inline">&tau; = 1/32 &approx; 0.031</span>——在模型还一无所知的第一步，就把它冻进了极寒贪心区。
+    </p>
+  </div>
+
+  <!-- Live Figure 2: Softmax Temperature -->
+  <figure class="live-fig" id="fig-temp">
+    <div class="fig-head">
+      <span class="fig-title">图 2 · 温度 &tau; 对下一词概率分布、香农熵 H 与困惑度 2<sup>H</sup> 的连续调控</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);"></span>采样概率 p<sub>i</sub>(&tau;)</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--teal);"></span>熵曲线 H(&tau;)</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-temp" viewBox="0 0 760 286" role="img" aria-label="Softmax 温度与概率分布及熵曲线图"></svg>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="tempSlider">温度 &tau;</label>
+        <input type="range" id="tempSlider" min="0.15" max="3.00" step="0.05" value="1.00">
+        <span class="val" id="tempVal">1.00</span>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn" data-tau="0.20">0.20 贪心锁定</button>
+        <button type="button" class="btn" data-tau="0.70">0.70 常用推理</button>
+        <button type="button" class="btn active" data-tau="1.00">1.00 标准</button>
+        <button type="button" class="btn" data-tau="2.40">2.40 高熵平铺</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">当前温度 &tau;</span><span class="ro-v accent" id="roTempTau">—</span></div>
+      <div class="ro-item"><span class="ro-k">香农熵 H（bits）</span><span class="ro-v teal" id="roTempEnt">—</span></div>
+      <div class="ro-item"><span class="ro-k">困惑度 2<sup>H</sup>（有效词数）</span><span class="ro-v" id="roTempPpl">—</span></div>
+      <div class="ro-item"><span class="ro-k">Top-1 概率</span><span class="ro-v" id="roTempTop1">—</span></div>
+      <div class="ro-item"><span class="ro-k">Top-3 累计概率</span><span class="ro-v" id="roTempTop3">—</span></div>
+    </div>
+    <figcaption>
+      基于代码补全前缀 <code>def binary_search(arr, target):</code> 的 8 个候选 token logits（4.20 至 &minus;1.10）。困惑度 2<sup>H</sup> 可直接读作「等价于在多少个等概率词之间抛硬币」。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      缩放与温度解决的是注意力打分的「幅度」问题。但如果不往向量里塞进位置信息，自注意力还有一个结构性盲区：把「猫追狗」打乱成「狗追猫」，注意力矩阵只是跟着把行和列同步置换，输出结果一模一样——自注意力天生是无序集合算子。
+    </p>
+
+    <h2>三、RoPE 为什么旋转绝对位置，就能精确得到相对位置</h2>
+    <p>
+      早期的绝对位置编码把位置向量直接加在词嵌入上，到了内积 <span class="math-inline">(q + p<sub>m</sub>)<sup>&top;</sup>(k + p<sub>n</sub>)</span> 时，内容与位置混成四项交叉积，外推到训练窗口之外极易崩坏。2021 年苏剑林等人提出的 RoPE（Rotary Position Embedding）换了一条完全不同的路：<strong>不改变向量长度，只旋转它的方向</strong>。
+    </p>
+    <p>
+      抛开复数记号，只看初中就学过的二维平面旋转矩阵 <span class="math-inline">R(&phi;) &isin; SO(2)</span>：
+    </p>
+  </div>
+
+  <div class="eq">
+    R(&phi;) = [ cos &phi;, &minus;sin &phi; ; sin &phi;, cos &phi; ]<br>
+    R(m&theta;)<sup>&top;</sup> R(n&theta;) = R(&minus;m&theta;) R(n&theta;) = R((n &minus; m)&theta;)<br>
+    (R<sub>m</sub> q)<sup>&top;</sup> (R<sub>n</sub> k) = q<sup>&top;</sup> R<sub>m</sub><sup>&top;</sup> R<sub>n</sub> k = q<sup>&top;</sup> R<sub>n&minus;m</sub> k
+    <span class="eq-note">正交旋转满足两条初等性质：转置即反转（R<sub>m</sub><sup>&top;</sup> = R<sub>&minus;m</sub>），连续旋转等于角度相加（R<sub>a</sub> R<sub>b</sub> = R<sub>a+b</sub>）。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      几何意义一眼就能看穿：把位于 <span class="math-inline">m</span> 的查询向量 <span class="math-inline">q</span> 逆时针转 <span class="math-inline">m&theta;</span>，把位于 <span class="math-inline">n</span> 的键向量 <span class="math-inline">k</span> 逆时针转 <span class="math-inline">n&theta;</span>。两个向量的内积等于「长度之积乘以夹角余弦」。现在把整句话往后平移 <span class="math-inline">+k</span> 个 token——相当于把钟盘上的两根指针同时再顺手转过相同的角度 <span class="math-inline">k&theta;</span>。指针的绝对朝向变了，但两根指针之间的扇形夹角纹丝不动，内积自然严格不变。
+    </p>
+    <p>
+      把这一机制扩到 <span class="math-inline">d</span> 维词向量时，RoPE 把坐标两两配对，拆成 <span class="math-inline">d/2</span> 个彼此独立的二维圆盘，按几何级数分配旋转角速度 <span class="math-inline">&theta;<sub>j</sub> = 10000<sup>&minus;2j/d</sup></span>。低维配对（小 <span class="math-inline">j</span>）像秒针，每走 1 个 token 就转过很大角度，用来分辨相邻词序；高维配对（大 <span class="math-inline">j</span>）像时针，跨越几百上千个 token 才转过一点弧度，负责携带长距离相对位置。
+    </p>
+  </div>
+
+  <!-- Live Figure 3: 2D RoPE Rotation Circle + Global Shift +k + Multi-Frequency Clocks -->
+  <figure class="live-fig" id="fig-rope">
+    <div class="fig-head">
+      <span class="fig-title">图 3 · 二维 RoPE 旋转圆盘（左）与多频配对角速度表盘（右）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);"></span>旋转后 Query R<sub>m+k</sub>q</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--teal);"></span>旋转后 Key R<sub>n+k</sub>k</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-rope" viewBox="0 0 760 330" role="img" aria-label="RoPE 二维旋转圆盘与多频率表盘图"></svg>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="ropeM">Query 位置 m</label>
+        <input type="range" id="ropeM" min="0" max="20" step="1" value="2">
+        <span class="val" id="ropeMVal">2</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="ropeN">Key 位置 n</label>
+        <input type="range" id="ropeN" min="0" max="20" step="1" value="5">
+        <span class="val" id="ropeNVal">5</span>
+      </div>
+      <div class="ctrl-group shift-highlight">
+        <label for="ropeShift">整体平移 +k</label>
+        <input type="range" id="ropeShift" min="0" max="30" step="1" value="0">
+        <span class="val" id="ropeShiftVal">+0</span>
+      </div>
+      <button type="button" class="btn primary" id="ropeSweep">演示平移扫描</button>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">实际位置 (m+k, n+k)</span><span class="ro-v" id="roRopePos">—</span></div>
+      <div class="ro-item"><span class="ro-k">相对距离 n &minus; m</span><span class="ro-v accent" id="roRopeDelta">—</span></div>
+      <div class="ro-item"><span class="ro-k">两向量夹角 &Delta;&phi;</span><span class="ro-v teal" id="roRopeAngle">—</span></div>
+      <div class="ro-item"><span class="ro-k">(R<sub>m+k</sub>q)<sup>&top;</sup>(R<sub>n+k</sub>k)</span><span class="ro-v" id="roRopeLhs">—</span></div>
+      <div class="ro-item"><span class="ro-k">q<sup>&top;</sup> R<sub>n&minus;m</sub> k</span><span class="ro-v" id="roRopeRhs">—</span></div>
+      <div class="ro-item"><span class="ro-k">浮点绝对差 |lhs&minus;rhs|</span><span class="ro-v teal" id="roRopeErr">—</span></div>
+    </div>
+    <figcaption>
+      拖动「整体平移 +k」滑块或点击「演示平移扫描」：圆盘上的 R<sub>m+k</sub>q 与 R<sub>n+k</sub>k 同步绕圆心旋转，扇形夹角与内积数值严格不变（浮点差低于 10<sup>&minus;15</sup>）；右侧 6 组表盘展示低维高频分辨近邻、高维低频锚定长距的分工。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把这三张交互图连成一条线，现代大模型推理与长上下文扩窗里的常见设计就全能对上号了：
+    </p>
+  </div>
+
+  <div class="rules-list">
+    <div class="rule-row">
+      <div class="rule-num">01</div>
+      <div>
+        <strong>除以 &radic;d<sub>k</sub> 锁定的是跨头宽的「有效温度 = 1」</strong>
+        <p>无论模型把单头维度设成 64、128 还是 256，缩放因子 1/&radic;d<sub>k</sub> 都让进入 Softmax 的打分保持单位方差，防止高维点积在训练初期把雅可比梯度压归零。当上下文长度拉长到数万 token、候选数 N 暴增导致注意力熵向上漂移时，YaRN 还会反过来乘一个额外的温度缩放因子 &radic;(1/t) = 0.1 ln(s) + 1 来收紧焦点。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">02</div>
+      <div>
+        <strong>采样温度 &tau; 是概率单纯形上的显式熵控旋钮</strong>
+        <p>代码补全与结构化提取需要低困惑度，常配 &tau; &isin; [0.1, 0.3] 压低次优分支；开放生成需要保留尾部多样性，才把 &tau; 调高至 0.7–1.0 并搭配 Top-p 截断长尾噪声。明白 dH/d&tau; = Var<sub>p</sub>(z)/&tau;<sup>3</sup>，就知道当模型自身置信度极高（方差小）时，调高温度也撬不动输出；只有 logits 接近时温度才敏感。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">03</div>
+      <div>
+        <strong>RoPE 长上下文外推（NTK / YaRN）的本质是按频段分治</strong>
+        <p>第 j 组二维平面的旋转波长为 &lambda;<sub>j</sub> = 2&pi; &middot; B<sup>2j/d</sup>。低维高频平面在原训练窗口 L 内早已转满几十圈，直接外推毫无压力；高维低频平面波长 &lambda;<sub>j</sub> &gt; L，训练期连一圈都没走完，强行拉长序列就会撞进从未见过的象限。因此 NTK-Aware 与 YaRN 都保留高频原速以守住局部词序精度，只对低频维度降频内插（增大基底 B 或分段缩放 &theta;<sub>j</sub>），把长距离相位拉回训练见过的圆弧内。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="essay-footer">
+    <div>深入阅读：<a href="../11-transformer-attention-and-rope-geometry/">第 11 章 · 注意力机制与 Transformer 几何</a>（含核回归线性注意力与 DeepSeek MLA 低秩 KV 权重吸收证明）</div>
+    <div>本地命令行复算全部实验与 YaRN 频段划分：<code>python3 tools/math_lab.py 11</code></div>
+  </footer>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Theme Toggle ---------- */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '浅色';
+    } else {
+      root.removeAttribute('data-theme');
+      themeBtn.textContent = '深色';
+    }
+    try { localStorage.setItem('pmt-essay-theme', theme); } catch (_) {}
+  }
+  const saved = (function () {
+    try { return localStorage.getItem('pmt-essay-theme'); } catch (_) { return null; }
+  })();
+  if (saved === 'dark') applyTheme('dark');
+  themeBtn.addEventListener('click', function () {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- SVG Helper ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const k in attrs) node.setAttribute(k, String(attrs[k]));
+    }
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  /* ---------- Math Helpers ---------- */
+  function softmax(logits, tau) {
+    const t = tau === undefined ? 1.0 : tau;
+    const scaled = logits.map(function (z) { return z / t; });
+    const m = Math.max.apply(null, scaled);
+    const exps = scaled.map(function (z) { return Math.exp(z - m); });
+    const sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return exps.map(function (e) { return e / sum; });
+  }
+  function entropyBits(probs) {
+    let h = 0;
+    for (let i = 0; i < probs.length; i++) {
+      if (probs[i] > 1e-15) h -= probs[i] * Math.log2(probs[i]);
+    }
+    return h;
+  }
+  function jacFrob(probs) {
+    let s2 = 0, s3 = 0;
+    for (let i = 0; i < probs.length; i++) {
+      const p = probs[i];
+      s2 += p * p;
+      s3 += p * p * p;
+    }
+    return Math.sqrt(Math.max(0, s2 - 2 * s3 + s2 * s2));
+  }
+
+  /* ========================================================================
+   * FIGURE 1: d_k Scaling, Softmax Collapse & Jacobian Diagonal p_i(1 - p_i)
+   * ====================================================================== */
+  const dkSvg = document.getElementById('svg-dk');
+  const dkSlider = document.getElementById('dkSlider');
+  const dkVal = document.getElementById('dkVal');
+  const dkScaleCheck = document.getElementById('dkScaleCheck');
+
+  const DK_TOKENS = ['内存', '缓存', '锁', '队列', '指针', '栈', '协程', '通道'];
+  const MAX_DK = 1024;
+  let dkSeed = 202611;
+  let prefixDots = []; // prefixDots[token][d] = sum_{i=0..d-1} q_i * k_{token, i}
+
+  function buildDkSample(seed) {
+    let s = seed >>> 0;
+    function randU() {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return (s + 0.5) / 4294967296;
+    }
+    function randN() {
+      const u1 = Math.max(1e-12, randU());
+      const u2 = randU();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+    const q = new Float64Array(MAX_DK);
+    for (let i = 0; i < MAX_DK; i++) q[i] = randN();
+
+    prefixDots = [];
+    for (let t = 0; t < DK_TOKENS.length; t++) {
+      const arr = new Float64Array(MAX_DK + 1);
+      let acc = 0;
+      for (let i = 0; i < MAX_DK; i++) {
+        acc += q[i] * randN();
+        arr[i + 1] = acc;
+      }
+      prefixDots.push(arr);
+    }
+  }
+  buildDkSample(dkSeed);
+
+  function renderDk() {
+    const dk = parseInt(dkSlider.value, 10);
+    const scaled = dkScaleCheck.checked;
+    dkVal.textContent = String(dk);
+
+    document.querySelectorAll('[data-dk]').forEach(function (b) {
+      b.classList.toggle('active', parseInt(b.dataset.dk, 10) === dk);
+    });
+
+    const inv = scaled ? (1.0 / Math.sqrt(dk)) : 1.0;
+    const logits = prefixDots.map(function (arr) { return arr[dk] * inv; });
+    const probs = softmax(logits, 1.0);
+    const diagGrad = probs.map(function (p) { return p * (1 - p); });
+    const H = entropyBits(probs);
+    const jf = jacFrob(probs);
+    const pMax = Math.max.apply(null, probs);
+    const stdTheory = scaled ? 1.0 : Math.sqrt(dk);
+    const collapsed = pMax > 0.92;
+
+    document.getElementById('roDkStd').textContent = stdTheory.toFixed(2);
+    const maxEl = document.getElementById('roDkMax');
+    maxEl.textContent = (pMax * 100).toFixed(2) + '%';
+    maxEl.className = 'ro-v ' + (collapsed ? 'warn' : 'accent');
+
+    const entEl = document.getElementById('roDkEnt');
+    entEl.textContent = H.toFixed(3) + ' bits';
+    entEl.className = 'ro-v ' + (H < 0.6 ? 'warn' : 'teal');
+
+    const jacEl = document.getElementById('roDkJac');
+    jacEl.textContent = jf.toFixed(5);
+    jacEl.className = 'ro-v ' + (jf < 0.04 ? 'warn' : 'teal');
+
+    const stEl = document.getElementById('roDkStatus');
+    stEl.textContent = jf < 0.01 ? '几乎归零（梯度锁死）' : (collapsed ? '重度饱和' : '梯度健康');
+    stEl.className = 'ro-v ' + (collapsed ? 'warn' : 'teal');
+
+    /* Draw SVG: 2 stacked bar charts on left + Shannon entropy gauge on right */
+    clearNode(dkSvg);
+    const W = 760, H_SVG = 350;
+    const chartL = 52, chartW = 560;
+    const nTok = DK_TOKENS.length;
+    const slotW = chartW / nTok;
+    const barW = 42;
+
+    // --- Upper panel: Softmax probability p_i (y: 26 .. 166) ---
+    const topY0 = 28, topH = 136;
+    dkSvg.appendChild(el('text', {
+      x: chartL, y: 16, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, 'Softmax 注意力权重 pᵢ'));
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(function (v) {
+      const yy = topY0 + (1 - v) * topH;
+      dkSvg.appendChild(el('line', {
+        x1: chartL, y1: yy, x2: chartL + chartW, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      dkSvg.appendChild(el('text', {
+        x: chartL - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, Math.round(v * 100) + '%'));
+    });
+
+    for (let i = 0; i < nTok; i++) {
+      const cx = chartL + slotW * (i + 0.5);
+      const bh = Math.max(1.5, probs[i] * topH);
+      const by = topY0 + topH - bh;
+      const isDominant = collapsed && probs[i] === pMax;
+      dkSvg.appendChild(el('rect', {
+        x: cx - barW / 2, y: by, width: barW, height: bh,
+        fill: isDominant ? 'var(--warn)' : 'var(--accent)',
+        opacity: isDominant ? 0.9 : 0.85
+      }));
+      const pctText = probs[i] >= 0.001
+        ? (probs[i] * 100).toFixed(probs[i] > 0.99 ? 2 : 1) + '%'
+        : (probs[i] < 1e-6 ? '0.00%' : '<0.1%');
+      dkSvg.appendChild(el('text', {
+        x: cx, y: by - 5, 'text-anchor': 'middle',
+        fill: isDominant ? 'var(--warn)' : 'var(--ink)',
+        'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, pctText));
+    }
+
+    // --- Lower panel: Jacobian diagonal p_i(1-p_i) (y: 208 .. 308) ---
+    const botY0 = 208, botH = 100;
+    dkSvg.appendChild(el('text', {
+      x: chartL, y: 194, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '雅可比对角梯度幅值 pᵢ(1 − pᵢ)（理论最大值 0.25）'));
+    [0, 0.125, 0.25].forEach(function (v) {
+      const yy = botY0 + (1 - v / 0.25) * botH;
+      dkSvg.appendChild(el('line', {
+        x1: chartL, y1: yy, x2: chartL + chartW, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      dkSvg.appendChild(el('text', {
+        x: chartL - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, v.toFixed(2)));
+    });
+
+    for (let i = 0; i < nTok; i++) {
+      const cx = chartL + slotW * (i + 0.5);
+      const g = diagGrad[i];
+      const bh = Math.max(1.5, (g / 0.25) * botH);
+      const by = botY0 + botH - bh;
+      const dead = g < 0.01;
+      dkSvg.appendChild(el('rect', {
+        x: cx - barW / 2, y: by, width: barW, height: bh,
+        fill: dead ? 'var(--warn)' : 'var(--teal)',
+        opacity: dead ? 0.55 : 0.85
+      }));
+      const gStr = g < 0.0005 ? '0.000' : g.toFixed(3);
+      dkSvg.appendChild(el('text', {
+        x: cx, y: by - 5, 'text-anchor': 'middle',
+        fill: dead ? 'var(--warn)' : 'var(--teal)',
+        'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, gStr));
+      // Token label below lower panel
+      dkSvg.appendChild(el('text', {
+        x: cx, y: botY0 + botH + 18, 'text-anchor': 'middle',
+        fill: 'var(--ink)', 'font-size': 12
+      }, DK_TOKENS[i]));
+      dkSvg.appendChild(el('text', {
+        x: cx, y: botY0 + botH + 34, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 9.5, 'font-family': 'var(--font-mono)'
+      }, 'z=' + logits[i].toFixed(1)));
+    }
+
+    // --- Right Panel: Shannon Entropy Vertical Gauge ---
+    const gX = 656, gY0 = 42, gH = 266, gW = 36;
+    const maxEnt = Math.log2(nTok); // 3.0 bits
+    dkSvg.appendChild(el('text', {
+      x: gX + gW / 2, y: 18, 'text-anchor': 'middle',
+      fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '香农熵 (bits)'));
+    dkSvg.appendChild(el('rect', {
+      x: gX, y: gY0, width: gW, height: gH,
+      fill: 'var(--surface)', stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    [0, 1, 2, 3].forEach(function (b) {
+      const yy = gY0 + (1 - b / maxEnt) * gH;
+      dkSvg.appendChild(el('line', {
+        x1: gX + gW, y1: yy, x2: gX + gW + 5, y2: yy,
+        stroke: 'var(--muted)', 'stroke-width': 1
+      }));
+      dkSvg.appendChild(el('text', {
+        x: gX + gW + 9, y: yy + 4,
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, b.toFixed(1)));
+    });
+    const hFrac = Math.max(0, Math.min(1, H / maxEnt));
+    const hBar = Math.max(2, hFrac * gH);
+    const hColor = H < 0.6 ? 'var(--warn)' : 'var(--teal)';
+    dkSvg.appendChild(el('rect', {
+      x: gX + 1, y: gY0 + gH - hBar, width: gW - 2, height: hBar,
+      fill: hColor, opacity: 0.85
+    }));
+    dkSvg.appendChild(el('text', {
+      x: gX + gW / 2, y: gY0 + gH + 20, 'text-anchor': 'middle',
+      fill: hColor, 'font-size': 12.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+    }, H.toFixed(2) + ' / 3.00'));
+  }
+
+  dkSlider.addEventListener('input', renderDk);
+  dkScaleCheck.addEventListener('change', renderDk);
+  document.querySelectorAll('[data-dk]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      dkSlider.value = btn.dataset.dk;
+      renderDk();
+    });
+  });
+  document.getElementById('dkResample').addEventListener('click', function () {
+    dkSeed = (dkSeed * 1103515245 + 12345) >>> 0;
+    buildDkSample(dkSeed);
+    renderDk();
+  });
+
+  /* ========================================================================
+   * FIGURE 2: Softmax Temperature tau & Entropy Curve
+   * ====================================================================== */
+  const tempSvg = document.getElementById('svg-temp');
+  const tempSlider = document.getElementById('tempSlider');
+  const tempVal = document.getElementById('tempVal');
+
+  const TEMP_ITEMS = [
+    { tok: 'return', z: 4.20 },
+    { tok: 'left',   z: 3.45 },
+    { tok: 'mid',    z: 2.75 },
+    { tok: 'if',     z: 2.10 },
+    { tok: 'while',  z: 1.45 },
+    { tok: 'low',    z: 0.80 },
+    { tok: 'pass',   z: -0.15 },
+    { tok: 'print',  z: -1.10 }
+  ];
+  const TEMP_LOGITS = TEMP_ITEMS.map(function (it) { return it.z; });
+
+  // Precompute H(tau) curve over [0.15, 3.0]
+  const ENT_CURVE = [];
+  for (let i = 0; i <= 114; i++) {
+    const t = 0.15 + (2.85 * i) / 114;
+    ENT_CURVE.push([t, entropyBits(softmax(TEMP_LOGITS, t))]);
+  }
+
+  function renderTemp() {
+    const tau = parseFloat(tempSlider.value);
+    tempVal.textContent = tau.toFixed(2);
+    document.querySelectorAll('[data-tau]').forEach(function (b) {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.tau) - tau) < 0.01);
+    });
+
+    const probs = softmax(TEMP_LOGITS, tau);
+    const H = entropyBits(probs);
+    const ppl = Math.pow(2, H);
+    const top1 = probs[0];
+    const top3 = probs[0] + probs[1] + probs[2];
+
+    document.getElementById('roTempTau').textContent = tau.toFixed(2);
+    document.getElementById('roTempEnt').textContent = H.toFixed(3) + ' bits';
+    document.getElementById('roTempPpl').textContent = ppl.toFixed(2) + ' 个词';
+    document.getElementById('roTempTop1').textContent = (top1 * 100).toFixed(1) + '%';
+    document.getElementById('roTempTop3').textContent = (top3 * 100).toFixed(1) + '%';
+
+    clearNode(tempSvg);
+
+    /* --- Left Panel: Horizontal Probability Bars --- */
+    const bX = 112, bY0 = 32, bW = 285, rowH = 30;
+    tempSvg.appendChild(el('text', {
+      x: 16, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, 'Token / Logit zᵢ'));
+    tempSvg.appendChild(el('text', {
+      x: bX, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '采样概率 pᵢ(τ)'));
+
+    // Reference 0%, 50%, 100% guides
+    [0, 0.5, 1.0].forEach(function (v) {
+      const gx = bX + v * bW;
+      tempSvg.appendChild(el('line', {
+        x1: gx, y1: bY0 - 4, x2: gx, y2: bY0 + TEMP_ITEMS.length * rowH - 6,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      tempSvg.appendChild(el('text', {
+        x: gx, y: bY0 + TEMP_ITEMS.length * rowH + 10, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, Math.round(v * 100) + '%'));
+    });
+
+    for (let i = 0; i < TEMP_ITEMS.length; i++) {
+      const yy = bY0 + i * rowH;
+      const p = probs[i];
+      tempSvg.appendChild(el('text', {
+        x: 16, y: yy + 14, fill: 'var(--ink)',
+        'font-size': 12.5, 'font-family': 'var(--font-mono)'
+      }, TEMP_ITEMS[i].tok));
+      tempSvg.appendChild(el('text', {
+        x: bX - 10, y: yy + 14, 'text-anchor': 'end', fill: 'var(--muted)',
+        'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, (TEMP_ITEMS[i].z >= 0 ? '+' : '') + TEMP_ITEMS[i].z.toFixed(1)));
+
+      const w = Math.max(1.5, p * bW);
+      tempSvg.appendChild(el('rect', {
+        x: bX, y: yy + 3, width: w, height: 16,
+        fill: i === 0 && p > 0.85 ? 'var(--warn)' : 'var(--accent)',
+        opacity: 0.85
+      }));
+      tempSvg.appendChild(el('text', {
+        x: bX + w + 6, y: yy + 15,
+        fill: 'var(--ink)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, (p * 100).toFixed(1) + '%'));
+    }
+
+    /* --- Right Panel: H(tau) Curve --- */
+    const cX = 486, cY0 = 36, cW = 252, cH = 212;
+    const tMin = 0.15, tMax = 3.0;
+    const hMax = 3.0;
+    const cx = function (t) { return cX + ((t - tMin) / (tMax - tMin)) * cW; };
+    const cy = function (h) { return cY0 + (1 - h / hMax) * cH; };
+
+    tempSvg.appendChild(el('text', {
+      x: cX, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '香农熵曲线 H(τ)（单调递增）'));
+
+    [0, 1, 2, 3].forEach(function (v) {
+      const yy = cy(v);
+      tempSvg.appendChild(el('line', {
+        x1: cX, y1: yy, x2: cX + cW, y2: yy,
+        stroke: v === 3 ? 'var(--muted)' : 'var(--line)',
+        'stroke-width': 1,
+        'stroke-dasharray': v === 3 ? '4,3' : ''
+      }));
+      tempSvg.appendChild(el('text', {
+        x: cX - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, v.toFixed(1)));
+    });
+    tempSvg.appendChild(el('text', {
+      x: cX + cW, y: cy(3) - 5, 'text-anchor': 'end',
+      fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+    }, '均匀上限 log₂8 = 3.0'));
+
+    tempSvg.appendChild(el('line', {
+      x1: cX, y1: cY0 + cH, x2: cX + cW, y2: cY0 + cH,
+      stroke: 'var(--muted)', 'stroke-width': 1
+    }));
+    [0.2, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0].forEach(function (t) {
+      const xx = cx(t);
+      tempSvg.appendChild(el('text', {
+        x: xx, y: cY0 + cH + 16, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, t.toFixed(1)));
+    });
+    tempSvg.appendChild(el('text', {
+      x: cX + cW / 2, y: cY0 + cH + 34, 'text-anchor': 'middle',
+      fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '温度 τ'));
+
+    const dEnt = ENT_CURVE.map(function (pt, idx) {
+      return (idx === 0 ? 'M ' : 'L ') + cx(pt[0]).toFixed(1) + ' ' + cy(pt[1]).toFixed(1);
+    }).join(' ');
+    tempSvg.appendChild(el('path', {
+      d: dEnt, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2.2
+    }));
+
+    // Live vertical guide & dot
+    const curX = cx(tau), curY = cy(H);
+    tempSvg.appendChild(el('line', {
+      x1: curX, y1: cY0 + cH, x2: curX, y2: curY,
+      stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+    }));
+    tempSvg.appendChild(el('circle', {
+      cx: curX, cy: curY, r: 4.8,
+      fill: 'var(--bg)', stroke: 'var(--accent)', 'stroke-width': 2.2
+    }));
+    tempSvg.appendChild(el('text', {
+      x: Math.min(cX + cW - 58, curX + 8),
+      y: Math.max(cY0 + 14, curY - 8),
+      fill: 'var(--accent)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '2^H=' + ppl.toFixed(2)));
+  }
+
+  tempSlider.addEventListener('input', renderTemp);
+  document.querySelectorAll('[data-tau]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tempSlider.value = btn.dataset.tau;
+      renderTemp();
+    });
+  });
+
+  /* ========================================================================
+   * FIGURE 3: 2D RoPE Rotation Circle (+k Global Shift) & Multi-Freq Dials
+   * ====================================================================== */
+  const ropeSvg = document.getElementById('svg-rope');
+  const ropeMEl = document.getElementById('ropeM');
+  const ropeNEl = document.getElementById('ropeN');
+  const ropeShiftEl = document.getElementById('ropeShift');
+  const ropeSweepBtn = document.getElementById('ropeSweep');
+
+  // Base 2D vectors (matching calc/11.py): q=(1.8, 0.3), k=(1.5, 0.9), theta = 15 deg
+  const BASE_Q = [1.8, 0.3];
+  const BASE_K = [1.5, 0.9];
+  const THETA_VIS = (15 * Math.PI) / 180; // 15 deg per token for crisp visual clarity
+  // 6 frequencies for multi-frequency dials (d = 12, B = 10000 -> theta_j = 10000^(-2j/12))
+  const DIAL_FREQS = [];
+  for (let j = 0; j < 6; j++) {
+    DIAL_FREQS.push(Math.pow(10000, -(2 * j) / 12));
+  }
+
+  function rot2(v, angle) {
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return [c * v[0] - s * v[1], s * v[0] + c * v[1]];
+  }
+  function dot2(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+
+  let sweepTimer = null;
+
+  function renderRope() {
+    const m = parseInt(ropeMEl.value, 10);
+    const n = parseInt(ropeNEl.value, 10);
+    const kShift = parseInt(ropeShiftEl.value, 10);
+    const mPos = m + kShift;
+    const nPos = n + kShift;
+    const delta = n - m;
+
+    document.getElementById('ropeMVal').textContent = String(m);
+    document.getElementById('ropeNVal').textContent = String(n);
+    document.getElementById('ropeShiftVal').textContent = '+' + kShift;
+
+    const rq = rot2(BASE_Q, mPos * THETA_VIS);
+    const rk = rot2(BASE_K, nPos * THETA_VIS);
+    const lhs = dot2(rq, rk);
+    const rkRel = rot2(BASE_K, delta * THETA_VIS);
+    const rhs = dot2(BASE_Q, rkRel);
+    const absErr = Math.abs(lhs - rhs);
+
+    const angQ = Math.atan2(rq[1], rq[0]);
+    const angK = Math.atan2(rk[1], rk[0]);
+    let dAng = angK - angQ;
+    while (dAng > Math.PI) dAng -= 2 * Math.PI;
+    while (dAng < -Math.PI) dAng += 2 * Math.PI;
+    const degBetween = Math.abs(dAng) * (180 / Math.PI);
+
+    document.getElementById('roRopePos').textContent = '(' + mPos + ', ' + nPos + ')';
+    document.getElementById('roRopeDelta').textContent = (delta >= 0 ? '+' : '') + delta + ' tokens';
+    document.getElementById('roRopeAngle').textContent = degBetween.toFixed(1) + '°';
+    document.getElementById('roRopeLhs').textContent = lhs.toFixed(6);
+    document.getElementById('roRopeRhs').textContent = rhs.toFixed(6);
+    document.getElementById('roRopeErr').textContent = absErr === 0 ? '0.00e+0' : absErr.toExponential(2);
+
+    clearNode(ropeSvg);
+
+    /* --- Left Panel: 2D RoPE Rotation Disk --- */
+    const cx = 176, cy = 170, scale = 64;
+    const rQ = Math.hypot(BASE_Q[0], BASE_Q[1]) * scale;
+    const rK = Math.hypot(BASE_K[0], BASE_K[1]) * scale;
+    const rOuter = 132;
+
+    ropeSvg.appendChild(el('text', {
+      x: 16, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '2D 旋转平面（θ = 15°/token）'));
+
+    // Coordinate axes
+    ropeSvg.appendChild(el('line', {
+      x1: cx - rOuter, y1: cy, x2: cx + rOuter, y2: cy,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    ropeSvg.appendChild(el('line', {
+      x1: cx, y1: cy - rOuter, x2: cx, y2: cy + rOuter,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+
+    // Outer circle + degree ticks every 30 deg
+    ropeSvg.appendChild(el('circle', {
+      cx: cx, cy: cy, r: rQ, fill: 'none',
+      stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+    }));
+    ropeSvg.appendChild(el('circle', {
+      cx: cx, cy: cy, r: rK, fill: 'none',
+      stroke: 'var(--line)', 'stroke-width': 1, 'stroke-dasharray': '2,3'
+    }));
+    for (let deg = 0; deg < 360; deg += 30) {
+      const rad = (deg * Math.PI) / 180;
+      const x1 = cx + (rOuter - 8) * Math.cos(rad);
+      const y1 = cy - (rOuter - 8) * Math.sin(rad);
+      const x2 = cx + (rOuter - 3) * Math.cos(rad);
+      const y2 = cy - (rOuter - 3) * Math.sin(rad);
+      ropeSvg.appendChild(el('line', {
+        x1: x1, y1: y1, x2: x2, y2: y2,
+        stroke: 'var(--faint)', 'stroke-width': 1
+      }));
+    }
+
+    // Ghost base vectors at pos 0
+    const q0x = cx + BASE_Q[0] * scale, q0y = cy - BASE_Q[1] * scale;
+    const k0x = cx + BASE_K[0] * scale, k0y = cy - BASE_K[1] * scale;
+    ropeSvg.appendChild(el('line', {
+      x1: cx, y1: cy, x2: q0x, y2: q0y,
+      stroke: 'var(--faint)', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+    }));
+    ropeSvg.appendChild(el('line', {
+      x1: cx, y1: cy, x2: k0x, y2: k0y,
+      stroke: 'var(--faint)', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+    }));
+
+    // Shaded angle sector between R_{m+k}q and R_{n+k}k
+    const rSec = 52;
+    const sx1 = cx + rSec * Math.cos(angQ), sy1 = cy - rSec * Math.sin(angQ);
+    const sx2 = cx + rSec * Math.cos(angK), sy2 = cy - rSec * Math.sin(angK);
+    const sweepFlag = dAng >= 0 ? 0 : 1; // SVG y points down
+    const sectorD = 'M ' + cx + ' ' + cy +
+      ' L ' + sx1.toFixed(1) + ' ' + sy1.toFixed(1) +
+      ' A ' + rSec + ' ' + rSec + ' 0 0 ' + sweepFlag + ' ' + sx2.toFixed(1) + ' ' + sy2.toFixed(1) + ' Z';
+    ropeSvg.appendChild(el('path', {
+      d: sectorD, fill: 'var(--accent-soft)', stroke: 'var(--accent)', 'stroke-width': 1
+    }));
+
+    // Sector angle label
+    const midAng = angQ + dAng / 2;
+    ropeSvg.appendChild(el('text', {
+      x: cx + (rSec + 18) * Math.cos(midAng),
+      y: cy - (rSec + 18) * Math.sin(midAng) + 4,
+      'text-anchor': 'middle',
+      fill: 'var(--ink)', 'font-size': 11, 'font-family': 'var(--font-mono)', 'font-weight': 600
+    }, degBetween.toFixed(1) + '°'));
+
+    // Helper to draw crisp vector arrow
+    function drawArrow(vec, color, label) {
+      const ex = cx + vec[0] * scale;
+      const ey = cy - vec[1] * scale;
+      const ang = Math.atan2(-(ey - cy), ex - cx);
+      ropeSvg.appendChild(el('line', {
+        x1: cx, y1: cy, x2: ex, y2: ey,
+        stroke: color, 'stroke-width': 2.5
+      }));
+      const headLen = 9;
+      const p1x = ex - headLen * Math.cos(ang - 0.35);
+      const p1y = ey + headLen * Math.sin(ang - 0.35);
+      const p2x = ex - headLen * Math.cos(ang + 0.35);
+      const p2y = ey + headLen * Math.sin(ang + 0.35);
+      ropeSvg.appendChild(el('polygon', {
+        points: ex.toFixed(1) + ',' + ey.toFixed(1) + ' ' +
+                p1x.toFixed(1) + ',' + p1y.toFixed(1) + ' ' +
+                p2x.toFixed(1) + ',' + p2y.toFixed(1),
+        fill: color
+      }));
+      const lx = cx + (Math.hypot(vec[0], vec[1]) * scale + 16) * Math.cos(ang);
+      const ly = cy - (Math.hypot(vec[0], vec[1]) * scale + 16) * Math.sin(ang) + 4;
+      ropeSvg.appendChild(el('text', {
+        x: lx, y: ly, 'text-anchor': 'middle',
+        fill: color, 'font-size': 11, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, label));
+    }
+
+    drawArrow(rq, 'var(--accent)', 'R' + mPos + 'q');
+    drawArrow(rk, 'var(--teal)', 'R' + nPos + 'k');
+    ropeSvg.appendChild(el('circle', { cx: cx, cy: cy, r: 3, fill: 'var(--ink)' }));
+
+    /* --- Right Panel: 6 Multi-Frequency Pair Clocks (3 x 2 grid) --- */
+    const panelX = 368;
+    ropeSvg.appendChild(el('line', {
+      x1: panelX - 18, y1: 14, x2: panelX - 18, y2: 316,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    ropeSvg.appendChild(el('text', {
+      x: panelX, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '多频配对角速度 θⱼ = 10000^(−2j/d)'));
+    ropeSvg.appendChild(el('text', {
+      x: panelX, y: 34, fill: 'var(--muted)', 'font-size': 11
+    }, '低维高频分辨相邻词，高维低频锚定长距（当前位置 m+k=' + mPos + ', n+k=' + nPos + '）'));
+
+    const roles = ['秒针·近邻', '快频·短语', '中高频', '中低频', '慢频·跨段', '时针·长距'];
+    for (let j = 0; j < 6; j++) {
+      const col = j % 3;
+      const row = Math.floor(j / 3);
+      const dCx = panelX + 60 + col * 130;
+      const dCy = 104 + row * 136;
+      const dR = 38;
+      const th = DIAL_FREQS[j];
+
+      ropeSvg.appendChild(el('circle', {
+        cx: dCx, cy: dCy, r: dR,
+        fill: 'var(--surface)', stroke: 'var(--line)', 'stroke-width': 1.2
+      }));
+      // 12 o'clock tick (angle 0 on right)
+      ropeSvg.appendChild(el('line', {
+        x1: dCx + dR - 4, y1: dCy, x2: dCx + dR, y2: dCy,
+        stroke: 'var(--faint)', 'stroke-width': 1
+      }));
+
+      // Hands for mPos and nPos
+      const a1 = mPos * th;
+      const a2 = nPos * th;
+      ropeSvg.appendChild(el('line', {
+        x1: dCx, y1: dCy,
+        x2: dCx + (dR - 6) * Math.cos(a1),
+        y2: dCy - (dR - 6) * Math.sin(a1),
+        stroke: 'var(--accent)', 'stroke-width': 2.2
+      }));
+      ropeSvg.appendChild(el('line', {
+        x1: dCx, y1: dCy,
+        x2: dCx + (dR - 6) * Math.cos(a2),
+        y2: dCy - (dR - 6) * Math.sin(a2),
+        stroke: 'var(--teal)', 'stroke-width': 2.2
+      }));
+      ropeSvg.appendChild(el('circle', {
+        cx: dCx, cy: dCy, r: 2.5, fill: 'var(--ink)'
+      }));
+
+      const thLabel = th >= 0.01 ? th.toFixed(3) : th.toExponential(1);
+      const relDeg = ((delta * th * 180) / Math.PI);
+      ropeSvg.appendChild(el('text', {
+        x: dCx, y: dCy + dR + 16, 'text-anchor': 'middle',
+        fill: 'var(--ink)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, 'j=' + j + '  θ=' + thLabel));
+      ropeSvg.appendChild(el('text', {
+        x: dCx, y: dCy + dR + 30, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10
+      }, roles[j] + ' · Δ' + relDeg.toFixed(1) + '°'));
+    }
+  }
+
+  function stopSweep() {
+    if (sweepTimer) {
+      clearInterval(sweepTimer);
+      sweepTimer = null;
+      ropeSweepBtn.textContent = '演示平移扫描';
+    }
+  }
+  [ropeMEl, ropeNEl, ropeShiftEl].forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      stopSweep();
+      renderRope();
+    });
+  });
+  ropeSweepBtn.addEventListener('click', function () {
+    if (sweepTimer) {
+      stopSweep();
+      return;
+    }
+    ropeSweepBtn.textContent = '停止扫描';
+    let dir = 1;
+    sweepTimer = setInterval(function () {
+      let v = parseInt(ropeShiftEl.value, 10) + dir;
+      if (v >= 24) { v = 24; dir = -1; }
+      else if (v <= 0) { v = 0; dir = 1; stopSweep(); }
+      ropeShiftEl.value = String(v);
+      renderRope();
+    }, 110);
+  });
+
+  /* ---------- Initial Render ---------- */
+  renderDk();
+  renderTemp();
+  renderRope();
+})();
+</script>
+</body>
+</html>

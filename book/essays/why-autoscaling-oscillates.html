@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么自动扩缩容一调就抖，而 TCP 却能自己跑向公平 — 程序员的数学思维</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #18181B;
+    --muted: #52525B;
+    --faint: #A1A1AA;
+    --line: #E4E4E7;
+    --surface: #FAFAFA;
+    --accent: #1D4ED8;
+    --accent-soft: rgba(29, 78, 216, 0.10);
+    --warn: #B91C1C;
+    --warn-soft: rgba(185, 28, 28, 0.10);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.12);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0D1117;
+    --ink: #E6EDF3;
+    --muted: #8B949E;
+    --faint: #6E7681;
+    --line: #21262D;
+    --surface: #161B22;
+    --accent: #58A6FF;
+    --accent-soft: rgba(88, 166, 255, 0.14);
+    --warn: #F85149;
+    --warn-soft: rgba(248, 81, 73, 0.14);
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.85;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Minimal hairline top navigation */
+  .topnav {
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .topnav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topnav-back {
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .topnav-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .topnav-links a {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .topnav-links a:hover { color: var(--ink); text-decoration: none; }
+  .topnav-links a.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 2px;
+  }
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .theme-btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+  /* Article single-column container */
+  article {
+    padding: 48px 20px 88px;
+  }
+  .prose {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  header.essay-head {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .essay-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .essay-deck {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 21px;
+    line-height: 1.4;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 52px 0 16px;
+    color: var(--ink);
+  }
+  h3 {
+    font-size: 17px;
+    line-height: 1.5;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--ink);
+  }
+  p { margin: 0 0 18px; }
+  ul, ol { margin: 0 0 20px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+  }
+  .math-inline {
+    font-family: "Times New Roman", "STIXGeneral", Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .eq {
+    max-width: 700px;
+    margin: 22px auto;
+    padding: 14px 18px;
+    border-left: 2px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .eq .eq-note {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Embedded live interactive figures */
+  figure.live-fig {
+    max-width: 760px;
+    margin: 36px auto;
+    padding: 20px 0 18px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .fig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .fig-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fig-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-swatch {
+    width: 14px;
+    height: 2px;
+    display: inline-block;
+  }
+  .leg-swatch.dashed {
+    height: 0;
+    border-top: 1.5px dashed var(--muted);
+  }
+  .fig-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  .fig-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Controls & monospace readouts */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ctrl-group label {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .ctrl-group .val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    min-width: 38px;
+    text-align: right;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 118px;
+    height: 2px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .btn:hover {
+    color: var(--ink);
+    border-color: var(--muted);
+  }
+  .btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+  .btn.primary {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px 16px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ro-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ro-k {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ro-v {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .ro-v.accent { color: var(--accent); }
+  .ro-v.warn { color: var(--warn); }
+  .ro-v.teal { color: var(--teal); }
+  figcaption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* End rules list & footer */
+  .rules-list {
+    max-width: 700px;
+    margin: 24px auto;
+    border-top: 1px solid var(--line);
+  }
+  .rule-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .rule-row p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .rule-row strong { color: var(--ink); font-weight: 600; }
+
+  .essay-footer {
+    max-width: 700px;
+    margin: 48px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .svg-drag { cursor: grab; }
+  .svg-drag:active { cursor: grabbing; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 24px; }
+    article { padding: 32px 16px 64px; }
+    .topnav-inner { padding: 10px 16px; gap: 10px; }
+    input[type="range"] { width: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="站点导航">
+  <div class="topnav-inner">
+    <a class="topnav-back" href="../">← 程序员的数学思维</a>
+    <div class="topnav-links">
+      <a href="why-75-percent-cpu-breaks-p99.html">75% CPU 与 P99</a>
+      <a href="bloom-filters-and-id-collisions.html">ID 碰撞与 Bloom</a>
+      <a class="active" href="why-autoscaling-oscillates.html">扩缩容与 TCP</a>
+      <a href="attention-temperature-and-rope.html">Attention 与 RoPE</a>
+    </div>
+    <div class="topnav-right">
+      <a href="../playground/">计算台</a>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="切换浅色或深色主题">深色</button>
+    </div>
+  </div>
+</nav>
+
+<article>
+  <header class="essay-head">
+    <p class="essay-kicker">ESSAY 03 · CONTROL &amp; CONGESTION GEOMETRY</p>
+    <h1>为什么自动扩缩容一调就抖，而 TCP 却能自己跑向公平</h1>
+    <p class="essay-deck">
+      给 Kubernetes HPA 调高灵敏度，监控曲线往往不是贴紧流量，而是画出一道整齐的锯齿波；另一边，两条共享百兆链路的 TCP 流互相看不见，却能在十几轮丢包内自发平分带宽。这两件看似无关的工程现象，受制于同一套离散时间反馈几何。
+    </p>
+  </header>
+
+  <div class="prose">
+    <p>
+      值班改 HPA 参数时，最容易踩的坑是把反应慢直接归咎于「不够灵敏」。缩短同步周期、放大扩容步长、再把告警和指标窗口调小，本意是流量一来就在几秒内拉齐副本。上线后大盘却常给出相反的画面：请求刚涨一点，副本一口气冲过头；过半分钟 CPU 掉下来，控制器又把多余实例裁掉；下一刻余下节点立刻打满、P99 飙到几百毫秒，控制器再猛扩一轮。
+    </p>
+    <p>
+      系统明明装的是负反馈——高了就扩、低了就缩——为什么越想追得快，它反而越抖？要拆开这个现象，得先看指标在进入控制器之前经历的第一道工序：平滑滤波。
+    </p>
+
+    <h2>一、EWMA 的守恒：滤掉毛刺与追上阶跃共用同一个旋钮</h2>
+    <p>
+      生产监控里几乎看不到裸采样的瞬时 QPS，指标总会先经过一阶指数加权移动平均（EWMA）或滑窗平滑，才喂给扩缩容控制器。递推式只有一行：
+    </p>
+  </div>
+
+  <div class="eq">
+    y<sub>t</sub> = &alpha; &middot; x<sub>t</sub> + (1 &minus; &alpha;) &middot; y<sub>t&minus;1</sub>, &emsp; &alpha; &isin; (0, 1]
+    <span class="eq-note">把历史展开，权重按 &alpha;(1 &minus; &alpha;)<sup>k</sup> 指数衰减，全部非负且和为 1。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      只看这一行递推，三个工程指标已经被同一个参数 <span class="math-inline">&alpha;</span> 锁死在一起。其一，单点毛刺发生时，滤波输出只吸收其中 <span class="math-inline">&alpha;</span> 的比例，压制率严格等于 <span class="math-inline">1 &minus; &alpha;</span>。其二，历史权重衰减到一半所需的步数——半衰期——等于 <span class="math-inline">h<sub>1/2</sub> = ln(0.5) / ln(1 &minus; &alpha;)</span>。其三，当真实流量发生阶跃涨量时，输出按 <span class="math-inline">1 &minus; (1 &minus; &alpha;)<sup>t</sup></span> 爬升，追到 90% 所需整步数为 <span class="math-inline">t<sub>90</sub> = &lceil;ln(0.1) / ln(1 &minus; &alpha;)&rceil;</span>。
+    </p>
+    <p>
+      当 <span class="math-inline">&alpha;</span> 较小时，由 <span class="math-inline">ln(1 &minus; &alpha;) &approx; &minus;&alpha;</span> 可得 <span class="math-inline">h<sub>1/2</sub> &approx; 0.693 / &alpha;</span>、<span class="math-inline">t<sub>90</sub> &approx; 2.303 / &alpha;</span>。这就是 RFC 6298 在 TCP RTT 估算中选定 <span class="math-inline">&alpha; = 1/8 = 0.125</span> 的原因：它削去 87.5% 的单包抖动，把白噪声标准差压到 0.258 倍，同时 18 个采样包就能跟上 90% 的路径跳变。如果有人为了彻底抹平监控尖峰把 <span class="math-inline">&alpha;</span> 降到 0.05，真实流量翻倍后需要整整 45 个周期才会爬到 90% 水位。
+    </p>
+  </div>
+
+  <!-- Live Figure 1: EWMA -->
+  <figure class="live-fig" id="fig-ewma">
+    <div class="fig-head">
+      <span class="fig-title">图 1 · EWMA 平滑系数对单点毛刺与阶跃滞后的双重约束</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch dashed"></span>真实负载阶跃</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--faint);"></span>原始监控（含毛刺与噪声）</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);height:2.5px;"></span>EWMA 输出</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-ewma" viewBox="0 0 760 280" role="img" aria-label="EWMA 滤波对比图"></svg>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="ewmaAlpha">平滑系数 &alpha;</label>
+        <input type="range" id="ewmaAlpha" min="0.05" max="0.80" step="0.005" value="0.15">
+        <span class="val" id="ewmaAlphaVal">0.15</span>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn" data-ewma="0.05">0.05 重度平滑</button>
+        <button type="button" class="btn" data-ewma="0.125">0.125 RFC 6298</button>
+        <button type="button" class="btn" data-ewma="0.30">0.30 中等</button>
+        <button type="button" class="btn" data-ewma="0.65">0.65 高灵敏</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">半衰期 h<sub>1/2</sub></span><span class="ro-v" id="roHalfLife">—</span></div>
+      <div class="ro-item"><span class="ro-k">单点毛刺压制率 (1&minus;&alpha;)</span><span class="ro-v teal" id="roSuppress">—</span></div>
+      <div class="ro-item"><span class="ro-k">阶跃 90% 滞后步数 t<sub>90</sub></span><span class="ro-v accent" id="roLag">—</span></div>
+      <div class="ro-item"><span class="ro-k">白噪标准差缩放</span><span class="ro-v" id="roStdRatio">—</span></div>
+    </div>
+    <figcaption>
+      拖动 &alpha; 观察 t = 8、t = 38 两处 1 秒毛刺的残留高度，以及 t = 18 真实阶跃（100 → 150 QPS）处输出追至 90% 所需的滞后步数。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把滑块拖到 0.05 和 0.65 各看一眼就能察觉矛盾所在：高 &alpha; 追阶跃快，但毛刺几乎原封不动漏进控制器；低 &alpha; 滤得干净，却把整段滞后硬生生塞进了反馈回路。而滞后一旦进入闭环控制，后果远不止「慢几拍」。
+    </p>
+
+    <h2>二、延迟把「纠偏」变成「反相推波助澜」</h2>
+    <p>
+      一个真实的弹性扩缩链路包含好几段无法消去的死区时间：Prometheus 抓取与聚合周期、EWMA 平滑滞后、镜像拉取与容器调度、进程冷启动及就绪探针。把它们合并记为离散纯延迟 <span class="math-inline">d</span> 个控制周期。假设每个实例在目标利用率下的额定吞吐为 10 QPS，负载在 <span class="math-inline">t = 5</span> 从 100 QPS 阶跃到 150 QPS（理想副本数 <span class="math-inline">N<sup>*</sup> = 15</span>），实例池按一阶惯性 <span class="math-inline">&gamma; = 0.5</span> 执行 <span class="math-inline">d</span> 个周期前的指令：
+    </p>
+  </div>
+
+  <div class="eq">
+    N<sub>t+1</sub> = (1 &minus; &gamma;) N<sub>t</sub> + &gamma; u<sub>t&minus;d</sub>, &emsp; e<sub>t</sub> = N<sup>*</sup> &minus; N<sub>t</sub><br>
+    u<sub>t</sub> = clamp(N<sub>base</sub> + K<sub>p</sub> e<sub>t</sub> + K<sub>i</sub> &Sigma;e<sub>k</sub> &minus; K<sub>d</sub>(N<sub>t</sub> &minus; N<sub>t&minus;1</sub>), N<sub>min</sub>, N<sub>max</sub>)
+    <span class="eq-note">微分项作用在实测副本速率 &minus;(N<sub>t</sub> &minus; N<sub>t&minus;1</sub>) 而非误差上，避免流量阶跃瞬间产生微分冲击；达到配额上下限时冻结积分以防积分饱和。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      三个参数各管一件事，也各自藏着隐患。只用比例项 <span class="math-inline">K<sub>p</sub></span> 时，稳态必须满足 <span class="math-inline">N<sub>&infin;</sub> = N<sub>base</sub> + K<sub>p</sub>(N<sup>*</sup> &minus; N<sub>&infin;</sub>)</span>，解出永久静差 <span class="math-inline">e<sub>&infin;</sub> = &Delta;N / (1 + K<sub>p</sub>)</span>。因为没有误差就没有增量输出，当 <span class="math-inline">&Delta;N = 5</span>、<span class="math-inline">K<sub>p</sub> = 1.5</span> 时，副本数会永远停在 13.00 台，缺的那 2 台怎么也补不齐。
+    </p>
+    <p>
+      加入积分项 <span class="math-inline">K<sub>i</sub></span> 就能抹掉静差：只要存在残差，积分器就会继续累积，直到 <span class="math-inline">e<sub>t</sub> = 0</span> 才停手。但积分器在低频天然带有接近 &minus;90&deg; 的相位滞后。此刻如果回路里再叠上 <span class="math-inline">d</span> 个周期的纯延迟，频域上的延迟算子 <span class="math-inline">e<sup>&minus;j&omega;d</sup></span> 幅值恒为 1——它丝毫不削弱你的纠偏力度，却线性扣掉 <span class="math-inline">&omega;d</span> 弧度的相位。
+    </p>
+    <p>
+      物理画面其实很直白：流量刚涨时控制器看到缺口猛下扩容单，等这批 Pod 经过 <span class="math-inline">d</span> 个周期终于就绪，控制器在前几个周期里又因为没见到副本上涨而继续加码。结果新 Pod 扎堆涌入，副本一口气冲到 24 台；控制器转头看到严重过剩，又连续发出缩容指令；缩容落地时正好砸穿水位，引发下一轮更大规模的报复性扩容。相位滞后一旦跨过 180&deg; 而环路增益仍大于 1（相位裕度跌破 0&deg;），原本用来压平误差的负反馈就彻底翻转为正反馈，越纠偏越震荡。
+    </p>
+  </div>
+
+  <!-- Live Figure 2: Delayed PID Autoscaling -->
+  <figure class="live-fig" id="fig-pid">
+    <div class="fig-head">
+      <span class="fig-title">图 2 · 带延迟 d 的自动扩缩容离散仿真（t = 5 流量 100 → 150 QPS，目标 N* = 15）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch dashed" style="border-color:var(--teal);"></span>目标副本 N*</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);height:2.5px;"></span>实际副本 N<sub>t</sub></span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--warn);height:2.5px;"></span>发散 / 剧烈震荡</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-pid" viewBox="0 0 760 290" role="img" aria-label="带延迟自动扩缩容轨迹图"></svg>
+    </div>
+    <div class="btn-row" id="pidPresets">
+      <button type="button" class="btn" data-preset="p">纯 P 留静差</button>
+      <button type="button" class="btn active" data-preset="pi-osc">高增益 PI + 延迟震荡</button>
+      <button type="button" class="btn" data-preset="pid-damp">加微分阻尼拉稳</button>
+      <button type="button" class="btn" data-preset="pid-tuned">延迟匹配调参</button>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="pidKp">K<sub>p</sub></label>
+        <input type="range" id="pidKp" min="0" max="2.0" step="0.05" value="0.65">
+        <span class="val" id="pidKpVal">0.65</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="pidKi">K<sub>i</sub></label>
+        <input type="range" id="pidKi" min="0" max="0.80" step="0.01" value="0.35">
+        <span class="val" id="pidKiVal">0.35</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="pidKd">K<sub>d</sub></label>
+        <input type="range" id="pidKd" min="0" max="1.50" step="0.05" value="0.00">
+        <span class="val" id="pidKdVal">0.00</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="pidDelay">延迟 d</label>
+        <input type="range" id="pidDelay" min="0" max="5" step="1" value="4">
+        <span class="val" id="pidDelayVal">4</span>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">峰值副本（超调率）</span><span class="ro-v" id="roPidPeak">—</span></div>
+      <div class="ro-item"><span class="ro-k">t = 65 终值（终态误差）</span><span class="ro-v" id="roPidFinal">—</span></div>
+      <div class="ro-item"><span class="ro-k">尾部振幅（t &ge; 45）</span><span class="ro-v" id="roPidAmp">—</span></div>
+      <div class="ro-item"><span class="ro-k">相位裕度 PM / 判定</span><span class="ro-v" id="roPidPm">—</span></div>
+    </div>
+    <figcaption>
+      依次点选四个预设：高增益 PI 在 d = 4 时相位裕度跌至 &minus;6.1&deg; 并持续发散；保持 K<sub>p</sub>, K<sub>i</sub> 不变仅加微分阻尼 K<sub>d</sub> = 0.65 即可拉回收敛；将增益匹配到延迟（0.35 / 0.14 / 0.35）后超调跌至 0.5%。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      顺手把「高增益 PI + 延迟震荡」里的延迟 <span class="math-inline">d</span> 从 4 拖回 0，同一套控制器立刻在 11 个周期内干脆利落地零超调停在 15 台。震荡从来不是参数在零延迟下算错了，而是延迟吃光了相位裕度。想把回路拉稳只有两条路：加微分项 <span class="math-inline">K<sub>d</sub></span> 在副本冲得太快时提前踩刹车（注入相位超前），或者老老实实按实际冷启动延迟压低 <span class="math-inline">K<sub>p</sub>, K<sub>i</sub></span>，把增益穿越频率 <span class="math-inline">&omega;<sub>gc</sub></span> 降到 <span class="math-inline">&omega;<sub>gc</sub> d</span> 足够小的位置。
+    </p>
+
+    <h2>三、两条 TCP 流互相看不见，为什么 AIMD 却能自动收敛到公平</h2>
+    <p>
+      自动扩缩容好歹还有一台全局控制器能看到副本总数与 QPS。换成互联网拥塞控制，条件苛刻得多：两条 TCP 流共享一条容量 <span class="math-inline">C = 100</span> Mbps 的瓶颈链路，彼此不知道对方存在，也不知道总容量是多少，唯一收到的反馈是路由器队列溢出时的 1 比特丢包信号——要么总速率 <span class="math-inline">x<sub>1</sub> + x<sub>2</sub> &le; C</span>（没丢包，继续加），要么 <span class="math-inline">x<sub>1</sub> + x<sub>2</sub> &gt; C</span>（拥塞了，降速）。
+    </p>
+    <p>
+      1989 年 Chiu 与 Jain 把这个问题画在了一张二维相平面上，答案瞬间变得无可辩驳。横轴是流 1 的速率 <span class="math-inline">x<sub>1</sub></span>，纵轴是流 2 的速率 <span class="math-inline">x<sub>2</sub></span>。平面上只有两条关键直线：
+    </p>
+    <ul>
+      <li><strong>效率线 <span class="math-inline">x<sub>1</sub> + x<sub>2</sub> = C</span></strong>：落在这条斜线上的任意一点都把百兆链路吃满，线上方意味着溢出丢包，线下方意味着带宽浪费。</li>
+      <li><strong>公平线 <span class="math-inline">x<sub>1</sub> = x<sub>2</sub></span></strong>：经过原点的 45&deg; 射线，落在这条线上的点两条流平分带宽。</li>
+    </ul>
+    <p>
+      两线唯一的交点 <span class="math-inline">(50, 50)</span>，就是既满载又公平的理想平衡点。现在考察三条线性增减规则在这个平面上的几何轨迹：
+    </p>
+    <ul>
+      <li><strong>AIAD（加性增、加性减）</strong>：没拥塞时同加 <span class="math-inline">a</span>，拥塞时同减 <span class="math-inline">d</span>。无论加减，向量都沿着 45&deg; 斜线平行于公平线移动，差值 <span class="math-inline">x<sub>2</sub> &minus; x<sub>1</sub></span> 是严格不变量。起点如果差 50 Mbps，一万步之后依然差 50 Mbps，只在效率线两侧来回原地踱步。</li>
+      <li><strong>MIMD（乘性增、乘性减）</strong>：没拥塞时同乘 <span class="math-inline">u &gt; 1</span>，拥塞时同乘 <span class="math-inline">b &lt; 1</span>。所有状态点被锁死在穿过原点的同一条射线上，速率比值 <span class="math-inline">x<sub>2</sub> / x<sub>1</sub></span> 与 Jain 公平指数都是不变量，弱流永远追不上强流。</li>
+      <li><strong>AIMD（加性增、乘性减）</strong>：没拥塞时沿 45&deg; 线向右上方推进，虽然绝对差值不变，但轨迹与公平线的夹角持续变小；一旦撞穿效率线，两条流同时乘以退避因子 <span class="math-inline">b &isin; (0, 1)</span>，沿着指向原点的射线向内收缩——把绝对差值严格压缩为原来的 <span class="math-inline">b</span> 倍。</li>
+    </ul>
+  </div>
+
+  <div class="eq">
+    |x<sub>1</sub><sup>(m)</sup> &minus; x<sub>2</sub><sup>(m)</sup>| = b<sup>m</sup> &middot; |x<sub>1</sub><sup>(0)</sup> &minus; x<sub>2</sub><sup>(0)</sup>| &rarr; 0, &emsp; J(x<sub>1</sub>, x<sub>2</sub>) = (x<sub>1</sub> + x<sub>2</sub>)<sup>2</sup> / [2(x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup>)]
+    <span class="eq-note">每经历 1 次拥塞退避，两流差值乘以因子 b 指数衰减；Jain 公平指数单调逼近 1.000。</span>
+  </div>
+
+  <!-- Live Figure 3: Chiu-Jain Phase Plane -->
+  <figure class="live-fig" id="fig-aimd">
+    <div class="fig-head">
+      <span class="fig-title">图 3 · Chiu-Jain 双流相平面与 Jain 公平指数演化（拖动起点圆点可改初始失衡）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch dashed" style="border-color:var(--warn);"></span>效率线 x<sub>1</sub>+x<sub>2</sub>=100</span>
+        <span class="leg-item"><span class="leg-swatch dashed" style="border-color:var(--teal);"></span>公平线 x<sub>1</sub>=x<sub>2</sub></span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);height:2.5px;"></span>双流轨迹</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-aimd" viewBox="0 0 760 350" role="img" aria-label="TCP AIMD AIAD MIMD 双流相平面与公平指数图"></svg>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn active" data-cc-mode="AIMD">AIMD（加增乘减）</button>
+      <button type="button" class="btn" data-cc-mode="AIAD">AIAD（加增加减）</button>
+      <button type="button" class="btn" data-cc-mode="MIMD">MIMD（乘增乘减）</button>
+      <span style="width:1px;background:var(--line);margin:0 4px;"></span>
+      <button type="button" class="btn primary" id="ccStep">走一步</button>
+      <button type="button" class="btn primary" id="ccPlay">自动走完</button>
+      <button type="button" class="btn" id="ccReset">重置</button>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="ccBeta">退避因子 b</label>
+        <input type="range" id="ccBeta" min="0.30" max="0.85" step="0.05" value="0.50">
+        <span class="val" id="ccBetaVal">0.50</span>
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn" data-beta="0.50">b = 0.50（Reno）</button>
+        <button type="button" class="btn" data-beta="0.70">b = 0.70（CUBIC）</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">步数 k / 拥塞轮次 m</span><span class="ro-v" id="roCcStep">—</span></div>
+      <div class="ro-item"><span class="ro-k">当前速率 (x<sub>1</sub>, x<sub>2</sub>)</span><span class="ro-v accent" id="roCcRate">—</span></div>
+      <div class="ro-item"><span class="ro-k">速率差 |x<sub>1</sub> &minus; x<sub>2</sub>|</span><span class="ro-v" id="roCcDiff">—</span></div>
+      <div class="ro-item"><span class="ro-k">Jain 公平指数 J</span><span class="ro-v teal" id="roCcJain">—</span></div>
+      <div class="ro-item"><span class="ro-k">锯齿均值利用率</span><span class="ro-v" id="roCcUtil">—</span></div>
+    </div>
+    <figcaption>
+      拖动左图空心圆点改变起点 (x<sub>1</sub>, x<sub>2</sub>)，切到 AIAD 可见轨迹平行于公平线往返，切到 MIMD 可见轨迹沿过原点射线伸缩，切回 AIMD 每次丢包退避都将差值乘以 b 收拢至 (50, 50)。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把退避因子 <span class="math-inline">b</span> 从 0.50（TCP Reno）调到 0.70（TCP CUBIC），右侧锯齿均值利用率的理论估计 <span class="math-inline">(1 + b)/2</span> 会从 75% 升到 85%（CUBIC 再叠加三次凹函数探测，稳态平均窗口可进一步推到 92.5%）。代价同样直接写在指数上：为了把相同的初始失衡缩到同等水平，Reno 与 CUBIC 所需拥塞轮次之比是 <span class="math-inline">ln(0.5) / ln(0.7) &approx; 1.94</span> 倍。收敛速度与链路利用率之间，和 EWMA 的滤噪与滞后一样，没有免费午餐。
+    </p>
+
+    <h2>四、回到自动扩缩容：三条防抖工程底线</h2>
+    <p>
+      对比完 HPA 与 TCP，为什么一个爱抖、一个稳健就清楚了：HPA 经常用高增益对称地追逐带延迟的平滑指标，而 TCP 用「小步试探、大步避让」的不对称规则把状态向平衡点压缩。落到线上扩缩容配置，守住三条硬数字就够避开绝大多数抖动事故：
+    </p>
+  </div>
+
+  <div class="rules-list">
+    <div class="rule-row">
+      <div class="rule-num">01</div>
+      <div>
+        <strong>增益与端到端延迟反比匹配，禁止在重度平滑上叠激进 PI</strong>
+        <p>先实测总延迟 d = 指标采集周期 + EWMA 半衰期 + Pod 冷启动就绪时间。延迟每翻一倍，环路增益 K<sub>p</sub>、K<sub>i</sub> 必须相应减半，确保增益穿越处的相位裕度保留在 45&deg; 以上；必要时用测量微分项抑制副本增速，而不是盲目缩短同步周期。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">02</div>
+      <div>
+        <strong>设置利用率死区与非对称缩容稳定窗</strong>
+        <p>Kubernetes HPA 默认采用 10% 容忍死区（tolerance = 0.1）与 300 秒缩容稳定窗（scaleDown.stabilizationWindowSeconds），而扩容稳定窗为 0。扩容快追容量、缩容慢退水位，从结构上切断「刚扩完就缩、刚缩完又打满」的对称拉锯。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">03</div>
+      <div>
+        <strong>凡有 maxReplicas / minReplicas 配额封顶，必开积分抗饱和</strong>
+        <p>大促流量把副本顶死在配额上限时，如果控制器继续累加正误差，流量回落后积分器还要花十几个周期才能把历史债吐干净，副本会被白白锁在满额。触顶且误差同号时立刻冻结积分，恢复时间可从数十周期缩回一两个控制周期。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="essay-footer">
+    <div>深入阅读：<a href="../26-feedback-control-timeseries-and-scheduling/">第 26 章 · 反馈控制、时间序列与资源调度</a>（含频域 DFT 去周期与多维装箱推导）</div>
+    <div>本地命令行复算全部实验与 Nyquist 裕度：<code>python3 tools/math_lab.py 26</code></div>
+  </footer>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Theme Toggle ---------- */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '浅色';
+    } else {
+      root.removeAttribute('data-theme');
+      themeBtn.textContent = '深色';
+    }
+    try { localStorage.setItem('pmt-essay-theme', theme); } catch (_) {}
+  }
+  const saved = (function () {
+    try { return localStorage.getItem('pmt-essay-theme'); } catch (_) { return null; }
+  })();
+  if (saved === 'dark') applyTheme('dark');
+  themeBtn.addEventListener('click', function () {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- SVG Helper ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const k in attrs) {
+        node.setAttribute(k, String(attrs[k]));
+      }
+    }
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  /* ========================================================================
+   * FIGURE 1: EWMA (Step + 2 Spikes + Noise)
+   * ====================================================================== */
+  const ewmaSvg = document.getElementById('svg-ewma');
+  const ewmaSlider = document.getElementById('ewmaAlpha');
+  const ewmaVal = document.getElementById('ewmaAlphaVal');
+
+  // Deterministic realistic monitoring series (N = 60 steps: t = 0..59)
+  const EWMA_N = 60;
+  const STEP_T = 18;
+  const SPIKE_1 = 8;
+  const SPIKE_2 = 38;
+  const rawSeries = [];
+  const trueSeries = [];
+  (function buildEwmaData() {
+    let seed = 4219;
+    function nextRand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return (seed / 4294967296) - 0.5;
+    }
+    for (let t = 0; t < EWMA_N; t++) {
+      const base = t < STEP_T ? 100 : 150;
+      trueSeries.push(base);
+      const noise = (nextRand() + nextRand()) * 5.0; // approx triangular [-5, 5]
+      let x = base + noise;
+      if (t === SPIKE_1) x = 164;
+      if (t === SPIKE_2) x = 216;
+      rawSeries.push(x);
+    }
+  })();
+
+  function renderEwma(alpha) {
+    ewmaVal.textContent = alpha.toFixed(alpha === 0.125 ? 3 : 2);
+    const yOut = [];
+    let y = rawSeries[0];
+    for (let t = 0; t < EWMA_N; t++) {
+      y = t === 0 ? rawSeries[0] : alpha * rawSeries[t] + (1 - alpha) * y;
+      yOut.push(y);
+    }
+
+    // Analytical stats
+    const halfLife = Math.log(0.5) / Math.log(1 - alpha);
+    const t90Exact = Math.log(0.1) / Math.log(1 - alpha);
+    const t90Steps = Math.ceil(t90Exact);
+    const suppress = (1 - alpha) * 100;
+    const stdRatio = Math.sqrt(alpha / (2 - alpha));
+
+    document.getElementById('roHalfLife').textContent = halfLife.toFixed(2) + ' 步';
+    document.getElementById('roSuppress').textContent = suppress.toFixed(1) + '%';
+    document.getElementById('roLag').textContent = t90Steps + ' 步（解析 ' + t90Exact.toFixed(1) + '）';
+    document.getElementById('roStdRatio').textContent = stdRatio.toFixed(3) + '×';
+
+    // Highlight matching preset button
+    document.querySelectorAll('[data-ewma]').forEach(function (b) {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.ewma) - alpha) < 0.004);
+    });
+
+    // Draw SVG
+    clearNode(ewmaSvg);
+    const W = 760, H = 280;
+    const m = { l: 48, r: 22, t: 20, b: 36 };
+    const pw = W - m.l - m.r;
+    const ph = H - m.t - m.b;
+    const yMin = 80, yMax = 230;
+    const sx = function (t) { return m.l + (t / (EWMA_N - 1)) * pw; };
+    const sy = function (v) { return m.t + (1 - (v - yMin) / (yMax - yMin)) * ph; };
+
+    // Horizontal gridlines & Y ticks
+    [100, 125, 150, 175, 200, 225].forEach(function (v) {
+      const yy = sy(v);
+      ewmaSvg.appendChild(el('line', {
+        x1: m.l, y1: yy, x2: W - m.r, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      ewmaSvg.appendChild(el('text', {
+        x: m.l - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, v));
+    });
+    // Y axis title
+    ewmaSvg.appendChild(el('text', {
+      x: m.l, y: 12, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, 'QPS'));
+
+    // X axis & ticks
+    ewmaSvg.appendChild(el('line', {
+      x1: m.l, y1: H - m.b, x2: W - m.r, y2: H - m.b,
+      stroke: 'var(--muted)', 'stroke-width': 1
+    }));
+    [0, 10, 18, 30, 40, 50, 59].forEach(function (t) {
+      const xx = sx(t);
+      ewmaSvg.appendChild(el('line', {
+        x1: xx, y1: H - m.b, x2: xx, y2: H - m.b + 4,
+        stroke: 'var(--muted)', 'stroke-width': 1
+      }));
+      ewmaSvg.appendChild(el('text', {
+        x: xx, y: H - m.b + 17, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, 't=' + t));
+    });
+
+    // Step 90% threshold band (145 QPS) & lag marker
+    const tReach = Math.min(EWMA_N - 1, STEP_T + t90Steps);
+    const xStep = sx(STEP_T);
+    const xReach = sx(tReach);
+    const y90 = sy(145);
+    ewmaSvg.appendChild(el('rect', {
+      x: xStep, y: m.t, width: Math.max(2, xReach - xStep), height: ph,
+      fill: 'var(--accent-soft)'
+    }));
+    ewmaSvg.appendChild(el('line', {
+      x1: xStep, y1: y90, x2: xReach, y2: y90,
+      stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '3,3'
+    }));
+    const lagLabelX = (xStep + xReach) / 2;
+    ewmaSvg.appendChild(el('text', {
+      x: Math.min(W - m.r - 50, Math.max(xStep + 34, lagLabelX)),
+      y: m.t + 14, 'text-anchor': 'middle',
+      fill: 'var(--accent)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '90% 滞后 ' + t90Steps + ' 步'));
+
+    // True load step reference
+    const dTrue = 'M ' + sx(0) + ' ' + sy(100) +
+      ' L ' + sx(STEP_T) + ' ' + sy(100) +
+      ' L ' + sx(STEP_T) + ' ' + sy(150) +
+      ' L ' + sx(EWMA_N - 1) + ' ' + sy(150);
+    ewmaSvg.appendChild(el('path', {
+      d: dTrue, fill: 'none', stroke: 'var(--muted)',
+      'stroke-width': 1.3, 'stroke-dasharray': '5,4'
+    }));
+
+    // Raw noisy curve with spikes
+    const dRaw = rawSeries.map(function (v, i) {
+      return (i === 0 ? 'M ' : 'L ') + sx(i).toFixed(1) + ' ' + sy(v).toFixed(1);
+    }).join(' ');
+    ewmaSvg.appendChild(el('path', {
+      d: dRaw, fill: 'none', stroke: 'var(--faint)', 'stroke-width': 1.2
+    }));
+
+    // Spike annotations
+    [SPIKE_1, SPIKE_2].forEach(function (idx, k) {
+      const xSp = sx(idx);
+      const yRawSp = sy(rawSeries[idx]);
+      const yEwSp = sy(yOut[idx]);
+      ewmaSvg.appendChild(el('circle', {
+        cx: xSp, cy: yRawSp, r: 3, fill: 'var(--warn)'
+      }));
+      ewmaSvg.appendChild(el('line', {
+        x1: xSp, y1: yRawSp + 4, x2: xSp, y2: yEwSp - 4,
+        stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '2,2'
+      }));
+      ewmaSvg.appendChild(el('text', {
+        x: xSp + (k === 0 ? 7 : 7), y: yRawSp + 3,
+        fill: 'var(--warn)', 'font-size': 11, 'font-family': 'var(--font-sans)'
+      }, k === 0 ? '毛刺 1' : '毛刺 2'));
+    });
+
+    // EWMA output curve
+    const dEw = yOut.map(function (v, i) {
+      return (i === 0 ? 'M ' : 'L ') + sx(i).toFixed(1) + ' ' + sy(v).toFixed(1);
+    }).join(' ');
+    ewmaSvg.appendChild(el('path', {
+      d: dEw, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.4
+    }));
+
+    // Highlight EWMA value at spike 1
+    ewmaSvg.appendChild(el('circle', {
+      cx: sx(SPIKE_1), cy: sy(yOut[SPIKE_1]), r: 3.5,
+      fill: 'var(--bg)', stroke: 'var(--accent)', 'stroke-width': 2
+    }));
+  }
+
+  ewmaSlider.addEventListener('input', function () {
+    renderEwma(parseFloat(ewmaSlider.value));
+  });
+  document.querySelectorAll('[data-ewma]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const a = parseFloat(btn.dataset.ewma);
+      ewmaSlider.value = String(a);
+      renderEwma(a);
+    });
+  });
+
+  /* ========================================================================
+   * FIGURE 2: Delayed PID Autoscaling (65 cycles, N* = 15, Nyquist PM)
+   * ====================================================================== */
+  const pidSvg = document.getElementById('svg-pid');
+  const pidKpEl = document.getElementById('pidKp');
+  const pidKiEl = document.getElementById('pidKi');
+  const pidKdEl = document.getElementById('pidKd');
+  const pidDelayEl = document.getElementById('pidDelay');
+
+  const PID_PRESETS = {
+    'p':         { kp: 1.50, ki: 0.00, kd: 0.00, d: 0 },
+    'pi-osc':    { kp: 0.65, ki: 0.35, kd: 0.00, d: 4 },
+    'pid-damp':  { kp: 0.65, ki: 0.35, kd: 0.65, d: 4 },
+    'pid-tuned': { kp: 0.35, ki: 0.14, kd: 0.35, d: 4 }
+  };
+
+  function computePhaseMargin(d, kp, ki, kd, gamma) {
+    // Open-loop L(e^jw) = (Kp + Ki * z/(z-1) + Kd * (1 - z^-1)) * gamma * z^-d / (z - (1-gamma))
+    const N = 2400;
+    const wMin = 1e-3, wMax = Math.PI - 1e-3;
+    let prevMag = null;
+    let prevPhase = null;
+    let prevUnwrapped = 0;
+    let unwrapped = 0;
+    let pmDeg = null;
+    for (let i = 0; i <= N; i++) {
+      const w = wMin + (wMax - wMin) * (i / N);
+      const cw = Math.cos(w), sw = Math.sin(w);
+      // z = cw + j sw
+      // P(z) = gamma * e^{-jwd} / ((cw - (1-gamma)) + j sw)
+      const dr = cw - (1 - gamma), di = sw;
+      const dden = dr * dr + di * di;
+      const pRe0 = gamma * dr / dden;
+      const pIm0 = -gamma * sw / dden;
+      const cd = Math.cos(-w * d), sd = Math.sin(-w * d);
+      const pRe = pRe0 * cd - pIm0 * sd;
+      const pIm = pRe0 * sd + pIm0 * cd;
+
+      // C_eff(z) = Kp + Ki * z/(z-1) + Kd * (1 - z^-1)
+      // z/(z-1) = (cw + j sw)/((cw-1) + j sw)
+      const ir = cw - 1, ii = sw;
+      const iden = ir * ir + ii * ii;
+      const iRe = (cw * ir + sw * ii) / iden;
+      const iIm = (sw * ir - cw * ii) / iden;
+      // 1 - z^-1 = (1 - cw) + j sw
+      const cRe = kp + ki * iRe + kd * (1 - cw);
+      const cIm = ki * iIm + kd * sw;
+
+      const lRe = cRe * pRe - cIm * pIm;
+      const lIm = cRe * pIm + cIm * pRe;
+      const mag = Math.hypot(lRe, lIm);
+      const rawPh = Math.atan2(lIm, lRe);
+      if (i === 0) {
+        unwrapped = rawPh > 0 ? rawPh - 2 * Math.PI : rawPh;
+        prevUnwrapped = unwrapped;
+      } else {
+        let diff = rawPh - prevPhase;
+        while (diff > Math.PI) diff -= 2 * Math.PI;
+        while (diff < -Math.PI) diff += 2 * Math.PI;
+        prevUnwrapped = unwrapped;
+        unwrapped += diff;
+      }
+      prevPhase = rawPh;
+      if (i > 0 && prevMag >= 1.0 && mag < 1.0 && pmDeg === null) {
+        const frac = (prevMag - 1.0) / Math.max(prevMag - mag, 1e-12);
+        const phCross = prevUnwrapped + frac * (unwrapped - prevUnwrapped);
+        pmDeg = (Math.PI + phCross) * (180 / Math.PI);
+      }
+      prevMag = mag;
+    }
+    return pmDeg;
+  }
+
+  function simulatePid(kp, ki, kd, d) {
+    const steps = 65;
+    const gamma = 0.5;
+    const nBase = 10.0, nMin = 4.0, nMax = 32.0;
+    let nCurr = nBase;
+    let prevN = nBase;
+    let integ = 0.0;
+    const uHist = [];
+    for (let i = 0; i <= d; i++) uHist.push(nBase);
+
+    const traj = [];
+    const target = [];
+    for (let t = 0; t <= steps; t++) {
+      const nStar = t < 5 ? 10.0 : 15.0;
+      target.push(nStar);
+      traj.push(nCurr);
+
+      const err = nStar - nCurr;
+      const dn = nCurr - prevN;
+      prevN = nCurr;
+
+      const integCand = integ + err;
+      let uRaw = nBase + kp * err + ki * integCand - kd * dn;
+      // Conditional integration anti-windup
+      if ((uRaw > nMax && err > 0) || (uRaw < nMin && err < 0)) {
+        uRaw = nBase + kp * err + ki * integ - kd * dn;
+      } else {
+        integ = integCand;
+      }
+      const uCmd = Math.max(nMin, Math.min(nMax, uRaw));
+      uHist.push(uCmd);
+      const uDelayed = uHist[uHist.length - 1 - d];
+      nCurr = (1 - gamma) * nCurr + gamma * uDelayed;
+    }
+    return { traj: traj, target: target };
+  }
+
+  function renderPid() {
+    const kp = parseFloat(pidKpEl.value);
+    const ki = parseFloat(pidKiEl.value);
+    const kd = parseFloat(pidKdEl.value);
+    const d = parseInt(pidDelayEl.value, 10);
+
+    document.getElementById('pidKpVal').textContent = kp.toFixed(2);
+    document.getElementById('pidKiVal').textContent = ki.toFixed(2);
+    document.getElementById('pidKdVal').textContent = kd.toFixed(2);
+    document.getElementById('pidDelayVal').textContent = String(d);
+
+    const sim = simulatePid(kp, ki, kd, d);
+    const traj = sim.traj;
+    const steps = traj.length - 1;
+
+    let peak = traj[5];
+    let peakIdx = 5;
+    for (let t = 5; t <= steps; t++) {
+      if (traj[t] > peak) { peak = traj[t]; peakIdx = t; }
+    }
+    const overshootPct = Math.max(0, (peak - 15.0) / 5.0 * 100);
+    const finalVal = traj[steps];
+    const finalErr = 15.0 - finalVal;
+
+    let tailMin = Infinity, tailMax = -Infinity;
+    for (let t = 45; t <= steps; t++) {
+      if (traj[t] < tailMin) tailMin = traj[t];
+      if (traj[t] > tailMax) tailMax = traj[t];
+    }
+    const tailAmp = tailMax - tailMin;
+    const pm = computePhaseMargin(d, kp, ki, kd, 0.5);
+    const unstable = tailAmp > 2.5 || (pm !== null && pm < 0);
+
+    const peakEl = document.getElementById('roPidPeak');
+    peakEl.textContent = peak.toFixed(2) + ' 台（+' + overshootPct.toFixed(1) + '%）';
+    peakEl.className = 'ro-v ' + (overshootPct > 60 ? 'warn' : (overshootPct < 5 ? 'teal' : 'accent'));
+
+    const finalEl = document.getElementById('roPidFinal');
+    const signStr = finalErr >= 0 ? '+' : '';
+    finalEl.textContent = finalVal.toFixed(2) + ' 台（误差 ' + signStr + finalErr.toFixed(2) + '）';
+    finalEl.className = 'ro-v ' + (Math.abs(finalErr) > 0.5 ? 'warn' : 'teal');
+
+    const ampEl = document.getElementById('roPidAmp');
+    ampEl.textContent = tailAmp.toFixed(2) + ' 台';
+    ampEl.className = 'ro-v ' + (tailAmp > 1.5 ? 'warn' : 'teal');
+
+    const pmEl = document.getElementById('roPidPm');
+    if (pm === null) {
+      pmEl.textContent = '增益全程 < 1（过阻尼）';
+      pmEl.className = 'ro-v';
+    } else {
+      const verdict = pm < 0 ? '失稳震荡' : (pm < 25 ? '低裕度阻尼' : '稳定收敛');
+      pmEl.textContent = (pm >= 0 ? '+' : '') + pm.toFixed(1) + '° · ' + verdict;
+      pmEl.className = 'ro-v ' + (pm < 0 ? 'warn' : (pm >= 30 ? 'teal' : 'accent'));
+    }
+
+    // Draw SVG
+    clearNode(pidSvg);
+    const W = 760, H = 290;
+    const m = { l: 48, r: 22, t: 22, b: 36 };
+    const pw = W - m.l - m.r;
+    const ph = H - m.t - m.b;
+    const yMin = 4, yMax = 30;
+    const sx = function (t) { return m.l + (t / steps) * pw; };
+    const sy = function (v) { return m.t + (1 - (v - yMin) / (yMax - yMin)) * ph; };
+
+    // Gridlines
+    [5, 10, 15, 20, 25, 30].forEach(function (v) {
+      const yy = sy(v);
+      pidSvg.appendChild(el('line', {
+        x1: m.l, y1: yy, x2: W - m.r, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      pidSvg.appendChild(el('text', {
+        x: m.l - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, v));
+    });
+    pidSvg.appendChild(el('text', {
+      x: m.l, y: 13, fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '副本数 N'));
+
+    // Steady band +-0.5 around 15
+    pidSvg.appendChild(el('rect', {
+      x: sx(5), y: sy(15.5), width: sx(steps) - sx(5), height: sy(14.5) - sy(15.5),
+      fill: 'var(--teal-soft)'
+    }));
+
+    // X axis
+    pidSvg.appendChild(el('line', {
+      x1: m.l, y1: H - m.b, x2: W - m.r, y2: H - m.b,
+      stroke: 'var(--muted)', 'stroke-width': 1
+    }));
+    [0, 5, 15, 25, 35, 45, 55, 65].forEach(function (t) {
+      const xx = sx(t);
+      pidSvg.appendChild(el('line', {
+        x1: xx, y1: H - m.b, x2: xx, y2: H - m.b + 4,
+        stroke: 'var(--muted)', 'stroke-width': 1
+      }));
+      pidSvg.appendChild(el('text', {
+        x: xx, y: H - m.b + 17, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, 't=' + t));
+    });
+
+    // Target step line
+    const dTgt = 'M ' + sx(0) + ' ' + sy(10) +
+      ' L ' + sx(5) + ' ' + sy(10) +
+      ' L ' + sx(5) + ' ' + sy(15) +
+      ' L ' + sx(steps) + ' ' + sy(15);
+    pidSvg.appendChild(el('path', {
+      d: dTgt, fill: 'none', stroke: 'var(--teal)',
+      'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+    pidSvg.appendChild(el('text', {
+      x: W - m.r - 4, y: sy(15) - 6, 'text-anchor': 'end',
+      fill: 'var(--teal)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '目标 N* = 15'));
+
+    // Delay blind zone marker [5, 5+d]
+    if (d > 0) {
+      pidSvg.appendChild(el('rect', {
+        x: sx(5), y: m.t, width: sx(5 + d) - sx(5), height: ph,
+        fill: 'var(--warn-soft)'
+      }));
+      pidSvg.appendChild(el('text', {
+        x: (sx(5) + sx(5 + d)) / 2, y: m.t + 14, 'text-anchor': 'middle',
+        fill: 'var(--warn)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, 'd=' + d));
+    }
+
+    // Trajectory curve
+    const lineColor = unstable ? 'var(--warn)' : 'var(--accent)';
+    const dTraj = traj.map(function (v, i) {
+      const clamped = Math.max(yMin, Math.min(yMax, v));
+      return (i === 0 ? 'M ' : 'L ') + sx(i).toFixed(1) + ' ' + sy(clamped).toFixed(1);
+    }).join(' ');
+    pidSvg.appendChild(el('path', {
+      d: dTraj, fill: 'none', stroke: lineColor, 'stroke-width': 2.3
+    }));
+
+    // Peak marker if overshoot > 0.3
+    if (peak > 15.3) {
+      const px = sx(peakIdx);
+      const py = sy(Math.min(yMax, peak));
+      pidSvg.appendChild(el('circle', {
+        cx: px, cy: py, r: 3.8, fill: 'var(--bg)', stroke: lineColor, 'stroke-width': 2
+      }));
+      pidSvg.appendChild(el('text', {
+        x: Math.min(W - m.r - 45, px + 8), y: Math.max(m.t + 14, py - 4),
+        fill: lineColor, 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, '峰值 ' + peak.toFixed(1)));
+    }
+    // Static offset marker for pure P
+    if (ki === 0 && !unstable && Math.abs(finalErr) > 0.4) {
+      const xEnd = sx(steps);
+      pidSvg.appendChild(el('line', {
+        x1: xEnd - 10, y1: sy(15), x2: xEnd - 10, y2: sy(finalVal),
+        stroke: 'var(--warn)', 'stroke-width': 1.5
+      }));
+      pidSvg.appendChild(el('text', {
+        x: xEnd - 16, y: (sy(15) + sy(finalVal)) / 2 + 4, 'text-anchor': 'end',
+        fill: 'var(--warn)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+      }, '静差 ' + finalErr.toFixed(2)));
+    }
+  }
+
+  function syncPidPresetHighlight() {
+    const kp = parseFloat(pidKpEl.value);
+    const ki = parseFloat(pidKiEl.value);
+    const kd = parseFloat(pidKdEl.value);
+    const d = parseInt(pidDelayEl.value, 10);
+    document.querySelectorAll('#pidPresets [data-preset]').forEach(function (btn) {
+      const p = PID_PRESETS[btn.dataset.preset];
+      const match = Math.abs(p.kp - kp) < 0.01 && Math.abs(p.ki - ki) < 0.01 &&
+        Math.abs(p.kd - kd) < 0.01 && p.d === d;
+      btn.classList.toggle('active', match);
+    });
+  }
+
+  [pidKpEl, pidKiEl, pidKdEl, pidDelayEl].forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      syncPidPresetHighlight();
+      renderPid();
+    });
+  });
+  document.querySelectorAll('#pidPresets [data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const p = PID_PRESETS[btn.dataset.preset];
+      pidKpEl.value = String(p.kp);
+      pidKiEl.value = String(p.ki);
+      pidKdEl.value = String(p.kd);
+      pidDelayEl.value = String(p.d);
+      syncPidPresetHighlight();
+      renderPid();
+    });
+  });
+
+  /* ========================================================================
+   * FIGURE 3: Chiu-Jain TCP Phase Plane (AIMD / AIAD / MIMD, Draggable Start)
+   * ====================================================================== */
+  const ccSvg = document.getElementById('svg-aimd');
+  const ccBetaEl = document.getElementById('ccBeta');
+  const ccBetaVal = document.getElementById('ccBetaVal');
+  const ccPlayBtn = document.getElementById('ccPlay');
+
+  const CAP = 100.0;
+  const MAX_STEPS = 70;
+  const A_INC = 3.5;
+  const D_DEC = 7.0;
+  const U_INC = 1.14;
+
+  const ccState = {
+    mode: 'AIMD',
+    beta: 0.50,
+    startX1: 15.0,
+    startX2: 65.0,
+    shownSteps: 36,
+    timer: null,
+    dragging: false
+  };
+
+  function jainIndex(x1, x2) {
+    const denom = 2 * (x1 * x1 + x2 * x2);
+    return denom > 0 ? ((x1 + x2) * (x1 + x2)) / denom : 1.0;
+  }
+
+  function simulateCc() {
+    let x1 = ccState.startX1;
+    let x2 = ccState.startX2;
+    const pts = [[x1, x2]];
+    const jains = [jainIndex(x1, x2)];
+    const epochs = [0];
+    let ep = 0;
+
+    for (let k = 0; k < MAX_STEPS; k++) {
+      if (x1 + x2 <= CAP) {
+        if (ccState.mode === 'AIMD' || ccState.mode === 'AIAD') {
+          x1 += A_INC;
+          x2 += A_INC;
+        } else {
+          x1 *= U_INC;
+          x2 *= U_INC;
+        }
+      } else {
+        ep += 1;
+        if (ccState.mode === 'AIMD' || ccState.mode === 'MIMD') {
+          x1 *= ccState.beta;
+          x2 *= ccState.beta;
+        } else {
+          x1 = Math.max(2, x1 - D_DEC);
+          x2 = Math.max(2, x2 - D_DEC);
+        }
+      }
+      pts.push([x1, x2]);
+      jains.push(jainIndex(x1, x2));
+      epochs.push(ep);
+    }
+    return { pts: pts, jains: jains, epochs: epochs };
+  }
+
+  // Phase plane geometry constants shared with drag handler
+  const PP = { x0: 54, y0: 24, size: 280 };
+  function ppToSvgX(v) { return PP.x0 + (v / 100) * PP.size; }
+  function ppToSvgY(v) { return PP.y0 + (1 - v / 100) * PP.size; }
+  function svgToPp(svgX, svgY) {
+    const x1 = Math.max(3, Math.min(92, ((svgX - PP.x0) / PP.size) * 100));
+    const x2 = Math.max(3, Math.min(92, (1 - (svgY - PP.y0) / PP.size) * 100));
+    return [x1, x2];
+  }
+
+  function renderCc() {
+    ccBetaVal.textContent = ccState.beta.toFixed(2);
+    document.querySelectorAll('[data-cc-mode]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.ccMode === ccState.mode);
+    });
+    document.querySelectorAll('[data-beta]').forEach(function (b) {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.beta) - ccState.beta) < 0.01);
+    });
+
+    const sim = simulateCc();
+    const kCur = Math.min(ccState.shownSteps, MAX_STEPS);
+    const curPt = sim.pts[kCur];
+    const curJain = sim.jains[kCur];
+    const curEp = sim.epochs[kCur];
+
+    document.getElementById('roCcStep').textContent = kCur + ' / ' + curEp + ' 轮';
+    document.getElementById('roCcRate').textContent = '(' + curPt[0].toFixed(1) + ', ' + curPt[1].toFixed(1) + ') Mbps';
+    const diff = Math.abs(curPt[0] - curPt[1]);
+    const diffEl = document.getElementById('roCcDiff');
+    diffEl.textContent = diff.toFixed(2) + ' Mbps';
+    diffEl.className = 'ro-v ' + (diff < 3 ? 'teal' : (diff > 20 ? 'warn' : ''));
+    document.getElementById('roCcJain').textContent = curJain.toFixed(4);
+    const utilEst = ccState.mode === 'AIMD'
+      ? (((1 + ccState.beta) / 2) * 100).toFixed(0) + '%（理论 (1+b)/2）'
+      : (ccState.mode === 'AIAD' ? '平行往返（不公平）' : '射线伸缩（不公平）');
+    document.getElementById('roCcUtil').textContent = utilEst;
+
+    clearNode(ccSvg);
+
+    /* --- Left Panel: Phase Plane (x1 vs x2) --- */
+    // Grid
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      const gx = ppToSvgX(v), gy = ppToSvgY(v);
+      ccSvg.appendChild(el('line', {
+        x1: gx, y1: PP.y0, x2: gx, y2: PP.y0 + PP.size,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      ccSvg.appendChild(el('line', {
+        x1: PP.x0, y1: gy, x2: PP.x0 + PP.size, y2: gy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      ccSvg.appendChild(el('text', {
+        x: gx, y: PP.y0 + PP.size + 16, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, v));
+      ccSvg.appendChild(el('text', {
+        x: PP.x0 - 8, y: gy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, v));
+    });
+    // Axes
+    ccSvg.appendChild(el('line', {
+      x1: PP.x0, y1: PP.y0 + PP.size, x2: PP.x0 + PP.size, y2: PP.y0 + PP.size,
+      stroke: 'var(--muted)', 'stroke-width': 1.1
+    }));
+    ccSvg.appendChild(el('line', {
+      x1: PP.x0, y1: PP.y0, x2: PP.x0, y2: PP.y0 + PP.size,
+      stroke: 'var(--muted)', 'stroke-width': 1.1
+    }));
+    ccSvg.appendChild(el('text', {
+      x: PP.x0 + PP.size / 2, y: PP.y0 + PP.size + 34, 'text-anchor': 'middle',
+      fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '流 1 速率 x₁ (Mbps)'));
+    ccSvg.appendChild(el('text', {
+      x: 16, y: PP.y0 + PP.size / 2, 'text-anchor': 'middle',
+      transform: 'rotate(-90 16 ' + (PP.y0 + PP.size / 2) + ')',
+      fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '流 2 速率 x₂ (Mbps)'));
+
+    // Overload triangle shade (x1 + x2 > 100)
+    ccSvg.appendChild(el('polygon', {
+      points: ppToSvgX(0) + ',' + ppToSvgY(100) + ' ' +
+              ppToSvgX(100) + ',' + ppToSvgY(100) + ' ' +
+              ppToSvgX(100) + ',' + ppToSvgY(0),
+      fill: 'var(--warn-soft)'
+    }));
+
+    // Efficiency line x1 + x2 = 100
+    ccSvg.appendChild(el('line', {
+      x1: ppToSvgX(0), y1: ppToSvgY(100),
+      x2: ppToSvgX(100), y2: ppToSvgY(0),
+      stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+    ccSvg.appendChild(el('text', {
+      x: ppToSvgX(78), y: ppToSvgY(30),
+      fill: 'var(--warn)', 'font-size': 10.5, 'font-family': 'var(--font-sans)'
+    }, '过载区'));
+
+    // Fairness line x1 = x2
+    ccSvg.appendChild(el('line', {
+      x1: ppToSvgX(0), y1: ppToSvgY(0),
+      x2: ppToSvgX(100), y2: ppToSvgY(100),
+      stroke: 'var(--teal)', 'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+
+    // Optimal point (50, 50)
+    ccSvg.appendChild(el('circle', {
+      cx: ppToSvgX(50), cy: ppToSvgY(50), r: 4.5,
+      fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2
+    }));
+    ccSvg.appendChild(el('text', {
+      x: ppToSvgX(50) + 8, y: ppToSvgY(50) - 8,
+      fill: 'var(--teal)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+    }, '(50,50)'));
+
+    // Trajectory up to kCur
+    const visiblePts = sim.pts.slice(0, kCur + 1);
+    const dPath = visiblePts.map(function (pt, idx) {
+      const cx = ppToSvgX(Math.min(100, Math.max(0, pt[0]))).toFixed(1);
+      const cy = ppToSvgY(Math.min(100, Math.max(0, pt[1]))).toFixed(1);
+      return (idx === 0 ? 'M ' : 'L ') + cx + ' ' + cy;
+    }).join(' ');
+    ccSvg.appendChild(el('path', {
+      d: dPath, fill: 'none',
+      stroke: ccState.mode === 'AIMD' ? 'var(--accent)' : 'var(--warn)',
+      'stroke-width': 1.9
+    }));
+
+    // Current position dot
+    ccSvg.appendChild(el('circle', {
+      cx: ppToSvgX(Math.min(100, curPt[0])),
+      cy: ppToSvgY(Math.min(100, curPt[1])),
+      r: 4, fill: ccState.mode === 'AIMD' ? 'var(--accent)' : 'var(--warn)'
+    }));
+
+    // Draggable start handle
+    const sx0 = ppToSvgX(ccState.startX1);
+    const sy0 = ppToSvgY(ccState.startX2);
+    const handle = el('g', { class: 'svg-drag', id: 'ccStartHandle' });
+    handle.appendChild(el('circle', {
+      cx: sx0, cy: sy0, r: 12, fill: 'transparent'
+    }));
+    handle.appendChild(el('circle', {
+      cx: sx0, cy: sy0, r: 5.5,
+      fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2
+    }));
+    handle.appendChild(el('text', {
+      x: sx0 + 9, y: sy0 + 4,
+      fill: 'var(--ink)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+    }, '起点(' + Math.round(ccState.startX1) + ',' + Math.round(ccState.startX2) + ')'));
+    ccSvg.appendChild(handle);
+
+    /* --- Right Panel: Jain Fairness Index J(k) --- */
+    const JP = { x0: 416, y0: 44, w: 322, h: 240 };
+    ccSvg.appendChild(el('text', {
+      x: JP.x0, y: 26, fill: 'var(--ink)', 'font-size': 12.5, 'font-weight': 600
+    }, 'Jain 公平指数 J(x₁, x₂)'));
+    const jMin = 0.5, jMax = 1.0;
+    const jx = function (k) { return JP.x0 + (k / MAX_STEPS) * JP.w; };
+    const jy = function (v) { return JP.y0 + (1 - (v - jMin) / (jMax - jMin)) * JP.h; };
+
+    [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(function (v) {
+      const yy = jy(v);
+      ccSvg.appendChild(el('line', {
+        x1: JP.x0, y1: yy, x2: JP.x0 + JP.w, y2: yy,
+        stroke: v === 1.0 ? 'var(--teal)' : 'var(--line)',
+        'stroke-width': 1,
+        'stroke-dasharray': v === 1.0 ? '4,3' : ''
+      }));
+      ccSvg.appendChild(el('text', {
+        x: JP.x0 - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, v.toFixed(1)));
+    });
+    ccSvg.appendChild(el('line', {
+      x1: JP.x0, y1: JP.y0 + JP.h, x2: JP.x0 + JP.w, y2: JP.y0 + JP.h,
+      stroke: 'var(--muted)', 'stroke-width': 1
+    }));
+    [0, 20, 40, 60, 70].forEach(function (k) {
+      const xx = jx(k);
+      ccSvg.appendChild(el('text', {
+        x: xx, y: JP.y0 + JP.h + 16, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, k));
+    });
+    ccSvg.appendChild(el('text', {
+      x: JP.x0 + JP.w / 2, y: JP.y0 + JP.h + 36, 'text-anchor': 'middle',
+      fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, '控制步数 k'));
+
+    // Faint preview of full curve
+    const dJFull = sim.jains.map(function (v, idx) {
+      return (idx === 0 ? 'M ' : 'L ') + jx(idx).toFixed(1) + ' ' + jy(v).toFixed(1);
+    }).join(' ');
+    ccSvg.appendChild(el('path', {
+      d: dJFull, fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.4
+    }));
+
+    // Active Jain curve up to kCur
+    const dJCur = sim.jains.slice(0, kCur + 1).map(function (v, idx) {
+      return (idx === 0 ? 'M ' : 'L ') + jx(idx).toFixed(1) + ' ' + jy(v).toFixed(1);
+    }).join(' ');
+    ccSvg.appendChild(el('path', {
+      d: dJCur, fill: 'none',
+      stroke: ccState.mode === 'AIMD' ? 'var(--teal)' : 'var(--warn)',
+      'stroke-width': 2.2
+    }));
+    ccSvg.appendChild(el('circle', {
+      cx: jx(kCur), cy: jy(curJain), r: 4,
+      fill: ccState.mode === 'AIMD' ? 'var(--teal)' : 'var(--warn)'
+    }));
+    ccSvg.appendChild(el('text', {
+      x: Math.min(JP.x0 + JP.w - 42, jx(kCur) + 7),
+      y: Math.max(JP.y0 + 14, jy(curJain) - 6),
+      fill: ccState.mode === 'AIMD' ? 'var(--teal)' : 'var(--warn)',
+      'font-size': 11, 'font-family': 'var(--font-mono)'
+    }, 'J=' + curJain.toFixed(3)));
+  }
+
+  function stopPlay() {
+    if (ccState.timer) {
+      clearInterval(ccState.timer);
+      ccState.timer = null;
+      ccPlayBtn.textContent = '自动走完';
+    }
+  }
+
+  document.querySelectorAll('[data-cc-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stopPlay();
+      ccState.mode = btn.dataset.ccMode;
+      renderCc();
+    });
+  });
+  document.getElementById('ccStep').addEventListener('click', function () {
+    stopPlay();
+    if (ccState.shownSteps < MAX_STEPS) ccState.shownSteps += 1;
+    renderCc();
+  });
+  ccPlayBtn.addEventListener('click', function () {
+    if (ccState.timer) {
+      stopPlay();
+      return;
+    }
+    if (ccState.shownSteps >= MAX_STEPS) ccState.shownSteps = 0;
+    ccPlayBtn.textContent = '暂停';
+    ccState.timer = setInterval(function () {
+      ccState.shownSteps += 1;
+      renderCc();
+      if (ccState.shownSteps >= MAX_STEPS) stopPlay();
+    }, 65);
+  });
+  document.getElementById('ccReset').addEventListener('click', function () {
+    stopPlay();
+    ccState.startX1 = 15.0;
+    ccState.startX2 = 65.0;
+    ccState.shownSteps = 0;
+    renderCc();
+  });
+  ccBetaEl.addEventListener('input', function () {
+    ccState.beta = parseFloat(ccBetaEl.value);
+    renderCc();
+  });
+  document.querySelectorAll('[data-beta]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ccState.beta = parseFloat(btn.dataset.beta);
+      ccBetaEl.value = String(ccState.beta);
+      renderCc();
+    });
+  });
+
+  // Pointer drag on phase plane
+  function clientToSvgPoint(evt) {
+    const rect = ccSvg.getBoundingClientRect();
+    const x = ((evt.clientX - rect.left) / rect.width) * 760;
+    const y = ((evt.clientY - rect.top) / rect.height) * 350;
+    return [x, y];
+  }
+  ccSvg.addEventListener('pointerdown', function (evt) {
+    const pt = clientToSvgPoint(evt);
+    const hx = ppToSvgX(ccState.startX1);
+    const hy = ppToSvgY(ccState.startX2);
+    const insidePlot = pt[0] >= PP.x0 && pt[0] <= PP.x0 + PP.size &&
+      pt[1] >= PP.y0 && pt[1] <= PP.y0 + PP.size;
+    if (Math.hypot(pt[0] - hx, pt[1] - hy) <= 22 || insidePlot) {
+      stopPlay();
+      ccState.dragging = true;
+      ccSvg.setPointerCapture(evt.pointerId);
+      const next = svgToPp(pt[0], pt[1]);
+      ccState.startX1 = next[0];
+      ccState.startX2 = next[1];
+      renderCc();
+    }
+  });
+  ccSvg.addEventListener('pointermove', function (evt) {
+    if (!ccState.dragging) return;
+    const pt = clientToSvgPoint(evt);
+    const next = svgToPp(pt[0], pt[1]);
+    ccState.startX1 = next[0];
+    ccState.startX2 = next[1];
+    renderCc();
+  });
+  ccSvg.addEventListener('pointerup', function () { ccState.dragging = false; });
+  ccSvg.addEventListener('pointercancel', function () { ccState.dragging = false; });
+
+  /* ---------- Initial Render ---------- */
+  renderEwma(parseFloat(ewmaSlider.value));
+  renderPid();
+  renderCc();
+})();
+</script>
+</body>
+</html>

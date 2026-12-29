@@ -1,16 +1,8 @@
 # MATH-13｜现代AI架构与生成｜生成式模型的数学：从变分下界 ELBO、得分匹配到扩散与流匹配
 
-> **一句话**：高维连续生成建模的核心障碍是配分函数 $`Z`$ 不可算；VAE 借变分下界 ELBO 绕开边缘积分，扩散模型借得分函数 $`\nabla_{\mathbf{x}}\log p(\mathbf{x})`$ 消去 $`\log Z`$ 并以多尺度加噪架通低密度断层，流匹配与 Rectified Flow 进一步摆脱弯曲噪声调度，通过线性插值与 Reflow 递归拉直轨道，实现极少步高质量采样。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么能量模型与潜变量模型进入高维连续空间后，最大似然立刻撞上配分函数 $`Z`$ 或后验积分的指数壁垒；
-> - 为什么 VAE 训练必然拆成「重构项」与「KL 项」，且缺少重参数化 $`\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma}\odot\boldsymbol{\epsilon}`$ 会导致梯度方差激增；
-> - 为什么扩散模型的「预测高斯噪声」与去噪得分匹配、Anderson 逆向时间 SDE 和 Fokker-Planck 概率流 ODE 严格等价；
-> - 为什么早期 DDPM 需要上千步迭代，而 Stable Diffusion 3 等流匹配架构只需极少步欧拉积分即可成图，以及单次 1-Rectified Flow 为何仍会因路径交叉而弯曲。
->
-> 阅读路径与实证说明：第 1 章以三个数值障碍引出主线；第 2 章建立推前映射、得分场与连续性方程几何视角；第 3 章推导 ELBO、DSM、逆向 SDE/ODE 与流匹配/Reflow 四条核心定理；第 4 章以纯 Python 标准库复算四组实验；第 5–6 章剖析公开案例、选型示意与直觉 Q&A。文中数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 高维连续生成建模的核心障碍是配分函数 $`Z`$ 不可算；VAE 借变分下界 ELBO 绕开边缘积分，扩散模型借得分函数 $`\nabla_{\mathbf{x}}\log p(\mathbf{x})`$ 消去 $`\log Z`$ 并以多尺度加噪架通低密度断层，流匹配与 Rectified Flow 进一步摆脱弯曲噪声调度，通过线性插值与 Reflow 递归拉直轨道，实现极少步高质量采样。（数值复算见 `calc/13.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（ELBO 恒等式与重参数化）**：对潜变量模型，对数似然恒等于 $`\mathrm{ELBO} + D_{\mathrm{KL}}(q_\phi(\mathbf{z}\mid\mathbf{x}) \| p_\theta(\mathbf{z}\mid\mathbf{x}))`$ [[1]](https://arxiv.org/abs/1312.6114)，最大化 ELBO 同步抬升似然并压缩后验差距。
   - 重参数化将随机性剥离至标准高斯 $`\boldsymbol{\epsilon}`$，实证将梯度方差压低 7.14 倍 [[1]](https://arxiv.org/abs/1312.6114) [[2]](https://arxiv.org/abs/1401.4082)。
@@ -25,15 +17,6 @@
 本篇位于全书「架构、生成与数值」维度中段：承接 [MATH-06](./06-information-theory-entropy-and-kl.md) 的 KL 不对称性与 [MATH-12](./12-high-dimensional-geometry-and-scaling-laws.md) 的高维测度集中，并为 [MATH-14](./14-floating-point-precision-and-numerical-stability.md) 的低精度数值稳定与 [MATH-20](./20-llm-post-training-rlhf-dpo-and-grpo.md) 的 DPO 配分函数消去铺路。
 
 ![从配分函数困境到流匹配，四代生成模型逐步拉直轨道](assets/13-generative-models-vae-diffusion-and-flow/fig-01.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 显式生成、单尺度采样与弯曲扩散为何受阻 | 配分函数 $`Z`$、谷底势垒、欧拉截断误差 | 高维 MLE 失效、多峰锁死、千步延迟 |
-| 第 2 章 | 如何用几何与流体语言统一四代生成模型 | 推前映射、得分场、连续性方程 | 五类家族定位与双峰融合临界值 |
-| 第 3 章 | 核心等价与拉直定理如何严格推导 | ELBO、DSM/Tweedie、Anderson 公式、CFM/Reflow | 重参数化、噪声预测、概率流 ODE |
-| 第 4 章 | 四组机制的精确数值边界如何复算 | 线性高斯、双峰 GMM、VP-ODE vs 1/2-RF | 7.14 倍降方差与单步 2-RF 超越 50 步 VP |
-| 第 5 章 | 从 VAE 到 SD3 落地了哪些数学突破 | 潜空间编码、EDM 预条件、Logit-Normal + MMDiT | CIFAR-10 / ImageNet 基准与选型树 |
-| 第 6 章 | 五大高频直觉误区如何澄清、上线查什么 | 均值模糊、随机纠偏、交叉平均化 | 生成模型八项工程自检表 |
 
 ---
 

@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>为什么 CPU 才 75%，接口 P99 已经超时 · 程序员的数学思维</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #FAFAFA;
+    --ink: #18181B;
+    --ink-soft: #3F3F46;
+    --muted: #52525B;
+    --border: #E4E4E7;
+    --border-strong: #A1A1AA;
+    --accent: #1D4ED8;
+    --accent-soft: rgba(29, 78, 216, 0.10);
+    --danger: #B91C1C;
+    --danger-soft: rgba(185, 28, 28, 0.12);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.10);
+    --wait-bar: #CBD5E1;
+    --grid: #F1F1F4;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --serif: Georgia, "Noto Serif SC", "Songti SC", "STSong", serif;
+  }
+  [data-theme="dark"] {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --ink: #E6EDF3;
+    --ink-soft: #C9D1D9;
+    --muted: #8B949E;
+    --border: #30363D;
+    --border-strong: #484F58;
+    --accent: #58A6FF;
+    --accent-soft: rgba(88, 166, 255, 0.14);
+    --danger: #F85149;
+    --danger-soft: rgba(248, 81, 73, 0.16);
+    --teal: #39C5CF;
+    --teal-soft: rgba(57, 197, 207, 0.14);
+    --wait-bar: #484F58;
+    --grid: #21262D;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Minimal hairline top navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .nav-home {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--ink); text-decoration: none; }
+  .nav-links a.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-sep {
+    color: var(--border-strong);
+    user-select: none;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .theme-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 3px 9px;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .theme-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  /* Editorial single-column layout */
+  .essay {
+    padding: 52px 20px 88px;
+  }
+  .prose {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .essay-kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  .essay-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin: 0 0 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 22px;
+    line-height: 1.38;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 52px 0 16px;
+    color: var(--ink);
+  }
+  p {
+    margin: 0 0 18px;
+    color: var(--ink-soft);
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    color: var(--ink);
+  }
+
+  /* Clean inline & display math without CDN */
+  .math {
+    font-family: var(--serif);
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .math-rm {
+    font-family: var(--serif);
+    font-style: normal;
+  }
+  .eq {
+    margin: 22px 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--grid);
+    border-bottom: 1px solid var(--grid);
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.25;
+  }
+  .frac > .num {
+    border-bottom: 1px solid currentColor;
+    padding: 0 4px 2px;
+  }
+  .frac > .den {
+    padding: 2px 4px 0;
+  }
+
+  /* Calculation block */
+  .calc-steps {
+    margin: 20px 0 24px;
+    padding: 14px 18px;
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .calc-steps .dim { color: var(--muted); }
+  .calc-steps .hot { color: var(--danger); font-weight: 600; }
+
+  /* Embedded interactive figure: only 1px top/bottom hairlines */
+  figure.live-fig {
+    max-width: 760px;
+    margin: 34px auto 38px;
+    padding: 20px 0 18px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .fig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .fig-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fig-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-swatch {
+    width: 11px;
+    height: 11px;
+    display: inline-block;
+  }
+  .leg-line {
+    width: 16px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    display: inline-block;
+  }
+  .leg-line.dashed {
+    border-top-style: dashed;
+  }
+
+  .fig-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  /* Compact controls under SVG */
+  .controls {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--grid);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    font-size: 13px;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-group label {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ctrl-val {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    min-width: 54px;
+    text-align: right;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 148px;
+    height: 4px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: pointer;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+  }
+  .seg button, .btn-plain {
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 4px 10px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .seg button:hover:not(.active), .btn-plain:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .btn-plain {
+    border: 1px solid var(--border);
+  }
+
+  /* Monospace readouts */
+  .readouts {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px 16px;
+    padding: 10px 0 4px;
+    border-top: 1px solid var(--grid);
+  }
+  .ro-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ro-label {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ro-num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ro-num.accent { color: var(--accent); }
+  .ro-num.danger { color: var(--danger); }
+  .ro-num.teal { color: var(--teal); }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Clean data table */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 22px 0 26px;
+    font-size: 14px;
+  }
+  table.data th, table.data td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    font-family: var(--mono);
+  }
+  table.data th:first-child, table.data td:first-child {
+    text-align: left;
+    font-family: var(--sans);
+  }
+  table.data th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12.5px;
+    border-bottom-color: var(--border-strong);
+  }
+  table.data td.hot { color: var(--danger); font-weight: 600; }
+
+  /* Footer */
+  .essay-foot {
+    max-width: 700px;
+    margin: 56px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .essay-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 26px; }
+    h2 { font-size: 19px; }
+    input[type="range"] { width: 120px; }
+    .topbar-inner { padding: 10px 14px; }
+    .essay { padding: 34px 14px 64px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="nav-home" href="../">← 程序员的数学思维</a>
+    <nav class="nav-links" aria-label="互动专栏文章">
+      <a class="active" href="why-75-percent-cpu-breaks-p99.html">75% CPU 与 P99</a>
+      <a href="bloom-filters-and-id-collisions.html">ID 碰撞与 Bloom</a>
+      <a href="why-autoscaling-oscillates.html">扩缩容与 TCP</a>
+      <a href="attention-temperature-and-rope.html">Attention 与 RoPE</a>
+    </nav>
+    <div class="nav-right">
+      <a href="../playground/">计算台</a>
+      <button class="theme-btn" id="themeBtn" type="button">深色</button>
+    </div>
+  </div>
+</header>
+
+<main class="essay">
+  <article>
+    <div class="prose">
+      <p class="essay-kicker">ESSAY 01 · QUEUEING THEORY &amp; SYSTEM PERFORMANCE</p>
+      <h1>为什么 CPU 才 75%，接口 P99 已经超时</h1>
+      <p class="essay-sub">
+        一台满载 100 QPS、空载平均耗时 10 ms 的机器，流量到 75 QPS 时还剩四分之一余量，延迟却不是慢三四成，而是均值 40 ms、P99 飙到 184 ms。背后是排队极点、非工作守恒浪费和跨核同步二次项三条数学约束。
+      </p>
+
+      <p>
+        压测和值班排障里常碰到一种反直觉的监控画面：单机满载能力是每秒 100 次请求，空载时处理一次请求平均只要 10 ms。业务流量涨到每秒 75 次时，CPU 监控稳稳停在 75%，看起来还有 25% 的空闲余量。按线性直觉推算，响应时间顶多从 10 ms 涨到十三四毫秒。
+      </p>
+      <p>
+        真实延迟曲线却完全不是线性。在泊松随机到达、指数服务时间的经典 M/M/1 模型下，利用率 <span class="math">ρ = λ / μ</span> 刚到 0.75，平均响应时间就已经翻到 <strong>40.00 ms</strong>（空载的 4 倍），P99 响应时间冲到 <strong>184.21 ms</strong>（空载均值的 18.4 倍）。如果流量再涨两成到 90 QPS，CPU 依然没打满，平均延迟跳到 100 ms，P99 直接飙到 <strong>460.52 ms</strong>，把 200 ms 或 300 ms 的上游超时线整个击穿。
+      </p>
+      <p>
+        问题出在一个常被忽略的物理事实：<strong>空闲的算力无法存进银行</strong>。这一秒的前 300 ms 里若恰好撞上 35 个请求，最后到达的请求必须排队等前面全部处理完；后 700 ms 里机器哪怕闲了一大半，也帮不到刚才那 300 ms 里已经排上队的请求。当新请求随机抵达时，按 PASTA 性质（Poisson Arrivals See Time Averages），它撞见的系统积压分布正好等于系统在时间轴上的稳态分布。对 M/M/1 队列，稳态在途请求数均值是 <span class="math">L = ρ / (1 − ρ)</span>，代入利特尔法则 <span class="math">W = L / λ</span>，立刻得到平均响应时间：
+      </p>
+
+      <div class="eq">
+        <i>W</i> =
+        <span class="frac"><span class="num"><i>E</i>[<i>S</i>]</span><span class="den">1 − <i>ρ</i></span></span>
+        , &emsp;
+        <i>T</i><sub>p</sub> = <i>W</i> · ln<span class="frac"><span class="num">1</span><span class="den">1 − <i>p</i></span></span>
+        &ensp;⇒&ensp;
+        P99 = <i>W</i> · ln(100) ≈ 4.6052 <i>W</i>
+      </div>
+
+      <p>
+        函数 <span class="math">f(ρ) = 1 / (1 − ρ)</span> 在 <span class="math">ρ = 1</span> 处有一阶极点，它的一阶导数 <span class="math">f'(ρ) = 1 / (1 − ρ)<sup>2</sup></span> 决定了延迟对流量波动的敏感度。在 <span class="math">ρ = 0.50</span> 处斜率只有 4，到 <span class="math">ρ = 0.75</span> 变成 16，到 <span class="math">ρ = 0.80</span> 变成 25，到 <span class="math">ρ = 0.90</span> 已经高达 100。换句话说，利用率跨过 75% 之后，系统已经站在悬崖斜坡上，再叠加一点流量毛刺或突发到达，队尾就会瞬间拖出几百毫秒。
+      </p>
+    </div>
+
+    <!-- Live Figure 1 -->
+    <figure class="live-fig" id="fig1">
+      <div class="fig-head">
+        <span class="fig-title">图 1 · 35 条真实请求的离散排队时间轴与 1/(1−ρ) 延迟极点</span>
+        <div class="fig-legend">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--wait-bar)"></span>排队等待</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>服务处理</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--danger)"></span>总耗时超 200 ms</span>
+        </div>
+      </div>
+
+      <svg class="fig-svg" id="svg-fig1" viewBox="0 0 760 440" role="img" aria-label="离散请求排队甘特图与延迟曲线"></svg>
+
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="f1-lam">到达率 λ (满载 100 QPS)</label>
+          <input id="f1-lam" type="range" min="10" max="95" step="1" value="75" />
+          <span class="ctrl-val" id="f1-lam-val">75 req/s</span>
+        </div>
+        <div class="ctrl-group">
+          <label>到达方差</label>
+          <div class="seg" id="f1-mode">
+            <button type="button" class="active" data-mode="exp">指数到达 (c²=1)</button>
+            <button type="button" data-mode="burst">突发到达 (c²=4)</button>
+          </div>
+        </div>
+        <button type="button" class="btn-plain" id="f1-reseed">换一批请求</button>
+      </div>
+
+      <div class="readouts">
+        <div class="ro-item">
+          <span class="ro-label">利用率 ρ</span>
+          <span class="ro-num" id="f1-rho">75.0%</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">理论均值 W</span>
+          <span class="ro-num accent" id="f1-w">40.0 ms</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">理论 / 近似 P99</span>
+          <span class="ro-num danger" id="f1-p99">184.2 ms</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">35 条样本最大耗时</span>
+          <span class="ro-num" id="f1-max">—</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">极点斜率 1/(1−ρ)²</span>
+          <span class="ro-num teal" id="f1-slope">16.0</span>
+        </div>
+      </div>
+
+      <figcaption>
+        上方为经过 80 次预热后连续截取的 35 条请求真实 Lindley 递推时间轴（单次服务均值 10 ms）；拖动 λ 到 85–95 或切换「突发到达」，可直接看到灰/红色排队段迅速吞没蓝色处理段。
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        试着把上图里的到达率留在 75 req/s，只切换「指数到达」和「突发到达」按钮：平均 CPU 利用率一动未动，依然是 75%，但队伍高度和 P99 立刻翻倍以上。这就是为什么线上做容量压测时，拿恒定间隔发包测出来的“75% CPU 只要 20 ms”到了真实业务流量里会彻底失灵——恒定发包对应 <span class="math">c<sub>a</sub><sup>2</sup> = 0</span>，人为抹掉了随机到达方差。
+      </p>
+
+      <h2>同样 8 核，为什么按 ID 取模分 8 条队列比 1 条共享池慢 14 倍</h2>
+
+      <p>
+        单机多核编程里有个流传很广的写法：既然有 8 个工作线程，为了避免大家抢同一把队列锁，干脆给每个线程配一条本地无锁队列，入口按 <code>request_id % 8</code> 取模分发。从静态算力上看，总能力完全一样——设每个核速率为 <span class="math">μ = 12.5 req/s</span>（单次服务均值 80 ms），8 核合计还是 100 req/s。
+      </p>
+      <p>
+        可只要利用率升到 80%（总到达率 80 req/s），两种拓扑的排队等待时间会拉开接近 <strong>14 倍</strong> 的鸿沟。原因在于“按 ID 提前绑死线程”破坏了排队论里的<strong>工作守恒（Work Conservation）</strong>：当 3 号线程碰巧连续接到两个耗时 250 ms 的慢请求时，它面前的队列迅速排起 6 个人；同一毫秒里，隔壁 5 号线程可能刚干完手头的活正在空转，却无权把 3 号队列里的等待请求偷过来执行。
+      </p>
+      <p>
+        用解析公式可以直接算清这笔账。8 条独立队列相当于 8 个彼此隔离的 M/M/1，每条队列到达率 10 req/s、服务率 12.5 req/s、利用率 0.80，平均排队等待时间为：
+      </p>
+
+      <div class="eq">
+        <i>W</i><sub>q, 分片</sub> =
+        <span class="frac"><span class="num"><i>ρ</i></span><span class="den"><i>μ</i>(1 − <i>ρ</i>)</span></span>
+        =
+        <span class="frac"><span class="num">0.80</span><span class="den">12.5 × 0.20</span></span>
+        = 0.320 s = 320.00 ms
+      </div>
+
+      <p>
+        换成 1 条共享队列喂给 8 个工作线程（M/M/8），只要 8 个核里还有哪怕 1 个空闲，新请求就零等待直接上手；只有当全部 8 个核同时占满时（该概率由 Erlang-C 公式 <span class="math">C(c, cρ)</span> 给出）才会进入等待，而一旦排队，整个系统以 8 倍速 <span class="math">cμ</span> 消化队首：
+      </p>
+
+      <div class="eq">
+        <i>W</i><sub>q, 共享</sub> =
+        <span class="frac"><span class="num"><i>C</i>(<i>c</i>, <i>cρ</i>)</span><span class="den"><i>cμ</i>(1 − <i>ρ</i>)</span></span>
+        &ensp;,&emsp;
+        <i>c</i> = 8, <i>ρ</i> = 0.80 &ensp;⇒&ensp; <i>C</i>(8, 6.4) ≈ 0.4576,&ensp; <i>W</i><sub>q, 共享</sub> = 22.88 ms
+      </div>
+
+      <p>
+        两相一除，<code>320.00 / 22.88 = 13.98</code> 倍。不仅如此，真实服务时间往往不是干净的指数分布，而是“绝大多数 20 ms 的快查询混杂少量 600 ms 的慢查询”，服务时间变异系数平方 <span class="math">c<sub>s</sub><sup>2</sup> = Var(S) / E[S]<sup>2</sup></span> 动辄达到 3 到 6。Kingman VUT 近似指出，一般分布队列的等待时间近似由三项相乘决定：<strong>方差项</strong> <span class="math">(c<sub>a</sub><sup>2</sup> + c<sub>s</sub><sup>2</sup>) / 2</span>、<strong>利用率项</strong>与<strong>服务时间项</strong>。只要 <span class="math">c<sub>s</sub><sup>2</sup></span> 从确定性服务 0 涨到长尾服务 5，同利用率下的排队等待会再被拉大 6 倍。
+      </p>
+    </div>
+
+    <!-- Live Figure 2 -->
+    <figure class="live-fig" id="fig2">
+      <div class="fig-head">
+        <span class="fig-title">图 2 · c 条独立队列 vs 1 条共享工作池（Erlang-C 与 Kingman 方差放大）</span>
+        <div class="fig-legend">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--danger)"></span>独立分片队列</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span>共享工作池 M/M/c</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--teal)"></span>空闲工作核</span>
+        </div>
+      </div>
+
+      <svg class="fig-svg" id="svg-fig2" viewBox="0 0 760 400" role="img" aria-label="独立分片队列与共享工作池对比"></svg>
+
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="f2-rho">利用率 ρ</label>
+          <input id="f2-rho" type="range" min="0.30" max="0.94" step="0.01" value="0.80" />
+          <span class="ctrl-val" id="f2-rho-val">80%</span>
+        </div>
+        <div class="ctrl-group">
+          <label for="f2-cs2">服务方差 c<sub>s</sub>²</label>
+          <input id="f2-cs2" type="range" min="0.0" max="6.0" step="0.2" value="1.0" />
+          <span class="ctrl-val" id="f2-cs2-val">1.0</span>
+        </div>
+        <div class="ctrl-group">
+          <label>工作核数 c</label>
+          <div class="seg" id="f2-c">
+            <button type="button" data-c="4">4 核</button>
+            <button type="button" class="active" data-c="8">8 核</button>
+            <button type="button" data-c="16">16 核</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro-item">
+          <span class="ro-label">独立队列均等等待</span>
+          <span class="ro-num danger" id="f2-wq-shard">320.0 ms</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">共享池均等等待</span>
+          <span class="ro-num accent" id="f2-wq-pool">22.9 ms</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">独立队列慢出倍率</span>
+          <span class="ro-num danger" id="f2-ratio">13.98×</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Erlang-C 排队概率</span>
+          <span class="ro-num" id="f2-ec">45.8%</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">Kingman 方差乘子</span>
+          <span class="ro-num teal" id="f2-vut">1.00×</span>
+        </div>
+      </div>
+
+      <figcaption>
+        固定单核服务均值 E[S] = 80 ms（μ = 12.5 req/s）。左上可见独立分片在部分线程空闲时，另几条队列已经堆积；右侧共享池通过跨核分担把等待压低一个数量级。
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>
+        工程上之所以很多高性能运行时（Go 调度器、Tokio、Java ForkJoinPool）仍保留线程本地队列，但绝不会只用静态取模，而是一定配上 <strong>Work Stealing（工作窃取）</strong>：本地队列用来省掉常态下的锁开销，一旦某个线程变闲，立刻去窃取忙线程队列里的任务，本质上就是用极低成本逼近共享池的工作守恒性质。而当系统里确实混有极慢的长尾请求时，把快慢请求拆池隔离（降低主池的 <span class="math">c<sub>s</sub><sup>2</sup></span>），往往比盲目加机器更立竿见影。
+      </p>
+
+      <h2>为什么 32 核扩到 64 核，总 QPS 反而掉头向下</h2>
+
+      <p>
+        如果说队列极点解释了“为什么不能把单机跑满”，那扩容压测里的另一个常见惨案是：单台 32 核不够用，换上 64 核大机或把数据库并发连接翻倍后，总 QPS 不仅没涨，反而比 32 核时还低了一截。
+      </p>
+      <p>
+        很多人第一反应是搬出 Amdahl 定律：假设程序里有比例 <span class="math">α</span> 的代码必须串行执行，并行加速比 <span class="math">S(N) = N / [1 + α(N − 1)]</span> 会随着核心数 <span class="math">N</span> 单调爬升并趋近于上限 <span class="math">1/α</span>。按 Amdahl 定律，加核最坏也只是收益越来越薄、平着走，绝不会越加越慢。
+      </p>
+      <p>
+        Amdahl 定律漏掉了多核协作里的第二类真实开销：<strong>跨核一致性同步</strong>。当 64 个核高频读写同一条热点记录、同一个全局自旋锁或同一条缓存行时，硬件缓存一致性协议（MESI）或分布式事务协调会在任意两个节点之间触发失效与重传。两两交互的配对数是 <span class="math">N(N − 1)</span>，随并发度呈二次方增长。Neil Gunther 在通用可扩展定律（USL, Universal Scalability Law）中把串行争用系数 <span class="math">α</span> 与成对一致性系数 <span class="math">β</span> 写进了同一个分母：
+      </p>
+
+      <div class="eq">
+        <i>C</i>(<i>N</i>) =
+        <span class="frac">
+          <span class="num"><i>N</i></span>
+          <span class="den">1 + <i>α</i>(<i>N</i> − 1) + <i>β</i><i>N</i>(<i>N</i> − 1)</span>
+        </span>
+        ,&emsp;
+        <span class="frac"><span class="num">d<i>C</i></span><span class="den">d<i>N</i></span></span> = 0
+        &ensp;⇒&ensp;
+        <i>N</i><sup>*</sup> = √<span style="border-top:1px solid currentColor;padding:0 3px;">(1 − <i>α</i>) / <i>β</i></span>
+      </div>
+
+      <p>
+        分母一旦出现二次项 <span class="math">βN(N − 1)</span>，哪怕 <span class="math">β</span> 小到 <code>0.0005</code>（万分之五的成对通信损耗），只要 <span class="math">N</span> 跨过拐点 <span class="math">N<sup>*</sup></span>，分母增速就会彻底压倒分子的线性增长 <span class="math">N</span>。取 <span class="math">α = 0.05, β = 0.0005</span> 算一下：<span class="math">N<sup>*</sup> = √(0.95 / 0.0005) ≈ 43.6</span> 核。32 核时有效加速比是 10.51×，扩到 44 核在 10.74× 见顶，再加到 64 核反而跌回 10.38×——多花的整整一倍硬件预算换来的是负吞吐。
+      </p>
+    </div>
+
+    <!-- Live Figure 3 -->
+    <figure class="live-fig" id="fig3">
+      <div class="fig-head">
+        <span class="fig-title">图 3 · Amdahl 上界 vs Gunther USL 负扩展拐点 N*</span>
+        <div class="fig-legend">
+          <span class="leg-item"><span class="leg-line dashed" style="color:var(--teal)"></span>Amdahl（仅串行 α）</span>
+          <span class="leg-item"><span class="leg-line" style="color:var(--accent)"></span>USL 正扩展区间</span>
+          <span class="leg-item"><span class="leg-line" style="color:var(--danger)"></span>USL 负扩展（越加越慢）</span>
+        </div>
+      </div>
+
+      <svg class="fig-svg" id="svg-fig3" viewBox="0 0 760 330" role="img" aria-label="Amdahl 定律与 USL 可扩展曲线对比"></svg>
+
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="f3-alpha">串行占比 α</label>
+          <input id="f3-alpha" type="range" min="0.00" max="0.20" step="0.005" value="0.05" />
+          <span class="ctrl-val" id="f3-alpha-val">5.0%</span>
+        </div>
+        <div class="ctrl-group">
+          <label for="f3-beta">一致性争用 β</label>
+          <input id="f3-beta" type="range" min="0.0000" max="0.0030" step="0.0001" value="0.0005" />
+          <span class="ctrl-val" id="f3-beta-val">0.0005</span>
+        </div>
+        <div class="ctrl-group">
+          <div class="seg" id="f3-preset">
+            <button type="button" data-a="0.02" data-b="0.0001">无状态服务</button>
+            <button type="button" class="active" data-a="0.05" data-b="0.0005">热点锁数据库</button>
+            <button type="button" data-a="0.08" data-b="0.0018">跨机强一致</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro-item">
+          <span class="ro-label">理论拐点 N*</span>
+          <span class="ro-num danger" id="f3-nstar">43.6 核</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">峰值加速比 C(N*)</span>
+          <span class="ro-num accent" id="f3-cstar">10.74×</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">32 核吞吐</span>
+          <span class="ro-num" id="f3-c32">10.51×</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">64 核吞吐</span>
+          <span class="ro-num" id="f3-c64">10.38×</span>
+        </div>
+        <div class="ro-item">
+          <span class="ro-label">32→64 核变化</span>
+          <span class="ro-num danger" id="f3-delta">-1.2%</span>
+        </div>
+      </div>
+
+      <figcaption>
+        横轴为并发核数 N（1–128），纵轴为相对单核的有效吞吐倍率 C(N)。只要 β &gt; 0，USL 曲线必在 N* = √((1−α)/β) 之后掉头向下；优化思路是先消除共享状态降 β（例如分片、RCU、无锁每核计数），再扩并发。
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h2>落回线上：用利特尔法则三行算清连接池雪崩</h2>
+
+      <p>
+        最后看一个线上最常复发、却几乎每次都能在 10 秒内算清的容量事故。某服务日常 QPS 为 400，单次数据库查询均值 10 ms。按利特尔法则 <span class="math">L = λW</span>，稳态下平均同时占用的数据库连接只有 <code>400 × 0.01 = 4</code> 条。工程师留了一倍余量，把连接池配成 <code>max_conns = 8</code>，上线数月风平浪静。
+      </p>
+      <p>
+        某天一次表结构变更让 5% 的查询走偏了索引，单次耗时涨到 400 ms，另外 95% 的查询依旧保持 10 ms。监控里 P50 延迟几乎没动，看起来只是极少数请求变慢，但连接池却在几秒内全部打满、接口大面积超时。用三行算术就能看清原因：
+      </p>
+
+      <div class="calc-steps">
+        <div>1. 混合后均值耗时：W' = 0.95 × 10 ms + 0.05 × 400 ms = 9.5 + 20.0 = <span class="hot">29.5 ms</span></div>
+        <div>2. 维持 400 QPS 所需在途连接：L' = λ · W' = 400 × 0.0295 = <span class="hot">11.8 条 &gt; 8 条</span></div>
+        <div>3. 8 条连接的硬吞吐天花板：λ<sub>max</sub> = 8 / 0.0295 ≈ <span class="hot">271 QPS &lt; 400 QPS</span> <span class="dim">（每秒净积压 129 个请求）</span></div>
+      </div>
+
+      <p>
+        只要入口到达率持续高于 271 QPS，请求在连接池外面的排队长度就会单调发散；更糟的是，上游超时后发出的重试请求会把 <span class="math">λ</span> 从 400 推向 600 甚至 800，把慢查询拖垮整池演变成全站雪崩。
+      </p>
+
+      <table class="data" aria-label="四个常用工程边界速查">
+        <thead>
+          <tr>
+            <th>工程配置项</th>
+            <th>支配公式</th>
+            <th>失效边界</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>无状态服务 CPU 预警线</td>
+            <td>W ∝ 1/(1−ρ), 斜率 1/(1−ρ)²</td>
+            <td class="hot">ρ &gt; 0.70–0.75</td>
+          </tr>
+          <tr>
+            <td>多核线程派发策略</td>
+            <td>M/M/c vs c×M/M/1 (Erlang-C)</td>
+            <td>静态取模遇慢请求无窃取</td>
+          </tr>
+          <tr>
+            <td>数据库 / 连接池并发上限</td>
+            <td>λ ≤ L<sub>max</sub> / W</td>
+            <td class="hot">按正常均值配池、未防慢查询</td>
+          </tr>
+          <tr>
+            <td>纵向加核 / 锁热点扩容</td>
+            <td>N* = √((1−α)/β)</td>
+            <td class="hot">热点共享状态 β &gt; 0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        因此配置连接池、线程池和限流时，单靠一条静态 QPS 令牌桶并不够——QPS 没涨，只要下游 <span class="math">W</span> 变长，系统照样跨过 <span class="math">L = λW</span> 的红线。生产上更稳妥的做法，是给无状态计算节点留出 25%–35% 的利用率安全带，把快慢请求做队列隔离降低方差 <span class="math">c<sub>s</sub><sup>2</sup></span>，并在入口把速率上限与在途并发上限（in-flight limit）配对使用：下游一慢，立刻在最外层快速拒绝多余并发，把留在池内的请求保在超时线以内。
+      </p>
+    </div>
+  </article>
+
+  <footer class="essay-foot">
+    <div class="essay-foot-row">
+      <span>深入阅读完整证明、网络演算与 LLM 连续批处理算例：<a href="../21-queueing-theory-and-performance/">MATH-21 · 排队论与系统性能数学</a></span>
+      <span>本地复算：<code>python3 tools/math_lab.py 21</code></span>
+    </div>
+    <div class="essay-foot-row">
+      <a href="../">← 返回全书目录</a>
+      <a href="bloom-filters-and-id-collisions.html">下一篇：64 位 ID 什么时候撞车，Bloom Filter 为什么不是哈希越多越准 →</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // --- Theme toggle ---
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeBtn");
+  function applyTheme(t) {
+    if (t === "dark") {
+      root.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "浅色";
+    } else {
+      root.removeAttribute("data-theme");
+      themeBtn.textContent = "深色";
+    }
+  }
+  const savedTheme = (function () {
+    try { return localStorage.getItem("pmt-theme"); } catch (_) { return null; }
+  })();
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", function () {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("pmt-theme", next); } catch (_) {}
+    renderAll();
+  });
+
+  // --- Deterministic PRNG (Mulberry32) ---
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function sampleExp(rng, mean) {
+    let u = rng();
+    if (u < 1e-12) u = 1e-12;
+    return -mean * Math.log(u);
+  }
+
+  // Balanced-mean H2 hyperexponential (exact mean & cv2 > 1)
+  function sampleH2(rng, mean, cv2) {
+    if (cv2 <= 1.0001) return sampleExp(rng, mean);
+    const p = 0.5 * (1 + Math.sqrt((cv2 - 1) / (cv2 + 1)));
+    const m1 = mean / (2 * p);
+    const m2 = mean / (2 * (1 - p));
+    return rng() < p ? sampleExp(rng, m1) : sampleExp(rng, m2);
+  }
+
+  function svgEl(tag, attrs, text) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      for (const k in attrs) el.setAttribute(k, String(attrs[k]));
+    }
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(root).getPropertyValue(name).trim();
+  }
+
+  // =========================================================================
+  // FIGURE 1: 35-request Lindley Gantt timeline + 1/(1-rho) curve
+  // =========================================================================
+  const f1State = { lam: 75, mode: "exp", seed: 159 };
+
+  function renderFig1() {
+    const svg = document.getElementById("svg-fig1");
+    svg.innerHTML = "";
+    const C = {
+      ink: cssVar("--ink"),
+      muted: cssVar("--muted"),
+      border: cssVar("--border"),
+      grid: cssVar("--grid"),
+      accent: cssVar("--accent"),
+      danger: cssVar("--danger"),
+      teal: cssVar("--teal"),
+      wait: cssVar("--wait-bar"),
+      bg: cssVar("--bg"),
+    };
+
+    const mu = 100.0; // req/s -> E[S] = 10 ms
+    const meanS = 10.0; // ms
+    const lam = f1State.lam;
+    const rho = lam / mu;
+    const ca2 = f1State.mode === "burst" ? 4.0 : 1.0;
+    const cs2 = 1.0;
+    const vutFactor = (ca2 + cs2) / 2.0;
+
+    // Theoretical / Kingman metrics
+    const wqMM1 = (rho * meanS) / (1 - rho);
+    const wqEst = wqMM1 * vutFactor;
+    const wEst = meanS + wqEst;
+    // M/M/1 exact P99 = W * ln(100); for bursty G/M/1 tail scales slightly steeper
+    const p99Est = f1State.mode === "exp"
+      ? wEst * Math.log(100)
+      : meanS + wqEst * Math.log(100) * 1.12;
+    const slope = 1 / ((1 - rho) * (1 - rho));
+
+    // Simulate warmup + 35 requests via Lindley recursion
+    const rng = mulberry32(f1State.seed);
+    const warmup = 80;
+    const nShow = 35;
+    const meanA = 1000.0 / lam; // ms
+    let tArr = 0;
+    let tFree = 0;
+    const jobs = [];
+    for (let i = 0; i < warmup + nShow; i++) {
+      const ia = ca2 > 1 ? sampleH2(rng, meanA, ca2) : sampleExp(rng, meanA);
+      tArr += ia;
+      const svc = sampleExp(rng, meanS);
+      const start = Math.max(tArr, tFree);
+      const dep = start + svc;
+      tFree = dep;
+      if (i >= warmup) {
+        jobs.push({ arr: tArr, start: start, dep: dep, wait: start - tArr, svc: svc, total: dep - tArr });
+      }
+    }
+
+    const t0 = jobs[0].arr;
+    let tMax = jobs[jobs.length - 1].dep - t0;
+    let maxTotal = 0;
+    for (const j of jobs) {
+      if (j.total > maxTotal) maxTotal = j.total;
+    }
+    if (tMax < 450) tMax = 450;
+
+    // Update readouts
+    document.getElementById("f1-lam-val").textContent = lam + " req/s";
+    document.getElementById("f1-rho").textContent = (rho * 100).toFixed(1) + "%";
+    document.getElementById("f1-w").textContent = wEst.toFixed(1) + " ms";
+    document.getElementById("f1-p99").textContent = p99Est.toFixed(1) + " ms";
+    document.getElementById("f1-max").textContent = maxTotal.toFixed(1) + " ms";
+    document.getElementById("f1-slope").textContent = slope.toFixed(1);
+
+    // --- Upper panel: Gantt timeline (y: 22..242) ---
+    const padL = 56, padR = 24;
+    const plotW = 760 - padL - padR;
+    const gTop = 24, gH = 210;
+    const rowH = gH / nShow;
+
+    svg.appendChild(svgEl("text", {
+      x: padL, y: 14, fill: C.muted, "font-size": 11.5, "font-family": "var(--sans)"
+    }, "离散请求时间轴（连续 35 条请求 · 从抵达至完成）"));
+
+    // Vertical time gridlines
+    const tickStep = tMax > 1400 ? 400 : (tMax > 700 ? 200 : 100);
+    for (let t = 0; t <= tMax; t += tickStep) {
+      const x = padL + (t / tMax) * plotW;
+      svg.appendChild(svgEl("line", {
+        x1: x, y1: gTop, x2: x, y2: gTop + gH,
+        stroke: C.grid, "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: x, y: gTop + gH + 14, fill: C.muted,
+        "font-size": 10.5, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, t + " ms"));
+    }
+
+    // Y-axis ticks (req #1, #18, #35)
+    [0, 17, 34].forEach(function (idx) {
+      const y = gTop + (idx + 0.5) * rowH + 3;
+      svg.appendChild(svgEl("text", {
+        x: padL - 8, y: y, fill: C.muted,
+        "font-size": 10.5, "text-anchor": "end", "font-family": "var(--mono)"
+      }, "#" + (idx + 1)));
+    });
+
+    // Draw each request bar
+    const barH = Math.max(2.6, rowH - 1.8);
+    jobs.forEach(function (j, idx) {
+      const y = gTop + idx * rowH + (rowH - barH) / 2;
+      const xArr = padL + ((j.arr - t0) / tMax) * plotW;
+      const xStart = padL + ((j.start - t0) / tMax) * plotW;
+      const xDep = padL + ((j.dep - t0) / tMax) * plotW;
+      const over = j.total >= 200;
+
+      if (xStart > xArr + 0.4) {
+        svg.appendChild(svgEl("rect", {
+          x: xArr, y: y, width: xStart - xArr, height: barH,
+          fill: over ? C.danger : C.wait,
+          opacity: over ? 0.85 : 0.9
+        }));
+      }
+      svg.appendChild(svgEl("rect", {
+        x: xStart, y: y, width: Math.max(1.5, xDep - xStart), height: barH,
+        fill: over ? C.danger : C.accent
+      }));
+      // Tiny arrival tick
+      svg.appendChild(svgEl("line", {
+        x1: xArr, y1: y - 0.5, x2: xArr, y2: y + barH + 0.5,
+        stroke: C.ink, "stroke-width": 0.7, opacity: 0.45
+      }));
+    });
+
+    // Bottom axis line for upper panel
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: gTop + gH, x2: padL + plotW, y2: gTop + gH,
+      stroke: C.border, "stroke-width": 1
+    }));
+
+    // --- Lower panel: W(rho) and P99(rho) curve (y: 280..412) ---
+    const cTop = 282, cH = 128;
+    const yMax = 520; // ms cap for clear comparison of 200ms timeout & 460ms @ 90%
+
+    svg.appendChild(svgEl("text", {
+      x: padL, y: cTop - 10, fill: C.muted, "font-size": 11.5
+    }, "延迟随到达率 λ 的极点曲线（截断至 520 ms，红虚线为 200 ms 接口超时线）"));
+
+    // Horizontal grid
+    [0, 100, 200, 300, 400, 500].forEach(function (ms) {
+      const y = cTop + cH - (ms / yMax) * cH;
+      const isTimeout = ms === 200;
+      svg.appendChild(svgEl("line", {
+        x1: padL, y1: y, x2: padL + plotW, y2: y,
+        stroke: isTimeout ? C.danger : C.grid,
+        "stroke-width": isTimeout ? 1.1 : 1,
+        "stroke-dasharray": isTimeout ? "4,4" : ""
+      }));
+      svg.appendChild(svgEl("text", {
+        x: padL - 8, y: y + 3.5,
+        fill: isTimeout ? C.danger : C.muted,
+        "font-size": 10.5, "text-anchor": "end", "font-family": "var(--mono)"
+      }, ms + "ms"));
+    });
+
+    // X-axis ticks: 10..95
+    [10, 30, 50, 70, 75, 80, 90, 95].forEach(function (l) {
+      const x = padL + ((l - 10) / 85) * plotW;
+      svg.appendChild(svgEl("line", {
+        x1: x, y1: cTop + cH, x2: x, y2: cTop + cH + 4,
+        stroke: C.border, "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: x, y: cTop + cH + 17, fill: l === lam ? C.ink : C.muted,
+        "font-weight": l === lam ? "600" : "400",
+        "font-size": 10.5, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, l));
+    });
+    svg.appendChild(svgEl("text", {
+      x: padL + plotW, y: cTop + cH + 17, fill: C.muted,
+      "font-size": 10.5, "text-anchor": "end"
+    }, "λ (req/s)"));
+
+    // Build path for W and P99
+    let dW = "", dP99 = "";
+    for (let l = 10; l <= 95; l += 0.5) {
+      const r = l / mu;
+      const wq = ((r * meanS) / (1 - r)) * vutFactor;
+      const wv = meanS + wq;
+      const p99v = f1State.mode === "exp"
+        ? wv * Math.log(100)
+        : meanS + wq * Math.log(100) * 1.12;
+      const x = padL + ((l - 10) / 85) * plotW;
+      const yW = cTop + cH - (Math.min(wv, yMax) / yMax) * cH;
+      const yP = cTop + cH - (Math.min(p99v, yMax) / yMax) * cH;
+      dW += (dW ? " L " : "M ") + x.toFixed(1) + " " + yW.toFixed(1);
+      dP99 += (dP99 ? " L " : "M ") + x.toFixed(1) + " " + yP.toFixed(1);
+    }
+
+    svg.appendChild(svgEl("path", {
+      d: dP99, fill: "none", stroke: C.danger, "stroke-width": 2
+    }));
+    svg.appendChild(svgEl("path", {
+      d: dW, fill: "none", stroke: C.accent, "stroke-width": 2
+    }));
+
+    // Current lambda cursor
+    const cx = padL + ((lam - 10) / 85) * plotW;
+    const cyW = cTop + cH - (Math.min(wEst, yMax) / yMax) * cH;
+    const cyP = cTop + cH - (Math.min(p99Est, yMax) / yMax) * cH;
+    svg.appendChild(svgEl("line", {
+      x1: cx, y1: cTop, x2: cx, y2: cTop + cH,
+      stroke: C.ink, "stroke-width": 1, "stroke-dasharray": "2,3", opacity: 0.55
+    }));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: cyW, r: 4, fill: C.accent, stroke: C.bg, "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: cyP, r: 4, fill: C.danger, stroke: C.bg, "stroke-width": 1.5 }));
+
+    // Direct curve labels near cursor
+    const labelAnchor = cx > padL + plotW - 110 ? "end" : "start";
+    const dx = labelAnchor === "end" ? -8 : 8;
+    svg.appendChild(svgEl("text", {
+      x: cx + dx, y: Math.max(cTop + 12, cyP - 6),
+      fill: C.danger, "font-size": 11, "font-weight": "600",
+      "text-anchor": labelAnchor, "font-family": "var(--mono)"
+    }, "P99 " + p99Est.toFixed(0) + "ms"));
+    svg.appendChild(svgEl("text", {
+      x: cx + dx, y: Math.min(cTop + cH - 4, cyW + 13),
+      fill: C.accent, "font-size": 11, "font-weight": "600",
+      "text-anchor": labelAnchor, "font-family": "var(--mono)"
+    }, "均值 " + wEst.toFixed(0) + "ms"));
+
+    // Axis frame
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: cTop + cH, x2: padL + plotW, y2: cTop + cH,
+      stroke: C.border, "stroke-width": 1
+    }));
+  }
+
+  // =========================================================================
+  // FIGURE 2: c Sharded Queues vs 1 Shared M/M/c Pool (Erlang-C + Kingman)
+  // =========================================================================
+  const f2State = { rho: 0.80, cs2: 1.0, c: 8 };
+
+  function erlangC(c, rho) {
+    const a = c * rho;
+    // Compute a^k / k! iteratively to avoid overflow
+    let sum = 1.0;
+    let term = 1.0;
+    for (let k = 1; k < c; k++) {
+      term *= a / k;
+      sum += term;
+    }
+    const last = (term * a / c) / (1.0 - rho);
+    return last / (sum + last);
+  }
+
+  function renderFig2() {
+    const svg = document.getElementById("svg-fig2");
+    svg.innerHTML = "";
+    const C = {
+      ink: cssVar("--ink"),
+      muted: cssVar("--muted"),
+      border: cssVar("--border"),
+      grid: cssVar("--grid"),
+      accent: cssVar("--accent"),
+      danger: cssVar("--danger"),
+      teal: cssVar("--teal"),
+      wait: cssVar("--wait-bar"),
+      bg: cssVar("--bg"),
+    };
+
+    const c = f2State.c;
+    const rho = f2State.rho;
+    const cs2 = f2State.cs2;
+    const mu = 12.5; // per-core req/s => E[S] = 80 ms
+    const meanS = 80.0;
+    const vut = (1.0 + cs2) / 2.0; // M/G/c Kingman scaling
+
+    const ec = erlangC(c, rho);
+    const wqShard = (rho * meanS / (1 - rho)) * vut;
+    const wqPool = (ec * meanS / (c * (1 - rho))) * vut;
+    const ratio = wqPool > 1e-9 ? wqShard / wqPool : 1;
+
+    document.getElementById("f2-rho-val").textContent = Math.round(rho * 100) + "%";
+    document.getElementById("f2-cs2-val").textContent = cs2.toFixed(1);
+    document.getElementById("f2-wq-shard").textContent = wqShard.toFixed(1) + " ms";
+    document.getElementById("f2-wq-pool").textContent = wqPool.toFixed(1) + " ms";
+    document.getElementById("f2-ratio").textContent = ratio.toFixed(2) + "×";
+    document.getElementById("f2-ec").textContent = (ec * 100).toFixed(1) + "%";
+    document.getElementById("f2-vut").textContent = vut.toFixed(2) + "×";
+
+    // --- Upper half: Snapshot of c sharded queues (left) vs 1 shared pool (right) ---
+    const topY = 26, topH = 196;
+    const leftX = 24, leftW = 336;
+    const rightX = 400, rightW = 336;
+
+    svg.appendChild(svgEl("text", {
+      x: leftX, y: 14, fill: C.ink, "font-size": 12.5, "font-weight": "600"
+    }, c + " 条独立队列（按 ID 取模）"));
+    svg.appendChild(svgEl("text", {
+      x: rightX, y: 14, fill: C.ink, "font-size": 12.5, "font-weight": "600"
+    }, "1 条共享工作池（M/M/" + c + "）"));
+
+    // Deterministic snapshot of queue depths matching theoretical steady-state distribution
+    // For M/M/1 each lane has Geom(1-rho) total jobs: P(N=0)=1-rho.
+    // To visibly show idle cores next to backed-up cores, sample with fixed seed + rho.
+    const rng = mulberry32(99173 + c * 31);
+    const laneJobs = [];
+    for (let i = 0; i < c; i++) {
+      // Sample geometric total jobs in lane i, amplified gently by vut
+      const u = rng();
+      let n = 0;
+      if (u >= (1 - rho)) {
+        const g = Math.floor(Math.log(1 - (u - (1 - rho)) / rho) / Math.log(rho));
+        n = 1 + Math.max(0, Math.round(g * Math.sqrt(Math.max(0.4, vut))));
+      }
+      laneJobs.push(Math.min(n, 16));
+    }
+    // Guarantee at least one idle lane when rho < 0.90 so non-work-conservation is visually truthful
+    const idleCount = laneJobs.filter(function (v) { return v === 0; }).length;
+    if (idleCount === 0 && rho <= 0.88) laneJobs[c - 2] = 0;
+
+    const rowH = topH / c;
+    const boxH = Math.min(14, rowH - 3);
+    const workerW = 28;
+    const qMaxSlots = 14;
+    const slotW = (leftW - workerW - 64) / qMaxSlots;
+
+    // Draw Left: c independent queues
+    for (let i = 0; i < c; i++) {
+      const y = topY + i * rowH + (rowH - boxH) / 2;
+      const tot = laneJobs[i];
+      const busy = tot > 0;
+      const waiting = Math.max(0, tot - 1);
+
+      // Core label
+      svg.appendChild(svgEl("text", {
+        x: leftX + 26, y: y + boxH - 2, fill: C.muted,
+        "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)"
+      }, "W" + (i + 1)));
+
+      // Worker box
+      svg.appendChild(svgEl("rect", {
+        x: leftX + 32, y: y, width: workerW, height: boxH,
+        fill: busy ? C.accent : "none",
+        stroke: busy ? C.accent : C.teal,
+        "stroke-width": 1.2
+      }));
+      svg.appendChild(svgEl("text", {
+        x: leftX + 32 + workerW / 2, y: y + boxH - 2.5,
+        fill: busy ? C.bg : C.teal,
+        "font-size": 9, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, busy ? "忙" : "闲"));
+
+      // Local queue track
+      const qX = leftX + 32 + workerW + 8;
+      svg.appendChild(svgEl("line", {
+        x1: qX, y1: y + boxH / 2, x2: qX + qMaxSlots * slotW, y2: y + boxH / 2,
+        stroke: C.grid, "stroke-width": 1
+      }));
+      for (let s = 0; s < Math.min(waiting, qMaxSlots); s++) {
+        svg.appendChild(svgEl("rect", {
+          x: qX + s * slotW + 1, y: y + 1, width: Math.max(3, slotW - 2.5), height: boxH - 2,
+          fill: C.danger, opacity: 0.85
+        }));
+      }
+      if (waiting > 0) {
+        svg.appendChild(svgEl("text", {
+          x: qX + Math.min(waiting, qMaxSlots) * slotW + 5, y: y + boxH - 2,
+          fill: C.danger, "font-size": 10, "font-family": "var(--mono)"
+        }, "+" + waiting));
+      }
+    }
+
+    // Center divider
+    svg.appendChild(svgEl("line", {
+      x1: 378, y1: 12, x2: 378, y2: topY + topH + 4,
+      stroke: C.border, "stroke-width": 1
+    }));
+
+    // Draw Right: 1 shared queue feeding c workers
+    // Expected queue length L_q = lambda * W_q = c * rho * (wqPool / meanS)
+    const lqPool = c * rho * (wqPool / meanS);
+    const poolWaiting = Math.min(18, Math.round(lqPool));
+    const busyWorkers = poolWaiting > 0 ? c : Math.min(c, Math.round(c * rho));
+
+    for (let i = 0; i < c; i++) {
+      const y = topY + i * rowH + (rowH - boxH) / 2;
+      const busy = i < busyWorkers;
+      svg.appendChild(svgEl("text", {
+        x: rightX + 26, y: y + boxH - 2, fill: C.muted,
+        "font-size": 10, "text-anchor": "end", "font-family": "var(--mono)"
+      }, "W" + (i + 1)));
+      svg.appendChild(svgEl("rect", {
+        x: rightX + 32, y: y, width: workerW, height: boxH,
+        fill: busy ? C.accent : "none",
+        stroke: busy ? C.accent : C.teal,
+        "stroke-width": 1.2
+      }));
+      svg.appendChild(svgEl("text", {
+        x: rightX + 32 + workerW / 2, y: y + boxH - 2.5,
+        fill: busy ? C.bg : C.teal,
+        "font-size": 9, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, busy ? "忙" : "闲"));
+
+      // Fan-out connector to shared queue rail
+      svg.appendChild(svgEl("line", {
+        x1: rightX + 32 + workerW, y1: y + boxH / 2,
+        x2: rightX + 32 + workerW + 18, y2: y + boxH / 2,
+        stroke: C.border, "stroke-width": 1
+      }));
+    }
+    // Vertical collector bar
+    const railX = rightX + 32 + workerW + 18;
+    const midY = topY + topH / 2;
+    svg.appendChild(svgEl("line", {
+      x1: railX, y1: topY + rowH / 2, x2: railX, y2: topY + topH - rowH / 2,
+      stroke: C.border, "stroke-width": 1.2
+    }));
+    // Shared queue channel
+    const sqX = railX + 14;
+    const sqW = rightX + rightW - sqX;
+    svg.appendChild(svgEl("line", {
+      x1: railX, y1: midY, x2: sqX, y2: midY,
+      stroke: C.accent, "stroke-width": 1.5
+    }));
+    svg.appendChild(svgEl("rect", {
+      x: sqX, y: midY - 12, width: sqW, height: 24,
+      fill: "none", stroke: C.border, "stroke-width": 1
+    }));
+    const pSlotW = (sqW - 8) / 18;
+    for (let s = 0; s < poolWaiting; s++) {
+      svg.appendChild(svgEl("rect", {
+        x: sqX + 4 + s * pSlotW, y: midY - 8,
+        width: Math.max(3, pSlotW - 2), height: 16,
+        fill: C.accent, opacity: 0.88
+      }));
+    }
+    svg.appendChild(svgEl("text", {
+      x: sqX, y: midY - 20, fill: C.muted, "font-size": 11
+    }, "共享队列（Lq = " + lqPool.toFixed(2) + "）"));
+    svg.appendChild(svgEl("text", {
+      x: sqX, y: midY + 30, fill: C.accent, "font-size": 11.5, "font-family": "var(--mono)", "font-weight": "600"
+    }, "空核即刻分担 · 缩短 " + ratio.toFixed(1) + "×"));
+
+    // --- Lower half: W_q vs rho curve for current c and cs2 (y: 262..374) ---
+    const padL = 56, padR = 24;
+    const plotW = 760 - padL - padR;
+    const cTop = 264, cH = 108;
+    // Dynamic Y scale so curve stays readable
+    const refTop = Math.max(400, Math.ceil((wqShard * 1.45) / 100) * 100);
+    const yMax = Math.min(2400, refTop);
+
+    svg.appendChild(svgEl("text", {
+      x: padL, y: cTop - 10, fill: C.muted, "font-size": 11.5
+    }, "不同利用率 ρ 下的平均排队等待 Wq（当前 c = " + c + ", c_s² = " + cs2.toFixed(1) + "）"));
+
+    for (let k = 0; k <= 4; k++) {
+      const v = (yMax * k) / 4;
+      const y = cTop + cH - (v / yMax) * cH;
+      svg.appendChild(svgEl("line", {
+        x1: padL, y1: y, x2: padL + plotW, y2: y,
+        stroke: C.grid, "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: padL - 8, y: y + 3.5, fill: C.muted,
+        "font-size": 10.5, "text-anchor": "end", "font-family": "var(--mono)"
+      }, Math.round(v) + "ms"));
+    }
+
+    [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].forEach(function (r) {
+      const x = padL + ((r - 0.30) / 0.64) * plotW;
+      svg.appendChild(svgEl("text", {
+        x: x, y: cTop + cH + 16, fill: C.muted,
+        "font-size": 10.5, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, Math.round(r * 100) + "%"));
+    });
+
+    let dShard = "", dPool = "";
+    for (let r = 0.30; r <= 0.941; r += 0.01) {
+      const x = padL + ((r - 0.30) / 0.64) * plotW;
+      const ws = (r * meanS / (1 - r)) * vut;
+      const wp = (erlangC(c, r) * meanS / (c * (1 - r))) * vut;
+      const ys = cTop + cH - (Math.min(ws, yMax) / yMax) * cH;
+      const yp = cTop + cH - (Math.min(wp, yMax) / yMax) * cH;
+      dShard += (dShard ? " L " : "M ") + x.toFixed(1) + " " + ys.toFixed(1);
+      dPool += (dPool ? " L " : "M ") + x.toFixed(1) + " " + yp.toFixed(1);
+    }
+    svg.appendChild(svgEl("path", { d: dShard, fill: "none", stroke: C.danger, "stroke-width": 2 }));
+    svg.appendChild(svgEl("path", { d: dPool, fill: "none", stroke: C.accent, "stroke-width": 2 }));
+
+    // Cursor at current rho
+    const cx = padL + ((rho - 0.30) / 0.64) * plotW;
+    const ysCur = cTop + cH - (Math.min(wqShard, yMax) / yMax) * cH;
+    const ypCur = cTop + cH - (Math.min(wqPool, yMax) / yMax) * cH;
+    svg.appendChild(svgEl("line", {
+      x1: cx, y1: cTop, x2: cx, y2: cTop + cH,
+      stroke: C.ink, "stroke-width": 1, "stroke-dasharray": "2,3", opacity: 0.5
+    }));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: ysCur, r: 4, fill: C.danger, stroke: C.bg, "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: ypCur, r: 4, fill: C.accent, stroke: C.bg, "stroke-width": 1.5 }));
+
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: cTop + cH, x2: padL + plotW, y2: cTop + cH,
+      stroke: C.border, "stroke-width": 1
+    }));
+  }
+
+  // =========================================================================
+  // FIGURE 3: Amdahl vs Gunther USL
+  // =========================================================================
+  const f3State = { alpha: 0.05, beta: 0.0005 };
+
+  function usl(n, a, b) {
+    return n / (1 + a * (n - 1) + b * n * (n - 1));
+  }
+  function amdahl(n, a) {
+    return n / (1 + a * (n - 1));
+  }
+
+  function renderFig3() {
+    const svg = document.getElementById("svg-fig3");
+    svg.innerHTML = "";
+    const C = {
+      ink: cssVar("--ink"),
+      muted: cssVar("--muted"),
+      border: cssVar("--border"),
+      grid: cssVar("--grid"),
+      accent: cssVar("--accent"),
+      danger: cssVar("--danger"),
+      teal: cssVar("--teal"),
+      bg: cssVar("--bg"),
+    };
+
+    const a = f3State.alpha;
+    const b = f3State.beta;
+    const maxN = 128;
+
+    const nStar = b > 1e-9 ? Math.sqrt((1 - a) / b) : Infinity;
+    const cStar = isFinite(nStar) ? usl(nStar, a, b) : amdahl(maxN, a);
+    const c32 = usl(32, a, b);
+    const c64 = usl(64, a, b);
+    const deltaPct = ((c64 - c32) / c32) * 100;
+
+    document.getElementById("f3-alpha-val").textContent = (a * 100).toFixed(1) + "%";
+    document.getElementById("f3-beta-val").textContent = b.toFixed(4);
+    document.getElementById("f3-nstar").textContent = isFinite(nStar) ? nStar.toFixed(1) + " 核" : "无拐点 (∞)";
+    document.getElementById("f3-cstar").textContent = cStar.toFixed(2) + "×";
+    document.getElementById("f3-c32").textContent = c32.toFixed(2) + "×";
+    document.getElementById("f3-c64").textContent = c64.toFixed(2) + "×";
+    const dEl = document.getElementById("f3-delta");
+    dEl.textContent = (deltaPct >= 0 ? "+" : "") + deltaPct.toFixed(1) + "%";
+    dEl.className = "ro-num " + (deltaPct < 0 ? "danger" : "teal");
+
+    const padL = 56, padR = 28, padT = 26, padB = 38;
+    const plotW = 760 - padL - padR;
+    const plotH = 330 - padT - padB;
+
+    const amdMax = amdahl(maxN, a);
+    const yMax = Math.max(12, Math.ceil((Math.min(amdMax * 1.15, 60)) / 5) * 5);
+
+    // Y gridlines
+    const ySteps = 5;
+    for (let i = 0; i <= ySteps; i++) {
+      const v = (yMax * i) / ySteps;
+      const y = padT + plotH - (v / yMax) * plotH;
+      svg.appendChild(svgEl("line", {
+        x1: padL, y1: y, x2: padL + plotW, y2: y,
+        stroke: C.grid, "stroke-width": 1
+      }));
+      svg.appendChild(svgEl("text", {
+        x: padL - 8, y: y + 3.5, fill: C.muted,
+        "font-size": 10.5, "text-anchor": "end", "font-family": "var(--mono)"
+      }, v.toFixed(0) + "×"));
+    }
+
+    // X ticks
+    [1, 16, 32, 48, 64, 96, 128].forEach(function (n) {
+      const x = padL + ((n - 1) / (maxN - 1)) * plotW;
+      svg.appendChild(svgEl("line", {
+        x1: x, y1: padT, x2: x, y2: padT + plotH,
+        stroke: (n === 32 || n === 64) ? C.border : C.grid,
+        "stroke-width": 1,
+        "stroke-dasharray": (n === 32 || n === 64) ? "2,3" : ""
+      }));
+      svg.appendChild(svgEl("text", {
+        x: x, y: padT + plotH + 18, fill: (n === 32 || n === 64) ? C.ink : C.muted,
+        "font-weight": (n === 32 || n === 64) ? "600" : "400",
+        "font-size": 10.5, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, n));
+    });
+    svg.appendChild(svgEl("text", {
+      x: padL + plotW, y: padT + plotH + 33, fill: C.muted,
+      "font-size": 10.5, "text-anchor": "end"
+    }, "并发核心数 N"));
+
+    // Ideal linear reference (faint, clipped)
+    const linN = Math.min(maxN, yMax);
+    const xLin = padL + ((linN - 1) / (maxN - 1)) * plotW;
+    const yLin = padT + plotH - (linN / yMax) * plotH;
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: padT + plotH - (1 / yMax) * plotH,
+      x2: xLin, y2: yLin,
+      stroke: C.border, "stroke-width": 1, "stroke-dasharray": "2,4"
+    }));
+    svg.appendChild(svgEl("text", {
+      x: xLin + 5, y: Math.max(padT + 12, yLin + 10),
+      fill: C.muted, "font-size": 10
+    }, "线性理想"));
+
+    // Amdahl dashed curve
+    let dAmd = "";
+    for (let n = 1; n <= maxN; n += 1) {
+      const x = padL + ((n - 1) / (maxN - 1)) * plotW;
+      const v = amdahl(n, a);
+      const y = padT + plotH - (Math.min(v, yMax) / yMax) * plotH;
+      dAmd += (dAmd ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    svg.appendChild(svgEl("path", {
+      d: dAmd, fill: "none", stroke: C.teal, "stroke-width": 1.8, "stroke-dasharray": "5,4"
+    }));
+
+    // USL positive & retrograde segments
+    let dPos = "", dNeg = "";
+    const splitN = isFinite(nStar) ? Math.min(maxN, nStar) : maxN;
+    for (let n = 1; n <= maxN; n += 0.5) {
+      const x = padL + ((n - 1) / (maxN - 1)) * plotW;
+      const v = usl(n, a, b);
+      const y = padT + plotH - (Math.min(v, yMax) / yMax) * plotH;
+      if (n <= splitN + 0.25) {
+        dPos += (dPos ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1);
+      }
+      if (isFinite(nStar) && n >= splitN - 0.25) {
+        dNeg += (dNeg ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1);
+      }
+    }
+    svg.appendChild(svgEl("path", { d: dPos, fill: "none", stroke: C.accent, "stroke-width": 2.4 }));
+    if (dNeg) {
+      svg.appendChild(svgEl("path", { d: dNeg, fill: "none", stroke: C.danger, "stroke-width": 2.4 }));
+    }
+
+    // Mark N* if inside [1, 128]
+    if (isFinite(nStar) && nStar >= 1 && nStar <= maxN) {
+      const xS = padL + ((nStar - 1) / (maxN - 1)) * plotW;
+      const yS = padT + plotH - (Math.min(cStar, yMax) / yMax) * plotH;
+      svg.appendChild(svgEl("line", {
+        x1: xS, y1: yS, x2: xS, y2: padT + plotH,
+        stroke: C.danger, "stroke-width": 1.1, "stroke-dasharray": "3,3"
+      }));
+      svg.appendChild(svgEl("circle", {
+        cx: xS, cy: yS, r: 4.5, fill: C.danger, stroke: C.bg, "stroke-width": 1.5
+      }));
+      const anchor = xS > padL + plotW - 140 ? "end" : "start";
+      const dx = anchor === "end" ? -8 : 8;
+      svg.appendChild(svgEl("text", {
+        x: xS + dx, y: Math.max(padT + 14, yS - 10),
+        fill: C.danger, "font-size": 11, "font-weight": "600",
+        "text-anchor": anchor, "font-family": "var(--mono)"
+      }, "拐点 N* = " + nStar.toFixed(1) + " (峰值 " + cStar.toFixed(2) + "×)"));
+    }
+
+    // Highlight N=32 and N=64 dots
+    [32, 64].forEach(function (n) {
+      const x = padL + ((n - 1) / (maxN - 1)) * plotW;
+      const v = usl(n, a, b);
+      const y = padT + plotH - (Math.min(v, yMax) / yMax) * plotH;
+      const col = (n === 64 && v < c32) ? C.danger : C.ink;
+      svg.appendChild(svgEl("circle", {
+        cx: x, cy: y, r: 3.5, fill: col, stroke: C.bg, "stroke-width": 1.2
+      }));
+      svg.appendChild(svgEl("text", {
+        x: x, y: y + 16, fill: col,
+        "font-size": 10, "text-anchor": "middle", "font-family": "var(--mono)"
+      }, v.toFixed(1) + "×"));
+    });
+
+    // Bottom axis
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH,
+      stroke: C.border, "stroke-width": 1
+    }));
+  }
+
+  // --- Wire controls ---
+  document.getElementById("f1-lam").addEventListener("input", function (e) {
+    f1State.lam = Number(e.target.value);
+    renderFig1();
+  });
+  document.querySelectorAll("#f1-mode button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#f1-mode button").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      f1State.mode = btn.dataset.mode;
+      renderFig1();
+    });
+  });
+  document.getElementById("f1-reseed").addEventListener("click", function () {
+    f1State.seed = (f1State.seed + 7919) >>> 0;
+    renderFig1();
+  });
+
+  document.getElementById("f2-rho").addEventListener("input", function (e) {
+    f2State.rho = Number(e.target.value);
+    renderFig2();
+  });
+  document.getElementById("f2-cs2").addEventListener("input", function (e) {
+    f2State.cs2 = Number(e.target.value);
+    renderFig2();
+  });
+  document.querySelectorAll("#f2-c button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#f2-c button").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      f2State.c = Number(btn.dataset.c);
+      renderFig2();
+    });
+  });
+
+  const f3AlphaEl = document.getElementById("f3-alpha");
+  const f3BetaEl = document.getElementById("f3-beta");
+  f3AlphaEl.addEventListener("input", function (e) {
+    f3State.alpha = Number(e.target.value);
+    document.querySelectorAll("#f3-preset button").forEach(function (b) { b.classList.remove("active"); });
+    renderFig3();
+  });
+  f3BetaEl.addEventListener("input", function (e) {
+    f3State.beta = Number(e.target.value);
+    document.querySelectorAll("#f3-preset button").forEach(function (b) { b.classList.remove("active"); });
+    renderFig3();
+  });
+  document.querySelectorAll("#f3-preset button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("#f3-preset button").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      f3State.alpha = Number(btn.dataset.a);
+      f3State.beta = Number(btn.dataset.b);
+      f3AlphaEl.value = f3State.alpha;
+      f3BetaEl.value = f3State.beta;
+      renderFig3();
+    });
+  });
+
+  function renderAll() {
+    renderFig1();
+    renderFig2();
+    renderFig3();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

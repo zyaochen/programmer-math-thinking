@@ -1,16 +1,8 @@
 # MATH-09｜优化与随机逼近｜不动点与压缩映射定理：Banach 迭代为何必然收敛
 
-> **一句话**：把方程求解改写为迭代 $`x_{k+1} = T(x_k)`$ 后，决定系统必然收敛还是发散失控的数学开关只有一个——算子 $`T`$ 在某个完备度量空间与匹配范数下，是否满足严格压缩条件 $`d(T(x), T(y)) \le \gamma d(x, y)`$（$`\gamma \in [0, 1)`$）。
->
-> 🎯 **这篇解决什么问题**：
-> - 为什么计算器输入任意实数反复按 cos 键都会锁死在 0.739085，而线性迭代 $`x_{k+1} = 1.2 x_k - 0.2`$ 离解仅差 0.05 却会逐轮逃逸；
-> - 为什么 Google PageRank 必须加入阻尼因子 $`d = 0.85`$，从而在十亿级网页图上仅跑几十轮就能锁定唯一排序；
-> - 为什么矩阵范数 $`\|\mathbf{M}\|_\infty = 4.5 > 1`$ 时线性迭代 $`\mathbf{x}_{k+1} = \mathbf{M}\mathbf{x}_k + \mathbf{b}`$ 仍可能收敛，真正充要的判据为何是谱半径 $`\rho(\mathbf{M}) < 1`$；
-> - 为什么强化学习中「最优价值依赖下一步最优价值」的贝尔曼最优方程不会陷入死循环，且只需在 $`\ell_\infty`$ 范数下三步即可证出值迭代必然收敛到唯一最优值 $`\mathbf{v}^*`$。
->
-> 阅读路径与实证说明：第 1 章以三个跨领域现象引出不动点视角；第 2–3 章建立完备度量空间、蛛网几何、谱半径判据与 Banach 不动点定理完整证明，并严格推导贝尔曼期望与最优算子的 $`\ell_\infty`$ 压缩性；第 4 章用纯 Python 标准库给出五组数值实证；第 5–6 章剖析公开案例、构造分布式反馈震荡示意，并以直觉 Q&A 与自检表收口。所有数值均经脚本复算，公开资料核对于 2026 年 12 月。
+> 把方程求解改写为迭代 $`x_{k+1} = T(x_k)`$ 后，决定系统必然收敛还是发散失控的数学开关只有一个——算子 $`T`$ 在某个完备度量空间与匹配范数下，是否满足严格压缩条件 $`d(T(x), T(y)) \le \gamma d(x, y)`$（$`\gamma \in [0, 1)`$）。（数值复算见 `calc/09.py`）
 
-## 导读 · 先给结论
+## 核心结论
 
 - **结论 1（Banach 压缩映射的四个确定性红利）**：在完备度量空间 $`(\mathcal{X}, d)`$ 上，只要自映射 $`T: \mathcal{X} \to \mathcal{X}`$ 满足统一压缩率 $`\gamma \in [0, 1)`$，Banach 不动点定理一次性担保存在性、唯一性、任意初值出发的 $`\gamma^k`$ 几何收敛速度，以及可直接计算的先验与后验误差界 [[1]](https://doi.org/10.4064/fm-3-1-133-181) [[4]](https://www.wiley.com/en-us/Introductory+Functional+Analysis+with+Applications-p-9780471504597)。
 - **结论 2（完备性与严格小于 1 缺一不可）**：把压缩条件放宽为 $`d(T(x), T(y)) < d(x, y)`$（缺少统一上界 $`\gamma < 1`$），或去掉完备性（如有理数域 $`\mathbb{Q}`$ 逼近 $`\sqrt{2}`$ 的柯西列），不动点存在性都会失效 [[5]](https://books.google.com/books?id=kwqzPAAACAAJ)。
@@ -22,15 +14,6 @@
 本篇位于全书「收敛与优化（Convergence & Optimization）」维度中段：承接 [MATH-08](./08-convex-optimization-duality-and-curvature.md) 的确定性凸优化，将收敛分析升维至一般度量空间与非线性算子，既为 [MATH-10](./10-stochastic-approximation-and-modern-optimizers.md) 的含噪随机逼近提供确定性骨架，又深度吸收赵世钰《Mathematical Foundations of Reinforcement Learning》第 3 章与附录 C 的证明框架 [[2]](https://doi.org/10.1007/978-981-97-3944-8) [[3]](https://github.com/MathFoundationRL/Book-Mathematical-Foundation-of-Reinforcement-Learning)，直通 [MATH-17](./17-mdp-bellman-equations-and-dp.md) 的动态规划算法。
 
 ![从不动点迭代到深度平衡，四大核心算法共享压缩收敛地基](assets/09-fixed-points-and-contraction-mapping/fig-01.svg)
-
-| 章节 | 回答的核心问题 | 关键数学工具 | 工程 / AI 落点 |
-|---|---|---|---|
-| 第 1 章 | 看似无关的迭代为何共享收敛开关 | 迭代动力学、阻尼、递归方程 | cos 求根、PageRank、RL 价值估计 |
-| 第 2 章 | 如何定义完备空间、压缩与范数匹配 | 度量空间、柯西列、蛛网图、谱半径 | 识别非正规阵假警报、选对收敛范数 |
-| 第 3 章 | Banach 与 Bellman 压缩如何严密证出 | 三角不等式、Gelfand 公式、$`\max`$ 非扩张 | 先验/后验停机界、$`\mathcal{T}^*`$ 唯一最优解 |
-| 第 4 章 | 五组核心机制的精确数值边界是什么 | 1D/牛顿、4 节点图、3×3 阵、4 状态 MDP | 实证后验界紧度、有理数非完备反例 |
-| 第 5 章 | 真实系统与前沿 AI 如何落地或踩坑 | 谷歌矩阵、隐函数定理、单调算子、松弛法 | PageRank、DEQ/MON、分布式反馈防震荡 |
-| 第 6 章 | 高频直觉误区如何澄清、上线查什么 | 弱压缩反例、$`\ell_\infty`$ vs $`\ell_2`$、噪点边界 | 五问 Q&A 与八项迭代收敛诊断自检表 |
 
 ---
 
