@@ -2,8 +2,8 @@
 """Run the zero-dependency Python verification scripts for 《程序员的数学思维》.
 
 Usage:
-  python3 tools/math_lab.py list        # list all 20 chapter scripts
-  python3 tools/math_lab.py 01 17 20    # run selected chapters
+  python3 tools/math_lab.py list        # list all 26 chapter scripts
+  python3 tools/math_lab.py 01 17 26    # run selected chapters
   python3 tools/math_lab.py --all       # run every chapter script and report summary
 """
 
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         nargs="*",
         help="Chapter numbers (e.g. 01 17 20) or 'list'",
     )
-    parser.add_argument("--all", action="store_true", help="Run all 20 chapter scripts")
+    parser.add_argument("--all", action="store_true", help="Run all 26 chapter scripts")
     parser.add_argument(
         "--quiet",
         action="store_true",

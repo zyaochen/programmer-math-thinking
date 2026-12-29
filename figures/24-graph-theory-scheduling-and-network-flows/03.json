@@ -1,0 +1,86 @@
+{
+  "type": "matrix_diff",
+  "badge": "MATH-24",
+  "title": "五大图算法以不同数学不变量换取对应复杂度边界",
+  "subtitle": "从依赖排序、强连通分量、最短路、最小生成树到网络流的统一机理对照",
+  "width": 980,
+  "name_col_title": "算法族",
+  "name_col_width": 175,
+  "columns": ["核心数学不变量", "时间复杂度", "典型失效边界", "核心工程落点"],
+  "col_weights": [1.35, 0.85, 1.15, 1.15],
+  "rows": [
+    {
+      "name": "Kahn + CPM",
+      "subtitle": "DAG 拓扑与最长路",
+      "badge": "O(V+E)",
+      "tone": "blue",
+      "cells": [
+        "零入度点无未满足前置；ES/LS 差定 slack",
+        "O(V + E)",
+        "存在任意有向环则队列提前清空（输出 < V）",
+        "Bazel/CI 构建调度、流水线工期压缩"
+      ]
+    },
+    {
+      "name": "Tarjan SCC",
+      "subtitle": "单趟 DFS 缩点",
+      "badge": "O(V+E)",
+      "tone": "teal",
+      "cells": [
+        "low[u]==disc[u] 唯一标识 SCC 根；on_stack 隔断横叉边",
+        "O(V + E)",
+        "漏判 on_stack 会把跨组件横叉边误吸进同一环",
+        "微服务循环依赖治理、数据库等待图死锁"
+      ]
+    },
+    {
+      "name": "Dijkstra / A*",
+      "subtitle": "贪心最优前缀",
+      "badge": "w ≥ 0",
+      "tone": "green",
+      "cells": [
+        "非负权保出堆即最优；A* 需可采纳 h(n)≤h*(n)",
+        "O((V+E) log V)",
+        "出现负权边击穿已锁集合；h 过估丢最优路",
+        "OSPF 链路状态路由、地图与网游寻路"
+      ]
+    },
+    {
+      "name": "Bellman-Ford",
+      "subtitle": "边松弛不动点",
+      "badge": "可负权",
+      "tone": "amber",
+      "cells": [
+        "第 k 轮锁定 ≤k 跳最短路；第 |V| 轮仍松弛 ⇔ 负环",
+        "O(V E)",
+        "稠密大图中 O(VE) 开销高，需按需切 SPFA/势能重赋权",
+        "距离矢量路由、外汇对数权套利检测"
+      ]
+    },
+    {
+      "name": "Prim / Kruskal",
+      "subtitle": "最小生成树",
+      "badge": "割性质",
+      "tone": "purple",
+      "cells": [
+        "跨任意割的最小权边必属某棵 MST（切割性质）",
+        "O(E log V)",
+        "仅限无向连通图；有向最小树形图需朱-刘算法",
+        "机房骨干网光纤布线、低成本广播树"
+      ]
+    },
+    {
+      "name": "EK / Dinic",
+      "subtitle": "残量增广最大流",
+      "badge": "强对偶",
+      "tone": "ink",
+      "cells": [
+        "残量图无 S→T 增广路 ⇔ 流值等于最小割容量",
+        "EK: O(VE²)\nDinic: O(V²E)",
+        "朴素 DFS 无步长约束在 U=10⁶ 病态图需 2×10⁶ 步",
+        "B4 跨区 WAN 带宽分配、Firmament 调度、二分匹配"
+      ]
+    }
+  ],
+  "note": "跨章视角：Bellman-Ford 逐轮松弛是热带半环 (min, +) 上的不动点迭代（呼应 MATH-09）；最大流最小割则是线性规划强对偶在全幺模矩阵上的整数特例（呼应 MATH-08）。"
+}

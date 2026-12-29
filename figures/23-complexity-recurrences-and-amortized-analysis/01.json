@@ -1,0 +1,109 @@
+{
+  "type": "decision_tree",
+  "badge": "MATH-23",
+  "title": "按递推主导层、势能守恒与块模型选对复杂度分析工具",
+  "subtitle": "从内存单步 RAM 模型到外存块 I/O 与 RUM 三轴权衡的诊断路线",
+  "nodes": [
+    {
+      "id": "root",
+      "kind": "question",
+      "label": "性能瓶颈落在哪类操作结构？",
+      "detail": "先区分递归拆解、突发均摊还是外存块访存",
+      "tone": "ink"
+    },
+    {
+      "id": "q_rec",
+      "kind": "question",
+      "label": "分治递推 T(n) = aT(n/b) + f(n)",
+      "detail": "比较叶节点数 n^(log_b a) 与合并项 f(n)",
+      "tone": "blue"
+    },
+    {
+      "id": "q_seq",
+      "kind": "question",
+      "label": "连续操作含低频高价扩容/合并",
+      "detail": "单步最坏 O(n)，但长期均摊可能为 O(1)",
+      "tone": "teal"
+    },
+    {
+      "id": "q_io",
+      "kind": "question",
+      "label": "数据超过内存 M，瓶颈在磁盘/SSD 块 I/O",
+      "detail": "按块大小 B 计次，而非按单条比较计次",
+      "tone": "purple"
+    },
+    {
+      "id": "rec_master",
+      "kind": "recommend",
+      "label": "主定理 / Akra-Bazzi",
+      "detail": "判定叶主导、各层均衡或根主导，再核常数拐点",
+      "tone": "green"
+    },
+    {
+      "id": "seq_pot",
+      "kind": "recommend",
+      "label": "Tarjan 势能法",
+      "detail": "构造非负 Φ(D_i)，确保扩缩容留滞回区 (如 1/4 缩容)",
+      "tone": "green"
+    },
+    {
+      "id": "io_rum",
+      "kind": "recommend",
+      "label": "外存模型 + RUM 前沿",
+      "detail": "读多选 B+Tree，写多选 LSM-Tree 并配 Bloom 过滤",
+      "tone": "green"
+    },
+    {
+      "id": "anti",
+      "kind": "antipattern",
+      "label": "反模式：只看大 O 忽略常数与滞回",
+      "detail": "小数组硬套归并或 1/2 缩容抖动都会在线上退化",
+      "tone": "red"
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "q_rec",
+      "label": "分治拆解",
+      "tone": "blue"
+    },
+    {
+      "from": "root",
+      "to": "q_seq",
+      "label": "序列操作",
+      "tone": "teal"
+    },
+    {
+      "from": "root",
+      "to": "q_io",
+      "label": "外存落盘",
+      "tone": "purple"
+    },
+    {
+      "from": "q_rec",
+      "to": "rec_master",
+      "label": "等比/多路拆解",
+      "tone": "green"
+    },
+    {
+      "from": "q_seq",
+      "to": "seq_pot",
+      "label": "可攒势能",
+      "tone": "green"
+    },
+    {
+      "from": "q_seq",
+      "to": "anti",
+      "label": "边界往复无缓冲",
+      "tone": "red"
+    },
+    {
+      "from": "q_io",
+      "to": "io_rum",
+      "label": "权衡 R/U/M",
+      "tone": "green"
+    }
+  ],
+  "note": "工程口诀：先定计算模型（RAM 还是块 I/O），再选渐近或势能工具，最后查常数与边界抖动。"
+}

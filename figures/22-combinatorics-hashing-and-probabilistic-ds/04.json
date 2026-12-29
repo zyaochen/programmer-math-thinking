@@ -1,0 +1,40 @@
+{
+  "type": "math_matrix",
+  "badge": "MATH-22",
+  "mode": "heatmap",
+  "title": "Count-Min Sketch 跨行取 min，让冷键避开热点碰撞",
+  "subtitle": "d = 4 × w = 10 计数矩阵实测：查询 cold_x（真值 12）四行探针读数 [52, 272, 85, 12]，取最小值恰好还原 12",
+  "grids": [
+    {
+      "row_labels": ["h0(x)", "h1(x)", "h2(x)", "h3(x)"],
+      "col_labels": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      "values": [
+        [15, 0, 63, 0, 85, 5, 0, 680, 52, 0],
+        [0, 0, 0, 272, 18, 70, 85, 8, 22, 425],
+        [0, 0, 0, 0, 85, 0, 0, 443, 265, 107],
+        [70, 0, 85, 18, 420, 12, 0, 0, 0, 295]
+      ],
+      "marks": [
+        ["", "", "", "", "", "", "", "热", "●", ""],
+        ["", "", "", "撞", "", "", "", "", "", "热"],
+        ["", "", "", "", "●", "", "", "热", "热", ""],
+        ["", "", "", "", "热", "★", "", "", "", "热"]
+      ],
+      "cell_tones": [
+        [null, null, null, null, null, null, null, null, "amber", null],
+        [null, null, null, "red", null, null, null, null, null, null],
+        [null, null, null, null, "amber", null, null, null, null, null],
+        [null, null, null, null, null, "green", null, null, null, null]
+      ],
+      "tone": "blue"
+    }
+  ],
+  "note": {
+    "title": "为什么取 min 而不是取 mean",
+    "lines": [
+      "非负流碰撞只会单边推高计数：h1 行与热点 hot_B (260) 同桶推高至 272；取均值受拖累成 105.3，min(52, 272, 85, 12) = 12 剔除污染。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Cormode & Muthukrishnan (2005) 与 calc/22.py 10 键示例矩阵"
+}

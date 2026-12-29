@@ -1,0 +1,85 @@
+{
+  "type": "math_plot",
+  "badge": "MATH-25",
+  "title": "安全强度升至 256 位，RSA 密钥膨胀为 ECC 的 30 倍",
+  "subtitle": "NIST SP 800-57 Part 1 Rev.5 Table 2 等价安全强度下的推荐密钥位宽对照",
+  "x_range": [60, 300],
+  "y_range": [0, 16000],
+  "x_label": "等效安全强度（bit）",
+  "y_label": "推荐密钥位宽（bit）",
+  "curves": [
+    {
+      "label": "RSA 模数位宽（受亚指数 GNFS 分解约束）",
+      "tone": "red",
+      "markers": true,
+      "points": [
+        [80, 1024],
+        [112, 2048],
+        [128, 3072],
+        [192, 7680],
+        [256, 15360]
+      ]
+    },
+    {
+      "label": "ECC 密钥位宽（受指数级 O(√n) BSGS/ρ 约束）",
+      "tone": "blue",
+      "markers": true,
+      "points": [
+        [80, 160],
+        [112, 224],
+        [128, 256],
+        [192, 384],
+        [256, 512]
+      ]
+    }
+  ],
+  "vlines": [
+    {
+      "x": 128,
+      "label": "主流 128-bit 档",
+      "tone": "amber"
+    }
+  ],
+  "annotations": [
+    {
+      "x": 112,
+      "y": 2048,
+      "dx": -56,
+      "dy": -46,
+      "text": "2048 vs 224 (9.14×)",
+      "tone": "slate"
+    },
+    {
+      "x": 128,
+      "y": 3072,
+      "dx": 78,
+      "dy": -52,
+      "text": "3072 vs 256 (12.0×)",
+      "tone": "amber"
+    },
+    {
+      "x": 192,
+      "y": 7680,
+      "dx": -72,
+      "dy": -44,
+      "text": "7680 vs 384 (20.0×)",
+      "tone": "red"
+    },
+    {
+      "x": 256,
+      "y": 15360,
+      "dx": -98,
+      "dy": 14,
+      "text": "15360 vs 512 (30.0×)",
+      "tone": "red"
+    }
+  ],
+  "note": {
+    "title": "算力与 CRT 补充",
+    "lines": [
+      "RSA 解密按 O(k^3) 增长；Garner CRT 拆至模 p、q 可稳定提速 ~4.0×（RSA-3072: 43.38B→10.86B bit-ops），仍远重于 256 位 ECC。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：NIST SP 800-57 Part 1 Rev.5 Table 2 (2020) 与本文 calc/25.py"
+}

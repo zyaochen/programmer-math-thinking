@@ -7,12 +7,13 @@
   "prefix": "MATH",
   "stages": [
     "工程数学底座",
+    "日常系统与算法工程",
     "优化与随机逼近",
     "现代AI架构与生成",
     "决策与强化学习对齐"
   ],
   "min_chars": 15000,
-  "max_chars": 40000,
+  "max_chars": 48000,
   "min_figs": 6,
   "min_refs": 12,
   "min_runbook_items": 0,

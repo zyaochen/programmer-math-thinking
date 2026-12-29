@@ -1,0 +1,96 @@
+{
+  "type": "math_plot",
+  "badge": "MATH-23",
+  "title": "调大 LSM 层倍率 T 会压低分片写放大，却推高分层写或无过滤读",
+  "subtitle": "N = 10^8 键（11.92 GiB，M_0 = 64 MiB）下 Leveled 与 Tiered LSM 随倍率 T 的放大前沿",
+  "x_range": [
+    0,
+    32
+  ],
+  "y_range": [
+    0,
+    68
+  ],
+  "x_label": "层间容量倍率 T",
+  "y_label": "放大倍数（WA / RA_noBF）",
+  "curves": [
+    {
+      "label": "Leveled LSM 最坏写放大 WA = T · L",
+      "tone": "red",
+      "smooth": false,
+      "markers": true,
+      "points": [
+        [2, 16],
+        [4, 16],
+        [6, 18],
+        [8, 24],
+        [10, 30],
+        [16, 32],
+        [32, 64]
+      ]
+    },
+    {
+      "label": "Tiered LSM 无过滤读放大 RA = (T-1) · L",
+      "tone": "blue",
+      "smooth": false,
+      "markers": true,
+      "points": [
+        [2, 8],
+        [4, 12],
+        [6, 15],
+        [8, 21],
+        [10, 27],
+        [16, 30],
+        [32, 62]
+      ]
+    },
+    {
+      "label": "Tiered LSM 写放大 WA = L（空间峰值为 T 倍）",
+      "tone": "green",
+      "smooth": false,
+      "markers": true,
+      "points": [
+        [2, 8],
+        [4, 4],
+        [6, 3],
+        [8, 3],
+        [10, 3],
+        [16, 2],
+        [32, 2]
+      ]
+    }
+  ],
+  "hlines": [
+    {
+      "y": 32,
+      "label": "B+Tree 4 KiB 页随机单条 WA = 32",
+      "tone": "amber"
+    }
+  ],
+  "annotations": [
+    {
+      "x": 10,
+      "y": 30,
+      "dx": -15,
+      "dy": -58,
+      "text": "RocksDB 经典 T=10 (L=3, SA=1.11×)",
+      "tone": "red"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "dx": 72,
+      "dy": -44,
+      "text": "Tiered WA 仅 3×，但 RA=27×",
+      "tone": "green"
+    }
+  ],
+  "note": {
+    "title": "RUM 猜想直觉",
+    "lines": [
+      "T 从 2 拉到 32，没有一组参数能同时把读放大、写放大和空间放大压到底——只能按负载在帕累托前沿移位。"
+    ],
+    "tone": "amber"
+  },
+  "source": "来源：Athanassoulis et al. (2016)、Luo & Carey (2020) 与本文 calc/23.py"
+}

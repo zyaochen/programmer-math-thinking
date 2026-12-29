@@ -78,6 +78,7 @@ extra:
   # One entry per stage in book.json, in reading order: "stage: section title in the nav".
   nav_stages:
     工程数学底座: 工程数学底座
+    日常系统与算法工程: 日常系统与算法工程
     优化与随机逼近: 优化与随机逼近
     现代AI架构与生成: 现代AI架构与生成
     决策与强化学习对齐: 决策与强化学习对齐
