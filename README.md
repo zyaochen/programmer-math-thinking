@@ -3,11 +3,12 @@
 给做后端、分布式系统与 AI 工程的程序员写的一份可复算数学笔记。不按学科教材编排，只保留线上排障、容量估算和阅读现代 AI 论文时真正会碰到的推导，并附纯 Python 标准库验算代码与网页端交互演示。
 
 - **在线阅读**：<https://zyaochen.github.io/programmer-math-thinking/>
-- **四篇精选互动长文**（文字推导与可拖拽实时图形嵌在同一条阅读流中）：
+- **五篇精选互动长文**（文字推导与可拖拽实时图形嵌在同一条阅读流中）：
   1. [为什么 CPU 才 75%，接口 P99 已经超时](https://zyaochen.github.io/programmer-math-thinking/essays/why-75-percent-cpu-breaks-p99.html)
   2. [64 位 ID 什么时候撞车，Bloom Filter 为什么不是哈希越多越准](https://zyaochen.github.io/programmer-math-thinking/essays/bloom-filters-and-id-collisions.html)
   3. [为什么自动扩缩容一调就抖，而 TCP 却能自己跑向公平](https://zyaochen.github.io/programmer-math-thinking/essays/why-autoscaling-oscillates.html)
   4. [Attention 为什么要除以 √dₖ，以及 RoPE 怎么用旋转编码位置](https://zyaochen.github.io/programmer-math-thinking/essays/attention-temperature-and-rope.html)
+  5. [为什么 A/B 实验天天看 p 值必翻车，以及辛普森悖论怎么骗过总盘](https://zyaochen.github.io/programmer-math-thinking/essays/ab-testing-peeking-and-simpson.html)
 - **极简交互计算台**：<https://zyaochen.github.io/programmer-math-thinking/playground/>
 - **症状反查与符号表**：[`book/quickref.md`](book/quickref.md) · **工程实战算题**：[`book/exercises.md`](book/exercises.md)
 
@@ -16,7 +17,7 @@
 | 路径 | 用途 |
 |---|---|
 | `book/README.md` | 首页入口与完整 26 章笔记目录 |
-| `book/essays/` | 4 篇独立纯静态互动长文（零外部依赖，离线可打开） |
+| `book/essays/` | 5 篇独立纯静态互动长文（零外部依赖，离线可打开） |
 | `book/playground/index.html` | 覆盖 10 组数学模型的极简交互计算台 |
 | `book/quickref.md`、`book/exercises.md` | 线上症状反查、统一符号表与 15 道工程算题 |
 | `book/01-*.md` … `book/26-*.md` | 完整笔记正文与对应原生 SVG 配图（`book/assets/`） |
