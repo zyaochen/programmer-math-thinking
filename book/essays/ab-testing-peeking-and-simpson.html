@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么 A/B 实验天天看 p 值必翻车，以及辛普森悖论怎么骗过总盘 — 程序员的数学思维</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #18181B;
+    --muted: #52525B;
+    --faint: #A1A1AA;
+    --slate: #94A3B8;
+    --line: #E4E4E7;
+    --surface: #FAFAFA;
+    --accent: #1D4ED8;
+    --accent-soft: rgba(29, 78, 216, 0.11);
+    --warn: #B91C1C;
+    --warn-soft: rgba(185, 28, 28, 0.11);
+    --teal: #0F766E;
+    --teal-soft: rgba(15, 118, 110, 0.12);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #0D1117;
+    --ink: #E6EDF3;
+    --muted: #8B949E;
+    --faint: #6E7681;
+    --slate: #64748B;
+    --line: #21262D;
+    --surface: #161B22;
+    --accent: #58A6FF;
+    --accent-soft: rgba(88, 166, 255, 0.15);
+    --warn: #F85149;
+    --warn-soft: rgba(248, 81, 73, 0.15);
+    --teal: #2DD4BF;
+    --teal-soft: rgba(45, 212, 191, 0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.85;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Minimal hairline top navigation */
+  .topnav {
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .topnav-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .topnav-back {
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .topnav-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .topnav-links a {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .topnav-links a:hover { color: var(--ink); text-decoration: none; }
+  .topnav-links a.active {
+    color: var(--ink);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--accent);
+    padding-bottom: 2px;
+  }
+  .topnav-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .theme-btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+  /* Article single-column container */
+  article {
+    padding: 48px 20px 88px;
+  }
+  .prose {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  header.essay-head {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .essay-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .essay-deck {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 21px;
+    line-height: 1.4;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 52px 0 16px;
+    color: var(--ink);
+  }
+  p { margin: 0 0 18px; }
+  ul, ol { margin: 0 0 20px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+  }
+  .math-inline {
+    font-family: "Times New Roman", "STIXGeneral", Georgia, serif;
+    font-style: italic;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .eq {
+    max-width: 700px;
+    margin: 22px auto;
+    padding: 14px 18px;
+    border-left: 2px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .eq .eq-note {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Embedded interactive figures */
+  figure.live-fig {
+    max-width: 760px;
+    margin: 36px auto;
+    padding: 20px 0 18px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .fig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .fig-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .fig-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-swatch {
+    width: 12px;
+    height: 8px;
+    display: inline-block;
+  }
+  .leg-swatch.line {
+    width: 14px;
+    height: 2.5px;
+  }
+  .leg-swatch.dashed {
+    width: 14px;
+    height: 0;
+    border-top: 1.5px dashed var(--warn);
+  }
+  .fig-svg-wrap {
+    width: 100%;
+    overflow: hidden;
+  }
+  .fig-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Controls & monospace readouts */
+  .ctrl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ctrl-group label {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .ctrl-group .val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    min-width: 44px;
+    text-align: right;
+  }
+  .check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-wrap input[type="checkbox"] {
+    accent-color: var(--teal);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 118px;
+    height: 2px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .btn:hover { color: var(--ink); border-color: var(--muted); }
+  .btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+  .btn.primary {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 8px 16px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .ro-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ro-k {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ro-v {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .ro-v.accent { color: var(--accent); }
+  .ro-v.warn { color: var(--warn); }
+  .ro-v.teal { color: var(--teal); }
+  figcaption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* End rules list & footer */
+  .rules-list {
+    max-width: 700px;
+    margin: 24px auto;
+    border-top: 1px solid var(--line);
+  }
+  .rule-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .rule-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .rule-row p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .rule-row strong { color: var(--ink); font-weight: 600; }
+
+  .essay-footer {
+    max-width: 700px;
+    margin: 48px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 24px; }
+    article { padding: 32px 16px 64px; }
+    .topnav-inner { padding: 10px 16px; gap: 10px; }
+    input[type="range"] { width: 96px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="站点导航">
+  <div class="topnav-inner">
+    <a class="topnav-back" href="../">← 程序员的数学思维</a>
+    <div class="topnav-links">
+      <a href="why-75-percent-cpu-breaks-p99.html">75% CPU 与 P99</a>
+      <a href="bloom-filters-and-id-collisions.html">ID 碰撞与 Bloom</a>
+      <a href="why-autoscaling-oscillates.html">扩缩容与 TCP</a>
+      <a href="attention-temperature-and-rope.html">Attention 与 RoPE</a>
+      <a class="active" href="ab-testing-peeking-and-simpson.html">A/B 与辛普森</a>
+    </div>
+    <div class="topnav-right">
+      <a href="../playground/">计算台</a>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="切换浅色或深色主题">深色</button>
+    </div>
+  </div>
+</nav>
+
+<article>
+  <header class="essay-head">
+    <p class="essay-kicker">ESSAY 05 · SEQUENTIAL TESTING, CAUSALITY &amp; BAYES</p>
+    <h1>为什么 A/B 实验天天看 p 值必翻车，以及辛普森悖论怎么骗过总盘</h1>
+    <p class="essay-deck">
+      灰度上线第 4 天看到 p = 0.03 欢呼推全，两周后收益归零；移动端转化涨了、桌面端转化也涨了，合到总盘报表竟然跌了。这两类高频决策事故，一个栽在「随机游走多次越界」，一个栽在「混杂加权反转」，背后还叠着一层常被忽略的低基率贝叶斯陷阱。
+    </p>
+  </header>
+
+  <div class="prose">
+    <p>
+      新策略刚切 10% 流量上灰度，团队群里最常见的场景是每天早会刷一遍 A/B 看板。前三天指标平平，到了第 4 天早晨，核心转化率突然冒出一个醒目的绿字 <code>p = 0.03</code>。产品拍板提前结束实验、立刻推全，大家写好复盘准备报喜；结果两周后拉大盘同比，增量不仅没留住，甚至还回落了一截。
+    </p>
+    <p>
+      另一种事故更让人摸不着头脑。某次结账页改版按端排查数据：移动端转化率比旧版涨了 2 个百分点，桌面端转化率也涨了 2 个百分点；可切回总盘大表，新版的整体转化率反而比旧版低了 6 个多百分点。没有代码 bug，也没有埋点漏报，纯靠小学加权平均就能把两个正收益合成一个大负号。
+    </p>
+    <p>
+      这两件事并不是统计工具失灵，而是工程实践把「固定样本单次检验」和「均匀随机分流」的隐含前提悄悄拆掉了。把随机游走边界、因果后门公式和贝叶斯基率放到交互图里，每一步翻车都能当场复现。
+    </p>
+
+    <h2>一、天天盯盘看 p 值，怎么把 5% 假阳性吹成 25%+</h2>
+    <p>
+      标准 A/B 平台默认展示的是固定样本双侧 <span class="math-inline">z</span> 检验。当新旧策略完全没有差异（原假设 <span class="math-inline">H<sub>0</sub></span> 成立，即 A/A 空实验），且你老老实实等到预定的终点样本量 <span class="math-inline">n</span> <strong>只看一次</strong>时，标准化均值差 <span class="math-inline">Z<sub>n</sub> ~ N(0, 1)</span>，它落在拒绝域 <span class="math-inline">|Z<sub>n</sub>| &gt; 1.96</span> 的概率严格等于 <span class="math-inline">&alpha; = 0.05</span>。
+    </p>
+    <p>
+      但「每天早会看一眼，只要哪天 <code>p &lt; 0.05</code> 就提前停表上线」彻底改变了概率事件。记第 <span class="math-inline">k</span> 天累计样本算出的统计量为 <span class="math-inline">Z<sub>t<sub>k</sub></sub></span>（<span class="math-inline">k = 1, &hellip;, K</span>）。由于第 <span class="math-inline">k</span> 天包含前 <span class="math-inline">k</span> 天的累计增量之和除以 <span class="math-inline">&radic;k</span>，序列 <span class="math-inline">Z<sub>t<sub>1</sub></sub>, &hellip;, Z<sub>t<sub>K</sub></sub></span> 本质上是一条被标准化的离散布朗运动（随机游走）。你检验的不再是终点单点，而是整条轨迹的<strong>历史最大值</strong>：
+    </p>
+  </div>
+
+  <div class="eq">
+    P( max<sub>1 &le; k &le; K</sub> |Z<sub>t<sub>k</sub></sub>| &gt; z<sub>&alpha;/2</sub> | H<sub>0</sub> ) &gg; &alpha;<br>
+    O'Brien-Fleming 序贯边界： c<sub>k</sub> = c<sub>OF</sub>(K, &alpha;) / &radic;(t<sub>k</sub> / T)
+    <span class="eq-note">只要给予足够多次查看机会，零漂移随机游走几乎必然会在某个中途瞬间短暂踩穿 &plusmn;1.96；等比信息进度 t<sub>k</sub>/T = k/K 下的 O'Brien-Fleming 边界在前期竖起高墙，收官时回落至接近 1.96。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      在 <code>calc/15.py</code> 的 2,000 组 A/A 蒙特卡洛复算中，以 <span class="math-inline">&alpha; = 0.05</span> 每天看盘，累计一类错误率在第 5 天就已经胀到 13.7%，第 14 天飙升至 22.4%，第 20 天冲上 25.1%，第 30 天达到 28.2%——实际误报风险比看板标称的 5% 翻了五倍不止。更讽刺的是，越早因为噪声踩线停表，后续流量越没有机会把均值拉回零点，线上就会把一条纯属偶发的随机波动固化成「显著利好」。
+    </p>
+    <p>
+      要允许中途看盘又不被假阳性淹没，工程上有两条路。最省事的是 <strong>Bonferroni 校正</strong>：计划看 <span class="math-inline">K</span> 次就把每次显著性砍成 <span class="math-inline">&alpha;/K</span>（例如 <span class="math-inline">K = 20</span> 时阈值从 1.96 拔高到 3.023）。它确实能把假阳性压回 5% 以下，却因为忽略了相邻两天数据高度重叠（第 19 天与第 20 天共享 95% 样本），把终点的统计检验力白白砍掉一大块。更优雅的工业标准是 <strong>O'Brien-Fleming（OBF）序贯边界</strong>：把早期预算压得极紧（第 1 天需要超过 7 倍标准差才允许叫停，几乎不可能被前期毛刺骗过），而把绝大多数一类错误预算留到最后几天——到 <span class="math-inline">K = 14</span> 收官时，OBF 阈值仅为 2.107，与固定样本的 1.960 几乎无差，既挡住中途偷看误报，又不牺牲终点检出率。
+    </p>
+  </div>
+
+  <!-- Live Figure 1: A/A Peeking vs O'Brien-Fleming Sequential Boundary -->
+  <figure class="live-fig" id="fig-peek">
+    <div class="fig-head">
+      <span class="fig-title">图 1 · A/A 零效应实验连续偷看模拟器（左：单次 Z(t) 轨迹 · 右：200 组实测假阳性率）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch line" style="background:var(--accent);"></span>A/A 累计统计量 Z(t)</span>
+        <span class="leg-item"><span class="leg-swatch dashed" style="border-color:var(--warn);"></span>固定边界 &plusmn;z<sub>&alpha;/2</sub></span>
+        <span class="leg-item"><span class="leg-swatch line" style="background:var(--teal);"></span>O'Brien-Fleming 边界</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-peek" viewBox="0 0 760 310" role="img" aria-label="A/A 实验连续偷看 Z 值轨迹与 200 组假阳性率对比图"></svg>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="peekK">查看次数 K</label>
+        <input type="range" id="peekK" min="1" max="20" step="1" value="14">
+        <span class="val" id="peekKVal">14 天</span>
+      </div>
+      <div class="btn-row" style="margin-top:0;" id="peekAlphaBtns">
+        <button type="button" class="btn" data-alpha="0.01">&alpha;=0.01</button>
+        <button type="button" class="btn active" data-alpha="0.05">&alpha;=0.05</button>
+        <button type="button" class="btn" data-alpha="0.10">&alpha;=0.10</button>
+      </div>
+      <label class="check-wrap">
+        <input type="checkbox" id="peekShowObf" checked>
+        <span>显示 O'Brien-Fleming 序贯边界</span>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="peekNextSeed">换一组实验</button>
+      <button type="button" class="btn primary" id="peekRunMc">跑 200 组 A/A 统计真实假阳性率</button>
+      <button type="button" class="btn" id="peekResetSeed">回到第 4 天误报示例</button>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">当前 A/A 实验（固定阈值）</span><span class="ro-v" id="roPeekStatus">—</span></div>
+      <div class="ro-item"><span class="ro-k">首次越界天 / 终点 Z</span><span class="ro-v" id="roPeekCross">—</span></div>
+      <div class="ro-item"><span class="ro-k">200 组固定阈值实测假阳性率</span><span class="ro-v warn" id="roPeekFixFpr">—</span></div>
+      <div class="ro-item"><span class="ro-k">200 组 OBF 序贯实测假阳性率</span><span class="ro-v teal" id="roPeekObfFpr">—</span></div>
+    </div>
+    <figcaption>
+      默认示例（seed=30）是一次纯零效应 A/A 实验：第 4 天 Z = +2.19（p = 0.029）踩穿红线，若当天提前推全就会踩坑；放任跑到第 14 天，Z 自然回落至 &minus;0.16。拖动 K 从 1 增至 20，观察右侧 200 组蒙特卡洛中固定阈值假阳性率从 ~5% 飙升至 ~25%+，而 OBF 边界始终贴紧名义 &alpha;。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把滑块从 <span class="math-inline">K = 1</span> 一路拖到 <span class="math-inline">K = 20</span>，右侧红柱的爬升曲线会让人彻底戒掉「早会刷 p 值定生死」的习惯。不过，即使你严格等到第 14 天收官才开奖，只要流量切分或历史报表里藏着分群比例偏移，总盘数字照样能把方向彻底颠倒。
+    </p>
+
+    <h2>二、每组都在涨，总盘为何反跌：辛普森悖论与后门调整</h2>
+    <p>
+      假设我们上线了一套新的结账/推荐策略 <span class="math-inline">X = B</span> 对照旧策略 <span class="math-inline">X = A</span>。用户天然分成两个转化基线悬殊的群体（混杂因子 <span class="math-inline">Z</span>）：移动端受屏幕与支付步骤限制，旧策略基线转化率只有 4.0%；桌面端购买意图更强，旧策略基线转化率高达 18.0%。新策略 <span class="math-inline">B</span> 是实打实的正向优化，在移动端和桌面端都把转化率稳稳抬升了 2.0 个百分点（分别升至 6.0% 与 20.0%）。
+    </p>
+    <p>
+      现在设想一个在线上灰度发布、端上版本覆盖率不齐、或者分桶 Hash 故障时极为常见的偏差：策略 <span class="math-inline">B</span> 的流量里有 80% 落在了移动端（仅 20% 桌面端），而对照策略 <span class="math-inline">A</span> 只有 20% 在移动端（80% 桌面端）。当你直接拉一张总盘转化率表时，公式算出来的其实是条件概率的混杂加权：
+    </p>
+  </div>
+
+  <div class="eq">
+    未加权总盘： P(Y = 1 | X = x) = &Sigma;<sub>z</sub> P(Y = 1 | X = x, Z = z) &middot; P(Z = z | X = x)<br>
+    后门因果效应： P(Y = 1 | do(X = x)) = &Sigma;<sub>z</sub> P(Y = 1 | X = x, Z = z) &middot; P(Z = z)
+    <span class="eq-note">两式唯一差别在最后一个权重因子：总盘直接汇总用的是随策略而变的 P(Z | X)，混入了分流倾斜；因果图 Z &rarr; X, Z &rarr; Y, X &rarr; Y 下的后门调整则固定同一份总体人群权重 P(Z)，切断混杂后门路径 X &larr; Z &rarr; Y。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      把数字代进第一行立刻就能看见反转是怎么发生的：策略 <span class="math-inline">A</span> 沾了「80% 高转化桌面端」的光，总盘被拉高到 <span class="math-inline">0.20 &times; 4.0% + 0.80 &times; 18.0% = 15.20%</span>；策略 <span class="math-inline">B</span> 扛了「80% 低转化移动端」的担子，总盘被拖低到 <span class="math-inline">0.80 &times; 6.0% + 0.20 &times; 20.0% = 8.80%</span>。两数相减，总盘直接报出 <strong>&minus;6.40 个百分点</strong>的「严重负向」。
+    </p>
+    <p>
+      这就是著名的<strong>辛普森悖论</strong>（也是 <code>calc/15.py</code> 里 1973 年 UC Berkeley 研究生录取数据从总盘 &minus;14.16 pp 翻转为按院系加权 +4.26 pp，以及线上灰度表从 &minus;14.00 pp 翻转为后门/IPW +4.00 pp 的同一数学机制）。按珍珠（Judea Pearl）的后门准则把权重锁死在同一总体分布 <span class="math-inline">P(Z)</span> 上——在两组总样本相等时 <span class="math-inline">P(移动) = (0.20 + 0.80)/2 = 50%</span>——立刻算得 <span class="math-inline">P(Y=1 | do(A)) = 11.00%</span>、<span class="math-inline">P(Y=1 | do(B)) = 13.00%</span>，真实因果增益 +2.00 个百分点分毫不差地浮出水面。
+    </p>
+  </div>
+
+  <!-- Live Figure 2: Simpson's Paradox & Back-door Adjustment -->
+  <figure class="live-fig" id="fig-simpson">
+    <div class="fig-head">
+      <span class="fig-title">图 2 · 辛普森悖论现场翻转器（左：分群真实转化率 · 右：加权斜率反转与后门调整）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--faint);"></span>旧策略 A</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);"></span>新策略 B</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--warn);"></span>总盘误判反转</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--teal);"></span>后门真实因果 do(X)</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-simpson" viewBox="0 0 760 344" role="img" aria-label="辛普森悖论分群柱状图与加权斜率反转几何图"></svg>
+    </div>
+    <div class="btn-row" id="simpPresets">
+      <button type="button" class="btn active" data-simp="skew">灰度偏移分流（悖论触发：B 落 80% 移动，A 仅 20%）</button>
+      <button type="button" class="btn" data-simp="balanced">严格 50/50 随机分流（悖论消失）</button>
+      <button type="button" class="btn" data-simp="extreme">极端倒挂（10% vs 90%）</button>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="simpWa">策略 A 移动端占比 w<sub>A</sub></label>
+        <input type="range" id="simpWa" min="10" max="90" step="5" value="20">
+        <span class="val" id="simpWaVal">20%</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="simpWb">策略 B 移动端占比 w<sub>B</sub></label>
+        <input type="range" id="simpWb" min="10" max="90" step="5" value="80">
+        <span class="val" id="simpWbVal">80%</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="simpDelta">真实单群增益 &Delta;</label>
+        <input type="range" id="simpDelta" min="0.5" max="4.0" step="0.5" value="2.0">
+        <span class="val" id="simpDeltaVal">+2.0%</span>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">移动端净增益 (B &minus; A)</span><span class="ro-v teal" id="roSimpMob">—</span></div>
+      <div class="ro-item"><span class="ro-k">桌面端净增益 (B &minus; A)</span><span class="ro-v teal" id="roSimpDesk">—</span></div>
+      <div class="ro-item"><span class="ro-k">总盘直接汇总差 (Naive)</span><span class="ro-v" id="roSimpNaive">—</span></div>
+      <div class="ro-item"><span class="ro-k">后门调整真实增益 (do)</span><span class="ro-v teal" id="roSimpDo">—</span></div>
+    </div>
+    <figcaption>
+      观察右上几何图：策略 B 的蓝线在任意移动端占比 w 上都严格位于策略 A 灰线的正上方（高出 &Delta;）；但只要 B 的重心向右滑到 w<sub>B</sub> &gt; w<sub>A</sub>，连接 A 总盘与 B 总盘的虚线斜率就会向下翻转。后门调整做的事情极其直观——强制在同一根竖线 w* = P(移动) 上垂直比较两条线。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <p>
+      把上面滑块拨到「严格 50/50 随机分流」就能看到：随机化（RCT）之所以珍贵，正是因为它从物理上打断了 <span class="math-inline">Z &rarr; X</span> 这条箭头，强行让 <span class="math-inline">w<sub>A</sub> = w<sub>B</sub></span>，此时未加权总盘汇总与后门公式自动重合。反过来，一旦线上分流触发了样本比例失衡（SRM）或是你在分析没有做随机化的灰度日志，直接看总盘均值就是在拿两端人群的基线差当成策略效果。
+    </p>
+
+    <h2>三、拿到 p &lt; 0.05，结论有多大概率是真的？低基率与假发现率</h2>
+    <p>
+      哪怕分流完全均匀，也老老实实等满周期才看结果，工程团队里仍然流传着一句最普遍的误读：「这个改版 <code>p = 0.03 &lt; 0.05</code>，说明它有 95% 以上概率真的有效。」
+    </p>
+    <p>
+      这句话把条件概率的方向彻底写反了。<span class="math-inline">&alpha; = 0.05</span> 表示的是 <span class="math-inline">P(显著 | H<sub>0</sub>)</span>——在「功能其实无效」的前提下撞出绿灯的概率；而上线决策真正关心的，是拿到绿灯之后「功能其实无效」的后验概率，也就是<strong>假发现率（FDR）</strong> <span class="math-inline">P(H<sub>0</sub> | 显著)</span>。和 <code>calc/05.py</code> 中的低基率贝叶斯陷阱完全同构，由贝叶斯定理直接写出：
+    </p>
+  </div>
+
+  <div class="eq">
+    FDR = P(H<sub>0</sub> | 显著) = [(1 &minus; &pi;) &middot; &alpha;<sub>eff</sub>] / [ (1 &minus; &pi;) &middot; &alpha;<sub>eff</sub> + &pi; &middot; (1 &minus; &beta;) ]<br>
+    PPV = P(H<sub>1</sub> | 显著) = 1 &minus; FDR
+    <span class="eq-note">&pi; = P(H<sub>1</sub>) 为新功能真正有效的先验基率；1 &minus; &beta; 为统计功效（通常 80%）；&alpha;<sub>eff</sub> 为实际执行下的有效假阳性率。</span>
+  </div>
+
+  <div class="prose">
+    <p>
+      在迭代多年的成熟业务里，大部分产品改动其实只是噪音或平盘，真正能带来正向收益的实验先验概率 <span class="math-inline">&pi;</span> 往往只有 5% 到 15%。代入一组很标准的工业基线——1,000 次线上实验里 <span class="math-inline">&pi; = 10%</span>（100 个真有效、900 个真无效），统计功效 <span class="math-inline">1 &minus; &beta; = 80%</span>，单次严守 <span class="math-inline">&alpha;<sub>eff</sub> = 5%</span>：
+    </p>
+    <ul>
+      <li>100 个真正有效的改版里，80% 被成功检出，得到 <strong>80 个真阳性（TP）</strong>，漏掉 20 个假阴性（FN）。</li>
+      <li>900 个其实无效的改版里，5% 凭运气撞过 1.96 红线，混进来 <strong>45 个假阳性（FP）</strong>。</li>
+      <li>看板总共亮起 125 次「显著利好」，其中竟有 <span class="math-inline">45 / 125 = 36.0%</span> 全是噪声！</li>
+    </ul>
+    <p>
+      更糟的情况出现在把第一部分的坏习惯叠进来：如果团队一边面对 10% 的低有效基率，一边天天早会偷看看板把有效 <span class="math-inline">&alpha;<sub>eff</sub></span> 推高到 25%，真阳性依然只有 80 个，假阳性却瞬间从 45 个暴涨到 225 个——<strong>整整 73.8% 的「统计显著胜出实验」都是空气</strong>。这就是为什么许多团队季度复盘时把所有「显著 +1%」的实验加起来明明该涨 15%，大盘年末却纹丝不动。
+    </p>
+  </div>
+
+  <!-- Live Figure 3: 1000-Experiment Bayesian Population Matrix (FDR) -->
+  <figure class="live-fig" id="fig-fdr">
+    <div class="fig-head">
+      <span class="fig-title">图 3 · 1,000 次线上实验的贝叶斯人群矩阵（25 &times; 40 网格实时拆解 FDR 与 PPV）</span>
+      <div class="fig-legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--accent);"></span>真阳性 TP</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--warn);"></span>假阳性 FP</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--slate);"></span>漏报 FN</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--line);border:1px solid var(--faint);"></span>真阴性 TN</span>
+      </div>
+    </div>
+    <div class="fig-svg-wrap">
+      <svg id="svg-fdr" viewBox="0 0 760 342" role="img" aria-label="1000 次线上实验的贝叶斯人群矩阵与假发现率图"></svg>
+    </div>
+    <div class="btn-row" id="fdrPresets">
+      <button type="button" class="btn active" data-fdr="baseline">成熟产品基线（&pi;=10%, &alpha;=5%）</button>
+      <button type="button" class="btn" data-fdr="peeking">叠加每日偷看（&alpha;<sub>eff</sub>=25%）</button>
+      <button type="button" class="btn" data-fdr="bold">高胜率大改版（&pi;=30%, &alpha;=5%）</button>
+      <button type="button" class="btn" data-fdr="strict">严格门禁（&alpha;=1%, 功效 90%）</button>
+    </div>
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <label for="fdrPi">真有效先验 &pi;</label>
+        <input type="range" id="fdrPi" min="2" max="50" step="1" value="10">
+        <span class="val" id="fdrPiVal">10%</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="fdrAlpha">有效假阳性率 &alpha;<sub>eff</sub></label>
+        <input type="range" id="fdrAlpha" min="1" max="30" step="1" value="5">
+        <span class="val" id="fdrAlphaVal">5%</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="fdrPower">统计功效 1&minus;&beta;</label>
+        <input type="range" id="fdrPower" min="40" max="95" step="1" value="80">
+        <span class="val" id="fdrPowerVal">80%</span>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="ro-item"><span class="ro-k">真阳性 TP（每千次）</span><span class="ro-v accent" id="roFdrTp">—</span></div>
+      <div class="ro-item"><span class="ro-k">假阳性 FP（每千次）</span><span class="ro-v warn" id="roFdrFp">—</span></div>
+      <div class="ro-item"><span class="ro-k">显著中真有效比例 (PPV)</span><span class="ro-v" id="roFdrPpv">—</span></div>
+      <div class="ro-item"><span class="ro-k">假发现率 (FDR)</span><span class="ro-v" id="roFdrFdr">—</span></div>
+    </div>
+    <figcaption>
+      点击「叠加每日偷看（&alpha;<sub>eff</sub>=25%）」：蓝色真阳性区（80 格）纹丝不动，红色假阳性区从 45 格暴涨至 225 格，瞬间吞没近四分之三的显著结论。压低假发现率有三条抓手：杜绝偷看守住 &alpha;<sub>eff</sub>、用更大样本或 CUPED 拉高功效 1&minus;&beta;、上线前靠离线评审提升先验质量 &pi;。
+    </figcaption>
+  </figure>
+
+  <div class="prose">
+    <h2>四、工程上直接能落地的四条实验护栏</h2>
+    <p>
+      把随机游走边界、后门调整与低基率贝叶斯串成一条线，线上实验平台和发布评审只需要守住四条可自动校验的护栏，就能把绝大多数「上线欢呼、复盘归零」的事故挡在门外：
+    </p>
+  </div>
+
+  <div class="rules-list">
+    <div class="rule-row">
+      <div class="rule-num">01</div>
+      <div>
+        <strong>事前锁定样本量与完整周期，想提速用 CUPED 而不是提前停表</strong>
+        <p>实验启动前根据最小可检测效应 MDE 锁定单组样本量 n = 2&sigma;&sup2;(z<sub>1&minus;&alpha;/2</sub> + z<sub>1&minus;&beta;</sub>)&sup2; / &delta;&sup2;，并至少跑满 1 到 2 个完整自然周覆盖工作日与周末节律。若觉得等待太久，引入实验前历史指标做 CUPED 方差缩减（当实验前后相关系数 &rho; = 0.70 时，方差可实降 49%，样本量直接砍半）。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">02</div>
+      <div>
+        <strong>看板必须每日开放时，用序贯边界替代裸 p 值</strong>
+        <p>业务看板不可能彻底禁止研发和产品在实验期内查看趋势，正确做法是在实验平台里用 O'Brien-Fleming 序贯边界或始终有效 p 值（Always-Valid p-value / mSPRT）替代固定 &plusmn;1.96 绿灯。早期小样本波动被高墙挡在外面，只有效应量足够极端或样本接近收官时才触发显著。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">03</div>
+      <div>
+        <strong>先跑 SRM 分流一致性体检，异常时强制走后门分层或 IPW</strong>
+        <p>看任何业务指标之前，先对实验组与对照组的实际进组人数跑卡方拟合优度检验（Sample Ratio Mismatch，p &lt; 0.001 即红牌告警，排查端版本、埋点丢包或分桶 Hash 冲突）。无法做均等随机分流的灰度评估或观测数据，禁止拿未加权总盘均值直接相减，必须按端、新老客、渠道等混杂因子做后门调整或逆概率加权（IPW）。</p>
+      </div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-num">04</div>
+      <div>
+        <strong>多指标同时开奖必须上 Benjamini-Hochberg FDR，杜绝事后挑绿灯</strong>
+        <p>每次发版看板同时展示 20 个二级指标时，即便改动零效果也有 1 &minus; 0.95<sup>20</sup> &approx; 64.2% 的概率至少亮起一颗随机绿灯。事前唯一指定 1 个北极星决策指标（OEC）；对其余批量探索指标按 p 值升序跑 Benjamini-Hochberg 步升法（保留 p<sub>(k)</sub> &le; (k/m)&middot;q），在守住检出率的同时把整体假发现率锁在 5% 以内。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="essay-footer">
+    <div>深入阅读：<a href="../15-causal-inference-and-counterfactuals/">第 15 章 · 因果推断、反事实与线上实验</a>（含 Berkson 碰撞偏误、CUPED 方差缩减与 BH-FDR 推导） · <a href="../05-probability-bayes-and-heavy-tails/">第 05 章 · 概率、贝叶斯与重尾分布</a></div>
+    <div>继续探索：<a href="../playground/">极简交互计算台</a> · 上一篇：<a href="attention-temperature-and-rope.html">Attention 为什么要除以 &radic;d<sub>k</sub>，以及 RoPE 怎么用旋转编码位置</a></div>
+    <div>本地命令行复算全部实验与辛普森/偷看脚本：<code>python3 tools/math_lab.py 15 05</code></div>
+  </footer>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Theme Toggle ---------- */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  function applyTheme(theme) {
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '浅色';
+    } else {
+      root.removeAttribute('data-theme');
+      themeBtn.textContent = '深色';
+    }
+    try { localStorage.setItem('pmt-essay-theme', theme); } catch (_) {}
+  }
+  const saved = (function () {
+    try { return localStorage.getItem('pmt-essay-theme'); } catch (_) { return null; }
+  })();
+  if (saved === 'dark') applyTheme('dark');
+  themeBtn.addEventListener('click', function () {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- SVG Helper ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const k in attrs) node.setAttribute(k, String(attrs[k]));
+    }
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  /* ---------- Deterministic PRNG & Normal Helper ---------- */
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    function randU() {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return (s + 0.5) / 4294967296;
+    }
+    return function randN() {
+      const u1 = Math.max(1e-12, randU());
+      const u2 = randU();
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    };
+  }
+
+  function erfcApprox(x) {
+    // Abramowitz & Stegun 7.1.26 (max error 1.5e-7)
+    const ax = Math.abs(x);
+    const t = 1.0 / (1.0 + 0.3275911 * ax);
+    const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    const res = poly * Math.exp(-ax * ax);
+    return x >= 0 ? res : 2.0 - res;
+  }
+  function twoSidedP(z) {
+    return erfcApprox(Math.abs(z) / Math.SQRT2);
+  }
+
+  /* ========================================================================
+   * FIGURE 1: A/A Sequential Peeking vs O'Brien-Fleming Boundary
+   * ====================================================================== */
+  const peekSvg = document.getElementById('svg-peek');
+  const peekKEl = document.getElementById('peekK');
+  const peekKVal = document.getElementById('peekKVal');
+  const peekShowObfEl = document.getElementById('peekShowObf');
+
+  // Exact O'Brien-Fleming constants c_OF(K, alpha) for K = 1..20 (index = K - 1)
+  const OBF_TABLE = {
+    '0.01': [2.5758, 2.5797, 2.5950, 2.6092, 2.6213, 2.6315, 2.6402, 2.6477, 2.6543, 2.6601,
+             2.6653, 2.6699, 2.6741, 2.6780, 2.6815, 2.6847, 2.6877, 2.6904, 2.6930, 2.6954],
+    '0.05': [1.9600, 1.9775, 2.0041, 2.0244, 2.0402, 2.0529, 2.0634, 2.0723, 2.0800, 2.0866,
+             2.0925, 2.0977, 2.1024, 2.1067, 2.1106, 2.1141, 2.1174, 2.1204, 2.1232, 2.1259],
+    '0.10': [1.6449, 1.6780, 1.7097, 1.7332, 1.7509, 1.7650, 1.7764, 1.7860, 1.7942, 1.8013,
+             1.8075, 1.8131, 1.8180, 1.8225, 1.8266, 1.8303, 1.8337, 1.8368, 1.8398, 1.8425]
+  };
+  const Z_CRIT_MAP = { '0.01': 2.5758, '0.05': 1.9600, '0.10': 1.6449 };
+
+  const peekState = {
+    K: 14,
+    alphaKey: '0.05',
+    showObf: true,
+    expSeed: 30,
+    mcSeed: 202615,
+    mcTrials: 200
+  };
+
+  function simulateSinglePath(seed, K) {
+    const randN = makeRng(seed);
+    let w = 0;
+    const zs = [];
+    for (let k = 1; k <= K; k++) {
+      w += randN();
+      zs.push(w / Math.sqrt(k));
+    }
+    return zs;
+  }
+
+  function simulateMcBatch(batchSeed, K, alphaKey, nTrials) {
+    const zCrit = Z_CRIT_MAP[alphaKey];
+    const cObf = OBF_TABLE[alphaKey][K - 1];
+    const randN = makeRng(batchSeed);
+    let fpFix = 0;
+    let fpObf = 0;
+    for (let r = 0; r < nTrials; r++) {
+      let w = 0;
+      let hitFix = false;
+      let hitObf = false;
+      for (let k = 1; k <= K; k++) {
+        w += randN();
+        const az = Math.abs(w / Math.sqrt(k));
+        if (az > zCrit) hitFix = true;
+        if (az > cObf / Math.sqrt(k / K)) hitObf = true;
+      }
+      if (hitFix) fpFix++;
+      if (hitObf) fpObf++;
+    }
+    return {
+      fixFpr: (fpFix / nTrials) * 100,
+      obfFpr: (fpObf / nTrials) * 100,
+      fpFix: fpFix,
+      fpObf: fpObf
+    };
+  }
+
+  function renderPeek() {
+    const K = peekState.K;
+    const alphaKey = peekState.alphaKey;
+    const alphaNum = parseFloat(alphaKey);
+    const zCrit = Z_CRIT_MAP[alphaKey];
+    const cObf = OBF_TABLE[alphaKey][K - 1];
+
+    peekKVal.textContent = K + ' 天';
+    document.querySelectorAll('#peekAlphaBtns [data-alpha]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.alpha === alphaKey);
+    });
+
+    const zs = simulateSinglePath(peekState.expSeed, K);
+    let firstFixDay = -1;
+    let firstObfDay = -1;
+    for (let k = 1; k <= K; k++) {
+      const az = Math.abs(zs[k - 1]);
+      if (firstFixDay < 0 && az > zCrit) firstFixDay = k;
+      if (firstObfDay < 0 && az > cObf / Math.sqrt(k / K)) firstObfDay = k;
+    }
+
+    const mc = simulateMcBatch(peekState.mcSeed, K, alphaKey, peekState.mcTrials);
+
+    // Update readouts
+    const stEl = document.getElementById('roPeekStatus');
+    if (firstFixDay > 0) {
+      stEl.textContent = '误报显著（假阳性）';
+      stEl.className = 'ro-v warn';
+    } else {
+      stEl.textContent = '全程未越界（真阴性）';
+      stEl.className = 'ro-v teal';
+    }
+
+    const crossEl = document.getElementById('roPeekCross');
+    const zEnd = zs[K - 1];
+    const zEndStr = (zEnd >= 0 ? '+' : '') + zEnd.toFixed(2);
+    if (firstFixDay > 0) {
+      const zHit = zs[firstFixDay - 1];
+      const pHit = twoSidedP(zHit);
+      crossEl.textContent = '第 ' + firstFixDay + ' 天 (p=' + pHit.toFixed(3) + ') / 终 ' + zEndStr;
+      crossEl.className = 'ro-v warn';
+    } else {
+      crossEl.textContent = '未越界 / 终点 Z=' + zEndStr;
+      crossEl.className = 'ro-v';
+    }
+
+    const fixEl = document.getElementById('roPeekFixFpr');
+    fixEl.textContent = mc.fixFpr.toFixed(1) + '%（' + mc.fpFix + '/' + peekState.mcTrials + '）';
+    fixEl.className = 'ro-v ' + (mc.fixFpr > alphaNum * 100 * 1.45 ? 'warn' : 'accent');
+
+    const obfEl = document.getElementById('roPeekObfFpr');
+    obfEl.textContent = mc.obfFpr.toFixed(1) + '%（' + mc.fpObf + '/' + peekState.mcTrials + '）';
+    obfEl.className = 'ro-v teal';
+
+    /* Draw SVG */
+    clearNode(peekSvg);
+
+    /* --- Left Panel: Z(t) Trajectory --- */
+    const L = { x0: 48, y0: 28, w: 468, h: 236 };
+    const yMin = -4.2, yMax = 4.2;
+    const sx = function (k) {
+      return K === 1 ? L.x0 + L.w / 2 : L.x0 + ((k - 1) / (K - 1)) * L.w;
+    };
+    const sy = function (z) {
+      const clamped = Math.max(yMin, Math.min(yMax, z));
+      return L.y0 + (1 - (clamped - yMin) / (yMax - yMin)) * L.h;
+    };
+
+    peekSvg.appendChild(el('text', {
+      x: L.x0, y: 16, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '单次 A/A 实验累计统计量 Z(t)（seed=' + peekState.expSeed + '）'));
+
+    // Shaded rejection zones outside +-zCrit
+    const yTopCrit = sy(zCrit);
+    const yBotCrit = sy(-zCrit);
+    peekSvg.appendChild(el('rect', {
+      x: L.x0, y: L.y0, width: L.w, height: Math.max(0, yTopCrit - L.y0),
+      fill: 'var(--warn-soft)'
+    }));
+    peekSvg.appendChild(el('rect', {
+      x: L.x0, y: yBotCrit, width: L.w, height: Math.max(0, L.y0 + L.h - yBotCrit),
+      fill: 'var(--warn-soft)'
+    }));
+
+    // Horizontal gridlines & Y ticks
+    [-4, -2, 0, 2, 4].forEach(function (v) {
+      const yy = sy(v);
+      peekSvg.appendChild(el('line', {
+        x1: L.x0, y1: yy, x2: L.x0 + L.w, y2: yy,
+        stroke: v === 0 ? 'var(--muted)' : 'var(--line)',
+        'stroke-width': 1,
+        'stroke-dasharray': v === 0 ? '3,3' : ''
+      }));
+      peekSvg.appendChild(el('text', {
+        x: L.x0 - 8, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, (v > 0 ? '+' : '') + v));
+    });
+
+    // Fixed +-zCrit dashed red lines
+    peekSvg.appendChild(el('line', {
+      x1: L.x0, y1: yTopCrit, x2: L.x0 + L.w, y2: yTopCrit,
+      stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+    peekSvg.appendChild(el('line', {
+      x1: L.x0, y1: yBotCrit, x2: L.x0 + L.w, y2: yBotCrit,
+      stroke: 'var(--warn)', 'stroke-width': 1.4, 'stroke-dasharray': '5,4'
+    }));
+    peekSvg.appendChild(el('text', {
+      x: L.x0 + 6, y: yTopCrit - 5,
+      fill: 'var(--warn)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+    }, '固定阈值 +' + zCrit.toFixed(2)));
+    peekSvg.appendChild(el('text', {
+      x: L.x0 + 6, y: yBotCrit + 13,
+      fill: 'var(--warn)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+    }, '固定阈值 −' + zCrit.toFixed(2)));
+
+    // O'Brien-Fleming funnel curves (continuous sampling over [1, K])
+    if (peekState.showObf) {
+      if (K === 1) {
+        const yObfP = sy(cObf), yObfM = sy(-cObf);
+        peekSvg.appendChild(el('line', {
+          x1: L.x0 + L.w * 0.25, y1: yObfP, x2: L.x0 + L.w * 0.75, y2: yObfP,
+          stroke: 'var(--teal)', 'stroke-width': 2
+        }));
+        peekSvg.appendChild(el('line', {
+          x1: L.x0 + L.w * 0.25, y1: yObfM, x2: L.x0 + L.w * 0.75, y2: yObfM,
+          stroke: 'var(--teal)', 'stroke-width': 2
+        }));
+      } else {
+        const steps = 80;
+        const upPts = [];
+        const dnPts = [];
+        for (let i = 0; i <= steps; i++) {
+          const tCont = 1 + ((K - 1) * i) / steps;
+          const bnd = cObf / Math.sqrt(tCont / K);
+          if (bnd <= yMax) {
+            upPts.push([sx(tCont), sy(bnd)]);
+            dnPts.push([sx(tCont), sy(-bnd)]);
+          }
+        }
+        // Start funnel cleanly from the top/bottom frame border where bnd == yMax
+        const tEnter = K * Math.pow(cObf / yMax, 2);
+        if (tEnter >= 1 && tEnter <= K) {
+          upPts.unshift([sx(tEnter), sy(yMax)]);
+          dnPts.unshift([sx(tEnter), sy(-yMax)]);
+        }
+        if (upPts.length >= 2) {
+          const dUp = upPts.map(function (p, idx) {
+            return (idx === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+          }).join(' ');
+          const dDn = dnPts.map(function (p, idx) {
+            return (idx === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+          }).join(' ');
+          peekSvg.appendChild(el('path', {
+            d: dUp, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2
+          }));
+          peekSvg.appendChild(el('path', {
+            d: dDn, fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2
+          }));
+          // Mark OBF boundary dots on discrete days that fit within yMax
+          for (let k = 1; k <= K; k++) {
+            const b = cObf / Math.sqrt(k / K);
+            if (b <= yMax) {
+              peekSvg.appendChild(el('circle', {
+                cx: sx(k), cy: sy(b), r: 2.3, fill: 'var(--teal)'
+              }));
+              peekSvg.appendChild(el('circle', {
+                cx: sx(k), cy: sy(-b), r: 2.3, fill: 'var(--teal)'
+              }));
+            }
+          }
+        }
+      }
+      peekSvg.appendChild(el('text', {
+        x: L.x0 + L.w - 4, y: sy(cObf) - 12, 'text-anchor': 'end',
+        fill: 'var(--teal)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, 'OBF 收官 ±' + cObf.toFixed(2)));
+    }
+
+    // X axis & ticks
+    peekSvg.appendChild(el('line', {
+      x1: L.x0, y1: L.y0 + L.h, x2: L.x0 + L.w, y2: L.y0 + L.h,
+      stroke: 'var(--muted)', 'stroke-width': 1
+    }));
+    const tickDays = [];
+    if (K <= 10) {
+      for (let k = 1; k <= K; k++) tickDays.push(k);
+    } else {
+      const step = K <= 15 ? 3 : 4;
+      for (let k = 1; k < K; k += step) tickDays.push(k);
+      if (tickDays[tickDays.length - 1] !== K) {
+        if (K - tickDays[tickDays.length - 1] < 2) tickDays.pop();
+        tickDays.push(K);
+      }
+    }
+    tickDays.forEach(function (k) {
+      const xx = sx(k);
+      peekSvg.appendChild(el('line', {
+        x1: xx, y1: L.y0 + L.h, x2: xx, y2: L.y0 + L.h + 4,
+        stroke: 'var(--muted)', 'stroke-width': 1
+      }));
+      peekSvg.appendChild(el('text', {
+        x: xx, y: L.y0 + L.h + 17, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, 'D' + k));
+    });
+    peekSvg.appendChild(el('text', {
+      x: L.x0 + L.w / 2, y: L.y0 + L.h + 36, 'text-anchor': 'middle',
+      fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--font-sans)'
+    }, '实验查看天数 t'));
+
+    // Z(t) path
+    if (K > 1) {
+      const dPath = zs.map(function (z, idx) {
+        return (idx === 0 ? 'M ' : 'L ') + sx(idx + 1).toFixed(1) + ' ' + sy(z).toFixed(1);
+      }).join(' ');
+      peekSvg.appendChild(el('path', {
+        d: dPath, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.2
+      }));
+    }
+    for (let k = 1; k <= K; k++) {
+      const z = zs[k - 1];
+      const isHit = Math.abs(z) > zCrit;
+      peekSvg.appendChild(el('circle', {
+        cx: sx(k), cy: sy(z), r: k === firstFixDay ? 5 : 3.2,
+        fill: k === firstFixDay ? 'var(--warn)' : (isHit ? 'var(--warn)' : 'var(--accent)'),
+        stroke: 'var(--bg)', 'stroke-width': 1.5
+      }));
+    }
+
+    // Callout for first false positive crossing
+    if (firstFixDay > 0) {
+      const hx = sx(firstFixDay);
+      const hz = zs[firstFixDay - 1];
+      const hy = sy(hz);
+      const nearRight = hx > L.x0 + L.w - 130;
+      const labelX = nearRight ? hx - 10 : hx + 10;
+      const anchor = nearRight ? 'end' : 'start';
+      const labelY = hz >= 0
+        ? Math.max(L.y0 + 14, hy - 10)
+        : Math.min(L.y0 + L.h - 6, hy + 18);
+      peekSvg.appendChild(el('text', {
+        x: labelX, y: labelY, 'text-anchor': anchor,
+        fill: 'var(--warn)', 'font-size': 11, 'font-weight': 600,
+        'font-family': 'var(--font-sans)'
+      }, '第 ' + firstFixDay + ' 天误报显著'));
+    }
+
+    /* --- Right Panel: 200-Trial Monte Carlo FPR Bar Comparison --- */
+    const R = { x0: 576, y0: 46, w: 164, h: 218 };
+    const nomPct = alphaNum * 100;
+    peekSvg.appendChild(el('line', {
+      x1: 540, y1: 14, x2: 540, y2: 292,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    peekSvg.appendChild(el('text', {
+      x: 556, y: 16, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '200 组 A/A 实测假阳性率'));
+    peekSvg.appendChild(el('text', {
+      x: 556, y: 32, fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+    }, '虚线为名义 α = ' + nomPct + '%'));
+
+    const maxPct = Math.max(35, Math.ceil((Math.max(mc.fixFpr, mc.obfFpr, nomPct) + 8) / 10) * 10);
+    const ry = function (pct) { return R.y0 + (1 - pct / maxPct) * R.h; };
+
+    const yTicks = [0, Math.round(maxPct * 0.25), Math.round(maxPct * 0.5), Math.round(maxPct * 0.75), maxPct];
+    yTicks.forEach(function (v) {
+      const yy = ry(v);
+      peekSvg.appendChild(el('line', {
+        x1: R.x0, y1: yy, x2: R.x0 + R.w, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      peekSvg.appendChild(el('text', {
+        x: R.x0 - 6, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, v + '%'));
+    });
+
+    // Nominal alpha horizontal reference
+    const yNom = ry(nomPct);
+    peekSvg.appendChild(el('line', {
+      x1: R.x0, y1: yNom, x2: R.x0 + R.w, y2: yNom,
+      stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '4,3'
+    }));
+
+    // Two bars
+    const barW = 46;
+    const bars = [
+      { cx: R.x0 + 46, val: mc.fixFpr, color: mc.fixFpr > nomPct * 1.45 ? 'var(--warn)' : 'var(--accent)', label: '固定阈值偷看' },
+      { cx: R.x0 + 124, val: mc.obfFpr, color: 'var(--teal)', label: 'OBF 序贯边界' }
+    ];
+    bars.forEach(function (b) {
+      const bh = Math.max(2, (b.val / maxPct) * R.h);
+      const by = R.y0 + R.h - bh;
+      peekSvg.appendChild(el('rect', {
+        x: b.cx - barW / 2, y: by, width: barW, height: bh,
+        fill: b.color, opacity: 0.88
+      }));
+      peekSvg.appendChild(el('text', {
+        x: b.cx, y: by - 6, 'text-anchor': 'middle',
+        fill: b.color, 'font-size': 12, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, b.val.toFixed(1) + '%'));
+      peekSvg.appendChild(el('text', {
+        x: b.cx, y: R.y0 + R.h + 18, 'text-anchor': 'middle',
+        fill: 'var(--ink)', 'font-size': 11
+      }, b.label));
+    });
+  }
+
+  peekKEl.addEventListener('input', function () {
+    peekState.K = parseInt(peekKEl.value, 10);
+    renderPeek();
+  });
+  peekShowObfEl.addEventListener('change', function () {
+    peekState.showObf = peekShowObfEl.checked;
+    renderPeek();
+  });
+  document.querySelectorAll('#peekAlphaBtns [data-alpha]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      peekState.alphaKey = btn.dataset.alpha;
+      renderPeek();
+    });
+  });
+  document.getElementById('peekNextSeed').addEventListener('click', function () {
+    peekState.expSeed += 1;
+    renderPeek();
+  });
+  document.getElementById('peekRunMc').addEventListener('click', function () {
+    peekState.mcSeed += 17;
+    renderPeek();
+  });
+  document.getElementById('peekResetSeed').addEventListener('click', function () {
+    peekState.K = 14;
+    peekState.alphaKey = '0.05';
+    peekState.expSeed = 30;
+    peekState.mcSeed = 202615;
+    peekKEl.value = '14';
+    renderPeek();
+  });
+
+  /* ========================================================================
+   * FIGURE 2: Simpson's Paradox & Back-door Adjustment
+   * ====================================================================== */
+  const simpSvg = document.getElementById('svg-simpson');
+  const simpWaEl = document.getElementById('simpWa');
+  const simpWbEl = document.getElementById('simpWb');
+  const simpDeltaEl = document.getElementById('simpDelta');
+
+  const BASE_MOB_A = 4.0;   // %
+  const BASE_DESK_A = 18.0; // %
+
+  const SIMP_PRESETS = {
+    'skew':     { wA: 20, wB: 80, delta: 2.0 },
+    'balanced': { wA: 50, wB: 50, delta: 2.0 },
+    'extreme':  { wA: 10, wB: 90, delta: 1.5 }
+  };
+
+  function syncSimpPresets(wA, wB, delta) {
+    document.querySelectorAll('#simpPresets [data-simp]').forEach(function (btn) {
+      const p = SIMP_PRESETS[btn.dataset.simp];
+      const match = p.wA === wA && p.wB === wB && Math.abs(p.delta - delta) < 0.05;
+      btn.classList.toggle('active', match);
+    });
+  }
+
+  function renderSimpson() {
+    const wAPct = parseInt(simpWaEl.value, 10);
+    const wBPct = parseInt(simpWbEl.value, 10);
+    const delta = parseFloat(simpDeltaEl.value);
+    const wA = wAPct / 100;
+    const wB = wBPct / 100;
+
+    document.getElementById('simpWaVal').textContent = wAPct + '%';
+    document.getElementById('simpWbVal').textContent = wBPct + '%';
+    document.getElementById('simpDeltaVal').textContent = '+' + delta.toFixed(1) + '%';
+    syncSimpPresets(wAPct, wBPct, delta);
+
+    const rMobA = BASE_MOB_A;
+    const rMobB = BASE_MOB_A + delta;
+    const rDeskA = BASE_DESK_A;
+    const rDeskB = BASE_DESK_A + delta;
+
+    // Naive pooled rates: P(Y=1 | X=x)
+    const naiveA = wA * rMobA + (1 - wA) * rDeskA;
+    const naiveB = wB * rMobB + (1 - wB) * rDeskB;
+    const naiveDiff = naiveB - naiveA;
+
+    // Population mix assuming equal total arm traffic: P(Z=mobile) = (wA + wB)/2
+    const wPop = 0.5 * (wA + wB);
+    const doA = wPop * rMobA + (1 - wPop) * rDeskA;
+    const doB = wPop * rMobB + (1 - wPop) * rDeskB;
+    const doDiff = doB - doA;
+    const reversed = naiveDiff < 0;
+
+    document.getElementById('roSimpMob').textContent = '+' + delta.toFixed(2) + ' pp（' + rMobA.toFixed(1) + '% → ' + rMobB.toFixed(1) + '%）';
+    document.getElementById('roSimpDesk').textContent = '+' + delta.toFixed(2) + ' pp（' + rDeskA.toFixed(1) + '% → ' + rDeskB.toFixed(1) + '%）';
+
+    const naiveEl = document.getElementById('roSimpNaive');
+    const nSign = naiveDiff >= 0 ? '+' : '−';
+    naiveEl.textContent = nSign + Math.abs(naiveDiff).toFixed(2) + ' pp' + (reversed ? ' · 悖论反转' : '');
+    naiveEl.className = 'ro-v ' + (reversed ? 'warn' : 'accent');
+
+    document.getElementById('roSimpDo').textContent = '+' + doDiff.toFixed(2) + ' pp（' + doA.toFixed(1) + '% → ' + doB.toFixed(1) + '%）';
+
+    /* Draw SVG */
+    clearNode(simpSvg);
+
+    /* --- Left Panel: Stratified Conversion Bars --- */
+    const LP = { x0: 46, y0: 34, w: 294, h: 196 };
+    const yMaxBar = 26;
+    const lsy = function (v) { return LP.y0 + (1 - v / yMaxBar) * LP.h; };
+
+    simpSvg.appendChild(el('text', {
+      x: LP.x0, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '分层转化率对比（两组均 B > A）'));
+
+    [0, 5, 10, 15, 20, 25].forEach(function (v) {
+      const yy = lsy(v);
+      simpSvg.appendChild(el('line', {
+        x1: LP.x0, y1: yy, x2: LP.x0 + LP.w, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      simpSvg.appendChild(el('text', {
+        x: LP.x0 - 7, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, v + '%'));
+    });
+
+    const strata = [
+      { name: '移动端（低基线）', cx: LP.x0 + 78, a: rMobA, b: rMobB, shareA: wAPct, shareB: wBPct },
+      { name: '桌面端（高基线）', cx: LP.x0 + 218, a: rDeskA, b: rDeskB, shareA: 100 - wAPct, shareB: 100 - wBPct }
+    ];
+    const bw = 34, gap = 8;
+    strata.forEach(function (st) {
+      const xA = st.cx - gap / 2 - bw;
+      const xB = st.cx + gap / 2;
+      const hA = (st.a / yMaxBar) * LP.h;
+      const hB = (st.b / yMaxBar) * LP.h;
+      const yA = LP.y0 + LP.h - hA;
+      const yB = LP.y0 + LP.h - hB;
+
+      simpSvg.appendChild(el('rect', { x: xA, y: yA, width: bw, height: hA, fill: 'var(--faint)', opacity: 0.78 }));
+      simpSvg.appendChild(el('rect', { x: xB, y: yB, width: bw, height: hB, fill: 'var(--accent)', opacity: 0.88 }));
+
+      simpSvg.appendChild(el('text', {
+        x: xA + bw / 2, y: yA - 5, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, st.a.toFixed(1) + '%'));
+      simpSvg.appendChild(el('text', {
+        x: xB + bw / 2, y: yB - 5, 'text-anchor': 'middle',
+        fill: 'var(--accent)', 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, st.b.toFixed(1) + '%'));
+
+      // Upward gain callout above pair
+      simpSvg.appendChild(el('text', {
+        x: st.cx, y: Math.max(LP.y0 + 10, yB - 21), 'text-anchor': 'middle',
+        fill: 'var(--teal)', 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, '↑ +' + delta.toFixed(1) + ' pp'));
+
+      // X labels & arm letters
+      simpSvg.appendChild(el('text', {
+        x: xA + bw / 2, y: LP.y0 + LP.h + 15, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+      }, 'A'));
+      simpSvg.appendChild(el('text', {
+        x: xB + bw / 2, y: LP.y0 + LP.h + 15, 'text-anchor': 'middle',
+        fill: 'var(--accent)', 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, 'B'));
+      simpSvg.appendChild(el('text', {
+        x: st.cx, y: LP.y0 + LP.h + 34, 'text-anchor': 'middle',
+        fill: 'var(--ink)', 'font-size': 12, 'font-weight': 500
+      }, st.name));
+
+      // Traffic composition mini bars underneath
+      const barLeft = st.cx - 48;
+      const barMaxW = 96;
+      simpSvg.appendChild(el('text', {
+        x: st.cx, y: LP.y0 + LP.h + 54, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, '流量占比 A:' + st.shareA + '% · B:' + st.shareB + '%'));
+      // Strip A
+      simpSvg.appendChild(el('rect', {
+        x: barLeft, y: LP.y0 + LP.h + 62, width: barMaxW, height: 6, fill: 'var(--line)'
+      }));
+      simpSvg.appendChild(el('rect', {
+        x: barLeft, y: LP.y0 + LP.h + 62, width: (st.shareA / 100) * barMaxW, height: 6, fill: 'var(--faint)'
+      }));
+      // Strip B
+      simpSvg.appendChild(el('rect', {
+        x: barLeft, y: LP.y0 + LP.h + 72, width: barMaxW, height: 6, fill: 'var(--line)'
+      }));
+      simpSvg.appendChild(el('rect', {
+        x: barLeft, y: LP.y0 + LP.h + 72, width: (st.shareB / 100) * barMaxW, height: 6, fill: 'var(--accent)'
+      }));
+    });
+
+    // Vertical divider between left & right panels
+    simpSvg.appendChild(el('line', {
+      x1: 364, y1: 14, x2: 364, y2: 330,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+
+    /* --- Right Top Panel: Weighted Slope-Reversal Geometry --- */
+    const RT = { x0: 416, y0: 34, w: 324, h: 150 };
+    const rtx = function (wFrac) { return RT.x0 + wFrac * RT.w; };
+    const rty = function (pct) { return RT.y0 + (1 - pct / 24) * RT.h; };
+
+    simpSvg.appendChild(el('text', {
+      x: 382, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '加权重心几何：B 线全程更高，但斜连线向下反转'));
+
+    [0, 8, 16, 24].forEach(function (v) {
+      const yy = rty(v);
+      simpSvg.appendChild(el('line', {
+        x1: RT.x0, y1: yy, x2: RT.x0 + RT.w, y2: yy,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      simpSvg.appendChild(el('text', {
+        x: RT.x0 - 7, y: yy + 4, 'text-anchor': 'end',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, v + '%'));
+    });
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(function (wf) {
+      const xx = rtx(wf);
+      simpSvg.appendChild(el('line', {
+        x1: xx, y1: RT.y0, x2: xx, y2: RT.y0 + RT.h,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      simpSvg.appendChild(el('text', {
+        x: xx, y: RT.y0 + RT.h + 14, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, Math.round(wf * 100) + '%'));
+    });
+    simpSvg.appendChild(el('text', {
+      x: RT.x0 + RT.w / 2, y: RT.y0 + RT.h + 29, 'text-anchor': 'middle',
+      fill: 'var(--muted)', 'font-size': 10.5
+    }, '移动端流量占比 w（0% 全桌面 → 100% 全移动）'));
+
+    // Strategy A & B linear mixture lines
+    simpSvg.appendChild(el('line', {
+      x1: rtx(0), y1: rty(rDeskA), x2: rtx(1), y2: rty(rMobA),
+      stroke: 'var(--muted)', 'stroke-width': 1.8
+    }));
+    simpSvg.appendChild(el('line', {
+      x1: rtx(0), y1: rty(rDeskB), x2: rtx(1), y2: rty(rMobB),
+      stroke: 'var(--accent)', 'stroke-width': 2.2
+    }));
+
+    // Vertical Back-door slice at wPop
+    const xPop = rtx(wPop);
+    simpSvg.appendChild(el('line', {
+      x1: xPop, y1: RT.y0, x2: xPop, y2: RT.y0 + RT.h,
+      stroke: 'var(--teal)', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+    }));
+    simpSvg.appendChild(el('line', {
+      x1: xPop, y1: rty(doA), x2: xPop, y2: rty(doB),
+      stroke: 'var(--teal)', 'stroke-width': 3.5
+    }));
+    simpSvg.appendChild(el('text', {
+      x: xPop, y: RT.y0 + 13, 'text-anchor': 'middle',
+      fill: 'var(--teal)', 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+    }, 'w*=' + Math.round(wPop * 100) + '% · do +' + delta.toFixed(1) + '%'));
+
+    // Naive pooled points & connecting line
+    const xNa = rtx(wA), yNa = rty(naiveA);
+    const xNb = rtx(wB), yNb = rty(naiveB);
+    simpSvg.appendChild(el('line', {
+      x1: xNa, y1: yNa, x2: xNb, y2: yNb,
+      stroke: reversed ? 'var(--warn)' : 'var(--teal)',
+      'stroke-width': 2, 'stroke-dasharray': '5,3'
+    }));
+    simpSvg.appendChild(el('circle', {
+      cx: xNa, cy: yNa, r: 5, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2
+    }));
+    simpSvg.appendChild(el('circle', {
+      cx: xNb, cy: yNb, r: 5,
+      fill: reversed ? 'var(--warn)' : 'var(--accent)', stroke: 'var(--bg)', 'stroke-width': 1.5
+    }));
+    // Dot A is always on the lower line -> place label cleanly in the open space below-left of line A
+    const ancA = wA < 0.25 ? 'start' : (wA > 0.75 ? 'end' : 'middle');
+    const oxA = ancA === 'start' ? -18 : (ancA === 'end' ? 4 : -6);
+    simpSvg.appendChild(el('text', {
+      x: Math.max(RT.x0 + 4, xNa + oxA), y: Math.min(RT.y0 + RT.h - 4, yNa + 24),
+      'text-anchor': ancA,
+      fill: 'var(--ink)', 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 500
+    }, 'A总 ' + naiveA.toFixed(1) + '%'));
+    // Dot B is always on the upper line -> place label cleanly in the open space above-right of line B
+    const ancB = wB < 0.25 ? 'start' : (wB > 0.75 ? 'end' : 'middle');
+    const oxB = ancB === 'start' ? 8 : (ancB === 'end' ? 18 : 8);
+    simpSvg.appendChild(el('text', {
+      x: Math.min(RT.x0 + RT.w - 4, xNb + oxB), y: Math.max(RT.y0 + 26, yNb - 16),
+      'text-anchor': ancB,
+      fill: reversed ? 'var(--warn)' : 'var(--accent)',
+      'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+    }, 'B总 ' + naiveB.toFixed(1) + '%'));
+
+    /* --- Right Bottom Panel: Diverging Horizontal Effect Bars --- */
+    const RB = { x0: 472, y0: 252, w: 266, h: 62 };
+    const maxDiff = 12; // +-12 pp
+    const rbx = function (d) {
+      const clamped = Math.max(-maxDiff, Math.min(maxDiff, d));
+      return RB.x0 + ((clamped + maxDiff) / (2 * maxDiff)) * RB.w;
+    };
+    const zeroX = rbx(0);
+
+    simpSvg.appendChild(el('text', {
+      x: 382, y: 240, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '总盘直接汇总 vs 后门因果效应（B − A）'));
+
+    [-10, -5, 0, 5, 10].forEach(function (v) {
+      const xx = rbx(v);
+      simpSvg.appendChild(el('line', {
+        x1: xx, y1: RB.y0, x2: xx, y2: RB.y0 + RB.h,
+        stroke: v === 0 ? 'var(--muted)' : 'var(--line)',
+        'stroke-width': v === 0 ? 1.3 : 1
+      }));
+      simpSvg.appendChild(el('text', {
+        x: xx, y: RB.y0 + RB.h + 15, 'text-anchor': 'middle',
+        fill: 'var(--muted)', 'font-size': 10, 'font-family': 'var(--font-mono)'
+      }, (v > 0 ? '+' : '') + v + 'pp'));
+    });
+
+    const rows = [
+      { label: '未加权总盘', val: naiveDiff, y: RB.y0 + 7, color: reversed ? 'var(--warn)' : 'var(--accent)' },
+      { label: '后门调整 do', val: doDiff, y: RB.y0 + 36, color: 'var(--teal)' }
+    ];
+    rows.forEach(function (row) {
+      simpSvg.appendChild(el('text', {
+        x: RB.x0 - 8, y: row.y + 13, 'text-anchor': 'end',
+        fill: 'var(--ink)', 'font-size': 11.5
+      }, row.label));
+      const xTip = rbx(row.val);
+      const bx = Math.min(zeroX, xTip);
+      const bwRow = Math.max(2, Math.abs(xTip - zeroX));
+      simpSvg.appendChild(el('rect', {
+        x: bx, y: row.y, width: bwRow, height: 18,
+        fill: row.color, opacity: 0.88
+      }));
+      const txt = (row.val >= 0 ? '+' : '−') + Math.abs(row.val).toFixed(2) + ' pp';
+      const placeRight = row.val >= 0;
+      const tx = placeRight ? Math.min(RB.x0 + RB.w - 2, xTip + 6) : Math.max(RB.x0 + 2, xTip - 6);
+      const anc = placeRight ? (xTip + 54 > RB.x0 + RB.w ? 'end' : 'start') : (xTip - 54 < RB.x0 ? 'start' : 'end');
+      simpSvg.appendChild(el('text', {
+        x: anc === 'end' && placeRight ? RB.x0 + RB.w - 4 : (anc === 'start' && !placeRight ? RB.x0 + 4 : tx),
+        y: row.y + 13,
+        'text-anchor': anc,
+        fill: row.color, 'font-size': 10.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, txt));
+    });
+  }
+
+  [simpWaEl, simpWbEl, simpDeltaEl].forEach(function (inp) {
+    inp.addEventListener('input', renderSimpson);
+  });
+  document.querySelectorAll('#simpPresets [data-simp]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const p = SIMP_PRESETS[btn.dataset.simp];
+      simpWaEl.value = String(p.wA);
+      simpWbEl.value = String(p.wB);
+      simpDeltaEl.value = String(p.delta);
+      renderSimpson();
+    });
+  });
+
+  /* ========================================================================
+   * FIGURE 3: 1,000-Experiment Bayesian Population Matrix (FDR & PPV)
+   * ====================================================================== */
+  const fdrSvg = document.getElementById('svg-fdr');
+  const fdrPiEl = document.getElementById('fdrPi');
+  const fdrAlphaEl = document.getElementById('fdrAlpha');
+  const fdrPowerEl = document.getElementById('fdrPower');
+
+  const FDR_PRESETS = {
+    'baseline': { pi: 10, alpha: 5,  power: 80 },
+    'peeking':  { pi: 10, alpha: 25, power: 80 },
+    'bold':     { pi: 30, alpha: 5,  power: 80 },
+    'strict':   { pi: 10, alpha: 1,  power: 90 }
+  };
+
+  function syncFdrPresets(pi, alpha, power) {
+    document.querySelectorAll('#fdrPresets [data-fdr]').forEach(function (btn) {
+      const p = FDR_PRESETS[btn.dataset.fdr];
+      btn.classList.toggle('active', p.pi === pi && p.alpha === alpha && p.power === power);
+    });
+  }
+
+  function renderFdr() {
+    const piPct = parseInt(fdrPiEl.value, 10);
+    const alphaPct = parseInt(fdrAlphaEl.value, 10);
+    const powerPct = parseInt(fdrPowerEl.value, 10);
+
+    document.getElementById('fdrPiVal').textContent = piPct + '%';
+    document.getElementById('fdrAlphaVal').textContent = alphaPct + '%';
+    document.getElementById('fdrPowerVal').textContent = powerPct + '%';
+    syncFdrPresets(piPct, alphaPct, powerPct);
+
+    const pi = piPct / 100;
+    const alpha = alphaPct / 100;
+    const power = powerPct / 100;
+
+    // Exact Bayesian FDR & PPV
+    const pTp = pi * power;
+    const pFp = (1 - pi) * alpha;
+    const pSig = pTp + pFp;
+    const fdr = pSig > 0 ? pFp / pSig : 0;
+    const ppv = 1 - fdr;
+
+    // Exact 1,000-cell integer partition
+    const nH1 = Math.round(1000 * pi);
+    const nH0 = 1000 - nH1;
+    const nTp = Math.round(nH1 * power);
+    const nFn = nH1 - nTp;
+    const nFp = Math.round(nH0 * alpha);
+    const nTn = nH0 - nFp;
+    const nSig = nTp + nFp;
+
+    document.getElementById('roFdrTp').textContent = nTp + ' / 1000';
+    document.getElementById('roFdrFp').textContent = nFp + ' / 1000';
+    const ppvEl = document.getElementById('roFdrPpv');
+    ppvEl.textContent = (ppv * 100).toFixed(1) + '%';
+    ppvEl.className = 'ro-v ' + (ppv >= 0.8 ? 'teal' : (ppv < 0.5 ? 'warn' : 'accent'));
+
+    const fdrEl = document.getElementById('roFdrFdr');
+    fdrEl.textContent = (fdr * 100).toFixed(1) + '%';
+    fdrEl.className = 'ro-v ' + (fdr >= 0.2 ? 'warn' : 'teal');
+
+    /* Draw SVG */
+    clearNode(fdrSvg);
+
+    /* --- Left Panel: 25 x 40 = 1000 Matrix --- */
+    const gx0 = 16, gy0 = 32, cols = 40, rows = 25, cell = 10, step = 12;
+    fdrSvg.appendChild(el('text', {
+      x: gx0, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '1,000 次线上实验人群矩阵（前 ' + nSig + ' 格为「标绿显著」= 蓝 TP + 红 FP）'));
+
+    for (let idx = 0; idx < 1000; idx++) {
+      const r = Math.floor(idx / cols);
+      const c = idx % cols;
+      let fill;
+      if (idx < nTp) fill = 'var(--accent)';
+      else if (idx < nTp + nFp) fill = 'var(--warn)';
+      else if (idx < nTp + nFp + nFn) fill = 'var(--slate)';
+      else fill = 'var(--line)';
+
+      fdrSvg.appendChild(el('rect', {
+        x: gx0 + c * step, y: gy0 + r * step, width: cell, height: cell,
+        fill: fill
+      }));
+    }
+
+    /* --- Right Panel: Bayesian Breakdown of Significant Hits --- */
+    const px = 524, pw = 220;
+    fdrSvg.appendChild(el('line', {
+      x1: 506, y1: 14, x2: 506, y2: 332,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 18, fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600
+    }, '只看标绿显著的 ' + nSig + ' 次实验'));
+
+    // Stacked horizontal bar: TP vs FP
+    const barY = 36, barH = 26;
+    const tpW = ppv * pw;
+    const fpW = fdr * pw;
+    fdrSvg.appendChild(el('rect', {
+      x: px, y: barY, width: Math.max(0, tpW), height: barH, fill: 'var(--accent)'
+    }));
+    fdrSvg.appendChild(el('rect', {
+      x: px + tpW, y: barY, width: Math.max(0, fpW), height: barH, fill: 'var(--warn)'
+    }));
+    if (tpW > 36) {
+      fdrSvg.appendChild(el('text', {
+        x: px + tpW / 2, y: barY + 17, 'text-anchor': 'middle',
+        fill: '#FFFFFF', 'font-size': 11, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, 'TP'));
+    }
+    if (fpW > 36) {
+      fdrSvg.appendChild(el('text', {
+        x: px + tpW + fpW / 2, y: barY + 17, 'text-anchor': 'middle',
+        fill: '#FFFFFF', 'font-size': 11, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, 'FP'));
+    }
+
+    // Hero FDR & PPV numbers
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 98, fill: fdr >= 0.2 ? 'var(--warn)' : 'var(--teal)',
+      'font-size': 26, 'font-family': 'var(--font-mono)', 'font-weight': 700
+    }, (fdr * 100).toFixed(1) + '%'));
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 116, fill: 'var(--muted)', 'font-size': 11.5
+    }, '假发现率 FDR（显著中实为噪声）'));
+
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 150, fill: 'var(--accent)',
+      'font-size': 20, 'font-family': 'var(--font-mono)', 'font-weight': 600
+    }, (ppv * 100).toFixed(1) + '%'));
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 168, fill: 'var(--muted)', 'font-size': 11.5
+    }, '真发现率 PPV（显著中真正有效）'));
+
+    // Hairline 4-row table
+    const tableRows = [
+      { label: '真阳性 TP（真有效且检出）', n: nTp, color: 'var(--accent)' },
+      { label: '假阳性 FP（真无效却误报）', n: nFp, color: 'var(--warn)' },
+      { label: '假阴性 FN（真有效但漏报）', n: nFn, color: 'var(--slate)' },
+      { label: '真阴性 TN（真无效未误报）', n: nTn, color: 'var(--faint)' }
+    ];
+    tableRows.forEach(function (tr, i) {
+      const ry = 192 + i * 31;
+      fdrSvg.appendChild(el('line', {
+        x1: px, y1: ry - 6, x2: px + pw, y2: ry - 6,
+        stroke: 'var(--line)', 'stroke-width': 1
+      }));
+      fdrSvg.appendChild(el('rect', {
+        x: px, y: ry + 4, width: 9, height: 9,
+        fill: i === 3 ? 'var(--line)' : tr.color,
+        stroke: i === 3 ? 'var(--faint)' : 'none', 'stroke-width': 1
+      }));
+      fdrSvg.appendChild(el('text', {
+        x: px + 15, y: ry + 13, fill: 'var(--ink)', 'font-size': 11
+      }, tr.label));
+      fdrSvg.appendChild(el('text', {
+        x: px + pw, y: ry + 13, 'text-anchor': 'end',
+        fill: i < 2 ? tr.color : 'var(--muted)',
+        'font-size': 11.5, 'font-family': 'var(--font-mono)', 'font-weight': 600
+      }, tr.n + ' 格'));
+    });
+
+    fdrSvg.appendChild(el('line', {
+      x1: px, y1: 310, x2: px + pw, y2: 310,
+      stroke: 'var(--line)', 'stroke-width': 1
+    }));
+    fdrSvg.appendChild(el('text', {
+      x: px, y: 327, fill: 'var(--muted)', 'font-size': 10.5, 'font-family': 'var(--font-mono)'
+    }, 'FDR = ' + nFp + ' / (' + nTp + ' + ' + nFp + ') = ' + (fdr * 100).toFixed(1) + '%'));
+  }
+
+  [fdrPiEl, fdrAlphaEl, fdrPowerEl].forEach(function (inp) {
+    inp.addEventListener('input', renderFdr);
+  });
+  document.querySelectorAll('#fdrPresets [data-fdr]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const p = FDR_PRESETS[btn.dataset.fdr];
+      fdrPiEl.value = String(p.pi);
+      fdrAlphaEl.value = String(p.alpha);
+      fdrPowerEl.value = String(p.power);
+      renderFdr();
+    });
+  });
+
+  /* ---------- Initial Render ---------- */
+  renderPeek();
+  renderSimpson();
+  renderFdr();
+})();
+</script>
+</body>
+</html>
